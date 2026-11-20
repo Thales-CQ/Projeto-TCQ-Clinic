@@ -555,6 +555,8 @@ CONCLUÍDAS
 - Botão **Cancelar** dos formulários com alterações pendentes passou a abrir o
   mesmo aviso, em vez de descartar diretamente. “Continuar editando” mantém o
   formulário e “Sair sem salvar” libera a guarda antes de voltar.
+- Links folha do menu, inclusive **Início**, passaram a acionar a guarda de
+  alterações diretamente no clique, sem depender apenas do interceptador global.
 - Estabilização do formulário de endereço: a mensagem do CEP passou a ocupar uma
   linha própria, com altura reservada, mantendo todos os inputs alinhados antes
   e depois da consulta.
@@ -566,7 +568,7 @@ CONCLUÍDAS
 - Backend: suíte completa com `924 passed`, incluindo novos casos para mensagem
   de bloqueio por tentativas de login, usuário com nome longo e conflito de
   integridade ao salvar perfil.
-- Frontend: `144/144` testes, `npm run lint`, `npm run build` e detector
+- Frontend: `145/145` testes, `npm run lint`, `npm run build` e detector
   Impeccable sem achados.
 - Validação em navegador real dos fluxos de cadastro de paciente e colaborador:
   navegação para a consulta, ausência de diálogo de alterações não salvas e
@@ -589,6 +591,9 @@ CONCLUÍDAS
 - Validação do cancelamento em Chromium: com um campo alterado, o botão Cancelar
   abriu o aviso; “Continuar editando” manteve o formulário e “Sair sem salvar”
   voltou para a consulta sem deixar a guarda ativa.
+- Validação do link **Início** em Chromium: com alterações pendentes, o clique
+  abriu o aviso e “Sair sem salvar” levou ao painel inicial; sem alterações, a
+  navegação ocorreu sem aviso. Conferido no menu desktop e no menu do celular.
 - `PRODUCT.md`, `DESIGN.md` e sidecars não foram alterados; nenhum commit foi
   enviado ao remoto.
 
@@ -612,6 +617,8 @@ CONCLUÍDAS
 - `1cf0b5d` — protege as cores do aviso de alterações nos testes.
 - `11014d6` — abre o aviso ao cancelar formulários com alterações pendentes.
 - `d7904a3` — cobre a confirmação no cancelamento.
+- `526a387` — protege a navegação para o início nos links do menu.
+- `445217b` — cobre a guarda explícita nos links folha do menu.
 
 ## Melhorias posteriores sem versão atribuída
 
