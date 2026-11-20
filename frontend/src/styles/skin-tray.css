@@ -1,0 +1,1009 @@
+/* Bandeja de vidro — an acrylic instrument panel, not a recoloring.
+   Scoped to data-skin="tray"; classic keeps its original stylesheets untouched. */
+
+:root[data-skin="tray"] {
+  --radius-control: 0.7rem;
+  --radius-card: 1.15rem;
+  --radius-button: 0.8rem;
+  --font-size-heading: 1.15rem;
+  --font-weight-medium: 650;
+
+  --tray-steel: #c7d2df;
+  --tray-steel-dark: #8393ab;
+  --tray-glass: linear-gradient(145deg, rgb(255 255 255 / 92%), rgb(255 255 255 / 64%));
+  --tray-glass-strong: linear-gradient(150deg, rgb(255 255 255 / 96%), rgb(255 255 255 / 80%));
+  --tray-glass-soft: linear-gradient(180deg, rgb(255 255 255 / 58%), rgb(255 255 255 / 24%));
+  --tray-well: linear-gradient(180deg, rgb(226 233 242 / 88%), rgb(248 251 254 / 58%));
+  --tray-bezel: rgb(255 255 255 / 76%);
+  --tray-shine: inset 0 1px 0 rgb(255 255 255 / 88%), inset 0 -1px 0 rgb(18 33 58 / 7%);
+  /* Controles são chapados: sombra de profundidade, sem fio branco de lux. */
+  --tray-control-shadow: 0 1px 2px rgb(18 33 58 / 8%);
+  --tray-focus-glow: 0 0 0 4px color-mix(in srgb, var(--color-nav-accent) 18%, transparent);
+  --tray-rail-height: 4.5rem;
+  --tray-submenu-top: 22vh;
+  --tray-submenu-width: 18rem;
+  /* O submenu continua na margem da janela. O conteúdo só cede espaço quando
+     a coluna alcança a área central, conforme a largura disponível. */
+  --tray-content-gutter: max(0px, calc((100vw - var(--content-max-width)) / 2));
+}
+
+:root[data-skin="tray"][data-theme="dark"] {
+  --tray-steel: #3e5070;
+  --tray-steel-dark: #6c7f9f;
+  --tray-glass: linear-gradient(145deg, rgb(28 43 70 / 94%), rgb(16 26 44 / 88%));
+  --tray-glass-strong: linear-gradient(150deg, rgb(32 49 78 / 96%), rgb(19 31 52 / 90%));
+  --tray-glass-soft: linear-gradient(180deg, rgb(42 61 94 / 60%), rgb(16 26 44 / 30%));
+  --tray-well: linear-gradient(180deg, rgb(10 18 33 / 82%), rgb(33 49 76 / 62%));
+  --tray-bezel: rgb(160 190 255 / 16%);
+  --tray-shine: inset 0 1px 0 rgb(160 190 255 / 14%), inset 0 -1px 0 rgb(0 0 0 / 28%);
+  --tray-control-shadow: 0 1px 2px rgb(0 0 0 / 28%);
+  --tray-focus-glow: 0 0 0 4px color-mix(in srgb, var(--color-nav-accent) 20%, transparent);
+}
+
+/* Page: brushed porcelain with a single diagonal light pass. */
+:root[data-skin="tray"] body {
+  background-color: var(--color-background);
+  background-image:
+    radial-gradient(120% 62% at 50% -22%, rgb(255 255 255 / 94%), transparent 70%),
+    linear-gradient(112deg, transparent 0 34%, rgb(255 255 255 / 52%) 46%, transparent 58%),
+    linear-gradient(180deg, #e5ebf3 0%, var(--color-background) 58%);
+  background-attachment: fixed;
+}
+
+:root[data-skin="tray"][data-theme="dark"] body {
+  background-image:
+    radial-gradient(110% 58% at 50% -18%, rgb(105 142 214 / 24%), transparent 68%),
+    linear-gradient(112deg, transparent 0 34%, rgb(127 160 255 / 9%) 46%, transparent 58%),
+    linear-gradient(180deg, #0b1526 0%, var(--color-background) 60%);
+}
+
+:root[data-skin="tray"] h1,
+:root[data-skin="tray"] h2,
+:root[data-skin="tray"] h3 {
+  letter-spacing: -0.02em;
+}
+
+:root[data-skin="tray"] h1 {
+  font-weight: 700;
+}
+
+/* Header: a machined rail with a translucent core. */
+:root[data-skin="tray"] .header {
+  position: relative;
+  padding-block: var(--space-4);
+  background: var(--tray-glass);
+  backdrop-filter: blur(18px) saturate(150%);
+  border-bottom-color: var(--tray-bezel);
+  box-shadow: var(--tray-shine), 0 12px 30px rgb(18 33 58 / 9%);
+}
+
+:root[data-skin="tray"] .header::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--color-nav-accent), var(--color-action-status-active) 62%, var(--color-action-edit));
+  content: "";
+}
+
+:root[data-skin="tray"] .header__inner {
+  min-height: 3.75rem;
+}
+
+:root[data-skin="tray"] .header__brand-mark {
+  position: relative;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0.42rem;
+  color: var(--color-on-primary);
+  background: linear-gradient(145deg, var(--color-primary), var(--color-primary-hover));
+  border: var(--border-width) solid var(--tray-bezel);
+  border-radius: 0.7rem;
+  box-shadow: var(--tray-shine), 0 8px 16px color-mix(in srgb, var(--color-nav-accent) 26%, transparent);
+}
+
+:root[data-skin="tray"] .header__brand-name {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+:root[data-skin="tray"] .header__account {
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+  background: var(--tray-well);
+  border-color: var(--tray-bezel);
+  border-radius: var(--radius-card);
+  box-shadow: inset 0 2px 5px rgb(18 33 58 / 9%), inset 0 -1px 0 rgb(255 255 255 / 60%);
+}
+
+:root[data-skin="tray"][data-theme="dark"] .header__account {
+  box-shadow: inset 0 2px 6px rgb(0 0 0 / 36%), inset 0 -1px 0 rgb(160 190 255 / 8%);
+}
+
+/* Navigation: discrete instrument keys. Open is never the same state as current. */
+:root[data-skin="tray"] .menu {
+  background: var(--tray-glass-soft);
+  backdrop-filter: blur(14px) saturate(140%);
+  border-block-color: var(--tray-bezel);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 55%);
+}
+
+:root[data-skin="tray"] .menu__list {
+  gap: var(--space-2);
+  padding-block: var(--space-3);
+}
+
+:root[data-skin="tray"] .menu__link {
+  color: var(--color-text-muted);
+  background: var(--tray-glass);
+  border-color: var(--tray-bezel);
+  border-radius: 0.75rem;
+  box-shadow: var(--tray-control-shadow);
+}
+
+:root[data-skin="tray"] .menu__link:hover:not(.menu__link--active) {
+  color: var(--color-text);
+  background: var(--tray-glass-strong);
+}
+
+:root[data-skin="tray"] .menu__link--active,
+:root[data-skin="tray"] .menu__link[aria-current="page"] {
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  border-color: var(--color-primary-hover);
+  box-shadow: var(--tray-control-shadow);
+}
+
+:root[data-skin="tray"] .menu__link--open:not(.menu__link--active) {
+  color: var(--color-text);
+  background: var(--tray-glass-strong);
+  border-color: var(--color-nav-accent);
+  box-shadow: var(--tray-control-shadow);
+}
+
+/* No desktop o submenu vira uma coluna encostada à margem esquerda da página,
+   não um flyout sob o botão. A tecla aberta continua apenas contornada. A
+   coluna mantém sua posição; quem se ajusta é o conteúdo (ver media query). */
+:root[data-skin="tray"] .menu {
+  position: relative;
+}
+
+:root[data-skin="tray"] .menu__submenu {
+  display: none;
+}
+
+:root[data-skin="tray"] .menu__submenu-panel {
+  position: absolute;
+  top: max(calc(100% + var(--space-2)), var(--tray-submenu-top));
+  left: 0;
+  z-index: 30;
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  width: min(var(--tray-submenu-width), calc(100vw - (2 * var(--page-padding))));
+  max-height: calc(100vh - max(calc(var(--tray-rail-height) + var(--space-2)), var(--tray-submenu-top)) - var(--space-4));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-3);
+  background: var(--tray-glass-strong);
+  backdrop-filter: blur(18px) saturate(150%);
+  border: var(--border-width) solid var(--tray-bezel);
+  border-radius: var(--radius-control);
+  box-shadow: var(--tray-shine), 0 18px 34px rgb(18 33 58 / 14%);
+}
+
+:root[data-skin="tray"] .menu__submenu-panel[hidden],
+:root[data-skin="tray"] .menu__submenu-panel[data-source="more"],
+:root[data-skin="tray"] .menu__submenu-panel[data-source="shortcut"] {
+  display: none;
+}
+
+:root[data-skin="tray"] .menu__sheet-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2rem;
+  padding-inline: var(--space-1);
+}
+
+:root[data-skin="tray"] .menu__sheet-head h2 {
+  flex: 1;
+  max-width: none;
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--font-size-label);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  text-align: left;
+}
+
+:root[data-skin="tray"] .menu__sheet-nav {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  color: var(--color-text-muted);
+  background: var(--tray-glass);
+  border: var(--border-width) solid var(--tray-bezel);
+  border-radius: 50%;
+  box-shadow: var(--tray-control-shadow);
+  cursor: pointer;
+}
+
+/* Voltar só existe no painel aberto pelo "Mais" do mobile. */
+:root[data-skin="tray"] .menu__sheet-nav:first-child {
+  display: none;
+}
+
+/* No app do Facebook a subtela sai com Voltar ou trocando de aba: nunca há X. */
+:root[data-skin="tray"] .menu__sheet-nav--close {
+  display: none;
+}
+
+:root[data-skin="tray"] .menu__sheet-nav .menu__icon {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+:root[data-skin="tray"] .menu__sheet-nav:hover {
+  color: var(--color-text);
+  background: var(--tray-glass-strong);
+}
+
+:root[data-skin="tray"] .menu__submenu-panel ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  max-width: none;
+  padding: 0;
+}
+
+:root[data-skin="tray"] .menu__submenu-panel .menu__link {
+  display: flex;
+  width: 100%;
+  justify-content: flex-start;
+  color: var(--color-text);
+  background: var(--tray-glass);
+  border-color: var(--tray-bezel);
+  border-radius: var(--radius-control);
+  box-shadow: var(--tray-control-shadow);
+  text-align: left;
+}
+
+/* Realce individual: cada opção carrega seu próprio ícone em um chip discreto. */
+:root[data-skin="tray"] .menu__submenu-panel .menu__icon {
+  box-sizing: content-box;
+  width: 1.05rem;
+  height: 1.05rem;
+  padding: 0.28rem;
+  color: var(--color-primary);
+  background: var(--tray-glass-soft);
+  border: 1px solid var(--tray-steel);
+  border-radius: 0.45rem;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+:root[data-skin="tray"] .menu__submenu-panel .menu__link:hover:not([aria-current="page"]) {
+  color: var(--color-text);
+  background: var(--color-surface-soft);
+  border-color: var(--tray-steel);
+}
+
+:root[data-skin="tray"] .menu__submenu-panel .menu__link:hover:not([aria-current="page"]) .menu__icon {
+  color: var(--color-primary-hover);
+  background: var(--color-surface);
+  border-color: var(--color-nav-accent);
+}
+
+:root[data-skin="tray"] .menu__submenu-panel .menu__link[aria-current="page"] {
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  border-color: var(--color-primary-hover);
+  box-shadow: var(--tray-control-shadow);
+}
+
+:root[data-skin="tray"] .menu__submenu-panel .menu__link[aria-current="page"] .menu__icon {
+  color: var(--color-on-primary);
+  background: rgb(255 255 255 / 18%);
+  border-color: rgb(255 255 255 / 38%);
+}
+
+/* No escuro o hover precisa de um deslocamento cromático claro: azul-aço
+   bem visível, sem halo colorido. A página atual continua mais clara. */
+:root[data-skin="tray"][data-theme="dark"] .menu__link:hover:not(.menu__link--active):not(.menu__link--open),
+:root[data-skin="tray"][data-theme="dark"] .menu__submenu-panel .menu__link:hover:not([aria-current="page"]) {
+  color: var(--color-text);
+  background: #2b4470;
+  border-color: var(--color-nav-accent);
+}
+
+:root[data-skin="tray"][data-theme="dark"] .menu__submenu-panel .menu__link:hover:not([aria-current="page"]) .menu__icon {
+  color: var(--color-primary-hover);
+  background: #38507a;
+  border-color: var(--color-nav-accent);
+}
+
+/* Panels: frosted acrylic over a steel bezel. */
+:root[data-skin="tray"] .module-sidebar,
+:root[data-skin="tray"] .dashboard__summary,
+:root[data-skin="tray"] .dashboard__birthdays,
+:root[data-skin="tray"] .dashboard__card,
+:root[data-skin="tray"] .my-account__details,
+:root[data-skin="tray"] .integration-settings__accordion-item,
+:root[data-skin="tray"] .patient-list__wrapper,
+:root[data-skin="tray"] .user-list__wrapper,
+:root[data-skin="tray"] .profile-list__wrapper,
+:root[data-skin="tray"] .patient-create,
+:root[data-skin="tray"] .user-form,
+:root[data-skin="tray"] .profile-form,
+:root[data-skin="tray"] .appearance__mode,
+:root[data-skin="tray"] .theme-picker__option {
+  background: var(--tray-glass);
+  border-color: var(--tray-bezel);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+/* Integração: o acordeão é a única superfície de vidro. O formulário e a
+   consulta são seções do mesmo cartão — antes viravam vidro sem padding,
+   com o conteúdo colado na borda. Agora há calha e divisórias internas. */
+:root[data-skin="tray"] .integration-settings__accordion-panel {
+  gap: var(--space-4);
+  padding: var(--space-4) clamp(var(--space-4), 2.5vw, var(--space-6));
+}
+
+:root[data-skin="tray"] .integration-settings__mapping,
+:root[data-skin="tray"] .integration-settings__auth,
+:root[data-skin="tray"] .integration-settings__actions,
+:root[data-skin="tray"] .integration-settings__lookup,
+:root[data-skin="tray"] .integration-settings__result {
+  padding-top: var(--space-4);
+}
+
+:root[data-skin="tray"] .integration-settings__lookup-form {
+  gap: var(--space-3);
+}
+
+:root[data-skin="tray"] .integration-settings__lookup-form .integration-settings__field {
+  flex-basis: 16rem;
+}
+
+:root[data-skin="tray"] .integration-settings__result dd {
+  font-variant-numeric: tabular-nums;
+  line-height: var(--line-height-tight);
+}
+
+/* O título da consulta é filho do acordeão: não pode aparecer maior que ele. */
+:root[data-skin="tray"] .integration-settings__lookup h3 {
+  font-size: 1rem;
+}
+
+:root[data-skin="tray"] .integration-settings__feedback > * {
+  min-width: 0;
+}
+
+/* "Mostrar/Ocultar" não tem classe .button, mas é um controle do painel. */
+:root[data-skin="tray"] .integration-settings__visibility {
+  box-shadow: var(--tray-control-shadow);
+  letter-spacing: normal;
+}
+
+/* A coluna de conteúdo convive com a barra lateral do módulo: quatro
+   colunas de mapeamento/resultado só quando há largura real para elas. */
+@media (min-width: 44.01rem) and (max-width: 64rem) {
+  :root[data-skin="tray"] .integration-settings__fields--mapping,
+  :root[data-skin="tray"] .integration-settings__result {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+:root[data-skin="tray"] .dashboard__summary,
+:root[data-skin="tray"] .dashboard__birthdays {
+  position: relative;
+  overflow: hidden;
+}
+
+:root[data-skin="tray"] .dashboard__summary::after,
+:root[data-skin="tray"] .dashboard__birthdays::after {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--tray-bezel) 24%, var(--color-nav-accent) 50%, var(--tray-bezel) 76%, transparent);
+  content: "";
+  pointer-events: none;
+}
+
+/* Respiro para a tipografia: tracking suave e quebra só quando necessário. */
+:root[data-skin="tray"] .dashboard__card-value {
+  color: var(--color-primary);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* O vidro do painel não pode encostar no texto. O card de métrica ganha
+   calha própria e a legenda solta do seletor de template folga das bordas. */
+:root[data-skin="tray"] .dashboard__card {
+  gap: var(--space-1);
+  padding: var(--space-4);
+}
+
+:root[data-skin="tray"] .theme-picker {
+  gap: var(--space-4);
+}
+
+:root[data-skin="tray"] .theme-picker__legend {
+  padding-bottom: var(--space-1);
+}
+
+:root[data-skin="tray"] :is(.button, .menu__link, th, td, p, label,
+  .theme-picker__copy strong, .theme-picker__copy small) {
+  line-height: 1.45;
+  overflow-wrap: break-word;
+}
+
+:root[data-skin="tray"] :is(h1, h2, h3, .header__brand-name, .header__identity-name--mobile) {
+  overflow-wrap: break-word;
+}
+
+:root[data-skin="tray"] :is(.header__brand-name, .header__identity-name--mobile) {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+:root[data-skin="tray"] .dashboard__avatar {
+  color: var(--color-nav-active-text);
+  background: var(--tray-well);
+  border-color: var(--tray-bezel);
+  border-radius: var(--radius-control);
+  box-shadow: var(--tray-control-shadow);
+}
+
+/* Recessed fields and machined buttons. */
+:root[data-skin="tray"] :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]) {
+  background: var(--tray-well);
+  border-color: var(--tray-steel);
+  border-radius: var(--radius-control);
+  box-shadow: inset 0 2px 5px rgb(18 33 58 / 9%), inset 0 -1px 0 rgb(255 255 255 / 65%);
+}
+
+:root[data-skin="tray"][data-theme="dark"] :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]) {
+  box-shadow: inset 0 2px 6px rgb(0 0 0 / 38%), inset 0 -1px 0 rgb(160 190 255 / 8%);
+}
+
+:root[data-skin="tray"] :is(input, select, textarea):focus-visible {
+  border-color: var(--color-nav-accent);
+  box-shadow: var(--tray-focus-glow), inset 0 2px 4px rgb(18 33 58 / 8%);
+}
+
+/* Uma pesquisa é um campo só: superfície plana, ícone discreto e um halo. */
+:root[data-skin="tray"] :is(.patient-list__search, .user-list__search) {
+  padding: 0 var(--space-3);
+  background: var(--color-surface);
+  border-color: var(--tray-steel);
+  box-shadow: none;
+}
+
+:root[data-skin="tray"] :is(.patient-list__search, .user-list__search) input:not([type="checkbox"]):not([type="radio"]) {
+  padding-inline: 1.875rem;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+:root[data-skin="tray"] :is(.patient-list__search, .user-list__search):focus-within,
+:root[data-skin="tray"] .profile-list__search input:focus-visible {
+  border-color: var(--color-nav-accent);
+  box-shadow: var(--tray-focus-glow);
+}
+
+:root[data-skin="tray"] .profile-list__search input:not([type="checkbox"]):not([type="radio"]) {
+  background: var(--color-surface);
+  border-color: var(--tray-steel);
+  box-shadow: none;
+}
+
+:root[data-skin="tray"] :is(.patient-list__search-icon, .user-list__search-icon) {
+  width: 1rem;
+  height: 1rem;
+  opacity: 0.72;
+}
+
+/* Action palette. Cobalto belongs to navigation and brand; an action button
+   never borrows it. One meaning -> one color -> the same rule everywhere.
+   At rest a semantic action is filled; utilities stay in machined steel. */
+:root[data-skin="tray"] .button {
+  color: var(--color-on-action-confirm);
+  background: var(--color-action-confirm);
+  border-color: var(--color-action-confirm-hover);
+  box-shadow: var(--tray-control-shadow);
+  letter-spacing: normal;
+  overflow-wrap: break-word;
+}
+
+:root[data-skin="tray"] .button:hover:not(:disabled) {
+  color: var(--color-on-action-confirm);
+  background: var(--color-action-confirm-hover);
+  border-color: var(--color-action-confirm-hover);
+  box-shadow: var(--tray-control-shadow);
+}
+
+/* Neutral utilities: voltar, tentar novamente, paginação, redefinir senha. */
+:root[data-skin="tray"] .button--secondary {
+  color: var(--color-on-action-neutral);
+  background: var(--color-action-neutral);
+  border-color: var(--tray-steel);
+  box-shadow: var(--tray-control-shadow);
+}
+
+:root[data-skin="tray"] .button--secondary:hover:not(:disabled),
+:root[data-skin="tray"] .button--secondary:active:not(:disabled),
+:root[data-skin="tray"] .auth-layout__panel > .button:hover:not(:disabled) {
+  color: var(--color-on-action-neutral);
+  background: var(--color-action-neutral-hover);
+  border-color: var(--tray-steel-dark);
+}
+
+/* A session retry is a utility, not a successful save. */
+:root[data-skin="tray"] .auth-layout__panel > .button:not(:disabled) {
+  color: var(--color-on-action-neutral);
+  background: var(--color-action-neutral);
+  border-color: var(--tray-steel);
+  box-shadow: var(--tray-control-shadow);
+}
+
+/* CONFIRMAR — verde em salvar, atualizar, entrar e salvar chave. */
+:root[data-skin="tray"] .login__form > .button:not(:disabled),
+:root[data-skin="tray"] .integration-settings__credential-actions .button:not(:disabled) {
+  color: var(--color-on-action-confirm);
+  background: var(--color-action-confirm);
+  border-color: var(--color-action-confirm-hover);
+}
+
+:root[data-skin="tray"] .login__form > .button:hover:not(:disabled),
+:root[data-skin="tray"] .integration-settings__credential-actions .button:hover:not(:disabled) {
+  color: var(--color-on-action-confirm);
+  background: var(--color-action-confirm-hover);
+  border-color: var(--color-action-confirm-hover);
+}
+
+/* EDITAR — âmbar suave no tema claro, âmbar vivo no escuro. */
+:root[data-skin="tray"] .patient-list__edit.button:not(:disabled),
+:root[data-skin="tray"] .user-list__edit.button:not(:disabled),
+:root[data-skin="tray"] .profile-list__edit.button:not(:disabled) {
+  color: var(--color-on-action-edit);
+  background: var(--color-action-edit);
+  border-color: var(--color-action-edit-hover);
+  box-shadow: var(--tray-control-shadow);
+}
+
+:root[data-skin="tray"] .patient-list__edit.button:hover:not(:disabled),
+:root[data-skin="tray"] .user-list__edit.button:hover:not(:disabled),
+:root[data-skin="tray"] .profile-list__edit.button:hover:not(:disabled),
+:root[data-skin="tray"] .patient-list__edit.button:active:not(:disabled),
+:root[data-skin="tray"] .user-list__edit.button:active:not(:disabled),
+:root[data-skin="tray"] .profile-list__edit.button:active:not(:disabled) {
+  color: var(--color-on-action-edit);
+  background: var(--color-action-edit-hover);
+  border-color: var(--color-action-edit-hover);
+}
+
+/* CANCELAR — utilitário neutro: sair do formulário não é ação destrutiva. */
+:root[data-skin="tray"] .patient-create__cancel.button:not(:disabled),
+:root[data-skin="tray"] .user-form__cancel.button:not(:disabled),
+:root[data-skin="tray"] .profile-form__cancel.button:not(:disabled),
+:root[data-skin="tray"] .password-form__cancel.button:not(:disabled) {
+  color: var(--color-on-action-neutral);
+  background: var(--color-action-neutral);
+  border-color: var(--tray-steel);
+  box-shadow: var(--tray-control-shadow);
+}
+
+:root[data-skin="tray"] .patient-create__cancel.button:hover:not(:disabled),
+:root[data-skin="tray"] .user-form__cancel.button:hover:not(:disabled),
+:root[data-skin="tray"] .profile-form__cancel.button:hover:not(:disabled),
+:root[data-skin="tray"] .password-form__cancel.button:hover:not(:disabled),
+:root[data-skin="tray"] .patient-create__cancel.button:active:not(:disabled),
+:root[data-skin="tray"] .user-form__cancel.button:active:not(:disabled),
+:root[data-skin="tray"] .profile-form__cancel.button:active:not(:disabled),
+:root[data-skin="tray"] .password-form__cancel.button:active:not(:disabled) {
+  color: var(--color-on-action-neutral);
+  background: var(--color-action-neutral-hover);
+  border-color: var(--tray-steel-dark);
+}
+
+:root[data-skin="tray"] .header-account-menu__logout:not(:disabled) {
+  color: var(--color-danger);
+}
+
+/* STATUS — contorno ouro para inativar, verde para reativar. */
+:root[data-skin="tray"] .patient-edit__status-button--inactive.button:not(:disabled),
+:root[data-skin="tray"] .user-edit__status-button--inactive.button:not(:disabled),
+:root[data-skin="tray"] .profile-form__status-button--inactive.button:not(:disabled) {
+  color: var(--color-action-status-inactive-text);
+  background: var(--color-surface);
+  border-color: var(--color-action-status-inactive);
+}
+
+:root[data-skin="tray"] .patient-edit__status-button--active.button:not(:disabled),
+:root[data-skin="tray"] .user-edit__status-button--active.button:not(:disabled),
+:root[data-skin="tray"] .profile-form__status-button--active.button:not(:disabled) {
+  color: var(--color-action-status-active-text);
+  background: var(--color-surface);
+  border-color: var(--color-action-status-active);
+}
+
+:root[data-skin="tray"] .patient-edit__status-button--inactive.button:hover:not(:disabled),
+:root[data-skin="tray"] .user-edit__status-button--inactive.button:hover:not(:disabled),
+:root[data-skin="tray"] .profile-form__status-button--inactive.button:hover:not(:disabled) {
+  color: var(--color-on-action-status-inactive);
+  background: var(--color-action-status-inactive);
+  border-color: var(--color-action-status-inactive);
+}
+
+:root[data-skin="tray"] .patient-edit__status-button--active.button:hover:not(:disabled),
+:root[data-skin="tray"] .user-edit__status-button--active.button:hover:not(:disabled),
+:root[data-skin="tray"] .profile-form__status-button--active.button:hover:not(:disabled) {
+  color: var(--color-on-action-status-active);
+  background: var(--color-action-status-active);
+  border-color: var(--color-action-status-active);
+}
+
+/* Selected mode and small toggles stay steel; green is only for "save". */
+:root[data-skin="tray"] .appearance__mode-option[aria-pressed="true"] {
+  color: var(--color-on-action-neutral);
+  background: var(--color-action-neutral);
+  border-color: var(--tray-steel);
+  box-shadow: var(--tray-control-shadow);
+}
+
+:root[data-skin="tray"] .button--secondary.header-account-menu__trigger:hover:not(:disabled) {
+  border-color: var(--tray-steel-dark);
+}
+
+:root[data-skin="tray"] .button:disabled {
+  color: var(--color-disabled-text);
+  background: var(--color-disabled-background);
+  border-color: var(--color-border);
+  box-shadow: none;
+}
+
+/* Tables: steel headers, tabular figures, restrained row response. */
+:root[data-skin="tray"] table {
+  font-variant-numeric: tabular-nums;
+}
+
+:root[data-skin="tray"] thead th {
+  background: var(--tray-glass-soft);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-meta);
+  font-weight: 650;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+:root[data-skin="tray"] tbody tr:hover {
+  background: color-mix(in srgb, var(--color-nav-accent) 7%, var(--color-surface));
+}
+
+/* Content rhythm and one authored entrance. */
+:root[data-skin="tray"] .main-layout__content {
+  padding-top: var(--space-6);
+}
+
+:root[data-skin="tray"] .main-layout__panel {
+  gap: var(--space-6);
+  /* No fill mode: a persisted transform would turn every page panel into a
+     containing block for fixed overlays. The natural resting state is none. */
+  animation: tray-content-enter 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes tray-content-enter {
+  from {
+    opacity: 0.55;
+    transform: translateY(5px) scale(0.996);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Login uses the same material, including the diagonal light pass. */
+:root[data-skin="tray"] .auth-layout {
+  background: transparent;
+}
+
+:root[data-skin="tray"] .auth-layout__panel,
+:root[data-skin="tray"] .auth-layout__panel--login {
+  background: var(--tray-glass-strong);
+  backdrop-filter: blur(20px) saturate(150%);
+  border-color: var(--tray-bezel);
+  box-shadow: var(--shadow-dropdown), 0 26px 70px rgb(10 19 34 / 16%);
+}
+
+:root[data-skin="tray"] .auth-layout__identity {
+  position: relative;
+  background: linear-gradient(155deg, color-mix(in srgb, var(--color-nav-accent) 9%, var(--color-surface)), var(--color-surface-soft));
+  overflow: hidden;
+}
+
+:root[data-skin="tray"] .auth-layout__identity::after {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: linear-gradient(112deg, transparent 28%, rgb(255 255 255 / 38%) 46%, transparent 62%);
+  content: "";
+  pointer-events: none;
+}
+
+:root[data-skin="tray"][data-theme="dark"] .auth-layout__identity::after {
+  background: linear-gradient(112deg, transparent 28%, rgb(160 190 255 / 8%) 46%, transparent 62%);
+}
+
+:root[data-skin="tray"] .auth-layout__brand-lockup {
+  position: relative;
+  z-index: 1;
+}
+
+:root[data-skin="tray"] .auth-layout__brand-mark {
+  background: linear-gradient(145deg, var(--color-primary), var(--color-primary-hover));
+  border: var(--border-width) solid var(--tray-bezel);
+  border-radius: 0.9rem;
+  box-shadow: var(--tray-shine), 0 10px 22px color-mix(in srgb, var(--color-nav-accent) 28%, transparent);
+}
+
+/* No mobile a Bandeja adota a mesma coluna serena: vidro só nos poços dos
+   campos, sem brilho percorrendo a marca e sem cartão solto na tela. */
+@media (max-width: 48rem) {
+  :root[data-skin="tray"] .auth-layout__panel--login {
+    background: transparent;
+    backdrop-filter: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  :root[data-skin="tray"] .auth-layout__identity {
+    background: transparent;
+  }
+
+  :root[data-skin="tray"] .auth-layout__identity::after {
+    display: none;
+  }
+
+  :root[data-skin="tray"] .auth-layout__brand-mark {
+    border-radius: var(--radius-control);
+    box-shadow: var(--tray-shine);
+  }
+}
+
+/* Appearance previews are miniature devices, not two flat rectangles. */
+:root[data-skin="tray"] .theme-picker__option--selected {
+  background: var(--tray-glass-strong);
+  border-color: var(--color-nav-accent);
+  box-shadow: inset 0 0 0 1px var(--color-nav-accent), var(--shadow-card);
+}
+
+:root[data-skin="tray"] .theme-picker__preview-mode {
+  border-color: var(--tray-steel);
+  border-radius: 0.7rem;
+  box-shadow: var(--tray-shine), 0 6px 14px rgb(18 33 58 / 14%);
+}
+
+:root[data-skin="tray"] .appearance__mode-options {
+  background: var(--tray-well);
+  border-color: var(--tray-steel);
+  box-shadow: inset 0 2px 5px rgb(18 33 58 / 9%);
+}
+
+:root[data-skin="tray"][data-theme="dark"] .appearance__mode-options {
+  box-shadow: inset 0 2px 6px rgb(0 0 0 / 36%);
+}
+
+/* Browser surfaces carry the metal too. */
+:root[data-skin="tray"] *::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--tray-steel), var(--tray-steel-dark));
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+/* Desktop: logo, navigation keys and account share one floating rail.
+   The header paints the glass; the menu rides above it, transparent. */
+@media (min-width: 761px) {
+  :root[data-skin="tray"] .header {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    min-height: var(--tray-rail-height);
+    padding-block: 0;
+    background: var(--tray-glass-strong);
+    backdrop-filter: blur(22px) saturate(160%);
+    box-shadow: var(--tray-shine), 0 16px 36px rgb(18 33 58 / 14%);
+  }
+
+  :root[data-skin="tray"][data-theme="dark"] .header {
+    box-shadow: var(--tray-shine), 0 16px 36px rgb(0 0 0 / 40%);
+  }
+
+  /* O trilho usa a largura toda: marca na margem esquerda, conta na direita,
+     enquanto o menu continua centrado na medida do conteúdo. */
+  :root[data-skin="tray"] .header__inner {
+    max-width: none;
+    min-height: var(--tray-rail-height);
+  }
+
+  :root[data-skin="tray"] .header__status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  :root[data-skin="tray"] .menu {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 51;
+    height: var(--tray-rail-height);
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+    pointer-events: none;
+  }
+
+  :root[data-skin="tray"] :is(.menu__link, .menu__submenu-panel) {
+    pointer-events: auto;
+  }
+
+  :root[data-skin="tray"] .menu__list {
+    flex-wrap: nowrap;
+    height: 100%;
+    gap: var(--space-1);
+    padding-block: 0;
+  }
+
+  :root[data-skin="tray"] .menu__link {
+    padding-inline: var(--space-2);
+    white-space: nowrap;
+  }
+
+  :root[data-skin="tray"] .main-layout__content {
+    padding-top: calc(var(--tray-rail-height) + var(--space-6));
+  }
+
+  /* Com o submenu aberto, o conteúdo cede só o espaço que a coluna ocupa.
+     Em telas largas a coluna fica na margem e nada muda; conforme a janela
+     estreita, o recuo cresce na mesma proporção, sem sobrepor os cards. */
+  :root[data-skin="tray"] .main-layout:has(.menu__submenu-panel:not([hidden])) .main-layout__content {
+    padding-left: max(
+      var(--page-padding),
+      calc(
+        min(var(--tray-submenu-width), calc(100vw - (2 * var(--page-padding))))
+        + var(--space-4) - var(--tray-content-gutter)
+      )
+    );
+  }
+}
+
+@media (min-width: 761px) and (max-width: 68rem) {
+  :root[data-skin="tray"] .header__identity-label {
+    display: none;
+  }
+
+  :root[data-skin="tray"] .menu__link {
+    font-size: var(--font-size-meta);
+  }
+}
+
+@media (max-width: 760px) {
+  /* No smartphone a navegação se resume ao ícone de menu no topo esquerdo. */
+  :root[data-skin="tray"] .header {
+    position: relative;
+    padding-block: var(--space-3);
+    padding-left: calc(var(--page-padding) + 3rem);
+  }
+
+  :root[data-skin="tray"] .menu {
+    position: static;
+    border: 0;
+  }
+
+  :root[data-skin="tray"] .menu__list,
+  :root[data-skin="tray"] .menu__submenu-panel[data-source="navigation"],
+  :root[data-skin="tray"] .menu__submenu-panel[data-source="menu"] {
+    display: none;
+  }
+
+  :root[data-skin="tray"] .menu__submenu-panel {
+    z-index: 60;
+    gap: var(--space-4);
+    max-height: none;
+    padding: var(--space-4) var(--space-4) calc(6rem + env(safe-area-inset-bottom, 0px));
+    overscroll-behavior: contain;
+    background: var(--tray-glass-strong);
+    backdrop-filter: blur(24px) saturate(160%);
+    box-shadow: none;
+    border: 0;
+    border-radius: 0;
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    overflow-y: auto;
+  }
+
+  :root[data-skin="tray"] .menu__sheet-nav:first-child {
+    display: grid;
+  }
+
+  /* Alvo de toque do Voltar no mínimo 44px, como no app. */
+  :root[data-skin="tray"] .menu__sheet-nav {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  :root[data-skin="tray"] .menu__sheet-head h2 {
+    text-align: center;
+  }
+
+  :root[data-skin="tray"] .menu__submenu-panel .menu__link {
+    min-height: 3rem;
+  }
+
+  :root[data-skin="tray"] .main-layout__content {
+    padding-top: var(--space-4);
+    padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* ==========================================================================
+   EXPERIMENTAL — superfícies do desktop em branco → transparente.
+   Aplica ao trilho (logo, tema, conta) e ao fundo dos botões do submenu.
+   PARA REVERTER: remover este bloco inteiro, até a linha FIM EXPERIMENTAL.
+   ========================================================================== */
+@media (min-width: 761px) {
+  :root[data-skin="tray"] {
+    --tray-fade-surface: linear-gradient(
+      180deg,
+      rgb(255 255 255 / 98%) 0%,
+      rgb(255 255 255 / 94%) 58%,
+      rgb(255 255 255 / 0%) 100%
+    );
+  }
+
+  :root[data-skin="tray"][data-theme="dark"] {
+    --tray-fade-surface: linear-gradient(
+      180deg,
+      rgb(32 49 78 / 98%) 0%,
+      rgb(28 43 70 / 94%) 58%,
+      rgb(19 31 52 / 0%) 100%
+    );
+  }
+
+  :root[data-skin="tray"] .header {
+    background: var(--tray-fade-surface);
+  }
+
+  :root[data-skin="tray"] .menu__submenu-panel {
+    background: var(--tray-fade-surface);
+  }
+}
+/* FIM EXPERIMENTAL */

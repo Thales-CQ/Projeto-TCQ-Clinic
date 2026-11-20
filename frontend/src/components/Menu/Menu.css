@@ -70,6 +70,13 @@
   font-weight: var(--font-weight-button);
 }
 
+/* An open submenu is a transient state, not a second current page. */
+.menu__link--open:not(.menu__link--active) {
+  color: var(--color-text);
+  background: var(--color-nav-hover);
+  border-color: var(--color-nav-accent);
+}
+
 .menu__link--disabled {
   cursor: not-allowed;
   opacity: 0.58;
@@ -211,9 +218,17 @@
   }
 
   .menu__list > .menu__item > .menu__link:hover,
-  .menu__list > .menu__item > .menu__link:focus-visible {
+  .menu__list > .menu__item > .menu__link:focus-visible,
+  .menu__list > .menu__item > .menu__link.menu__link--open:not(.menu__link--active) {
     border-color: var(--color-nav-accent);
     background: var(--color-nav-hover);
+  }
+
+  .menu__list > .menu__item > .menu__link.menu__link--active,
+  .menu__list > .menu__item > .menu__link[aria-current="page"] {
+    color: var(--color-nav-active-text);
+    background: var(--color-nav-active);
+    border-color: var(--color-nav-accent);
   }
 
   .menu__list > .menu__item > .menu__link[aria-expanded]::after {
@@ -247,6 +262,14 @@
     border-radius: var(--radius-control);
     background: var(--color-nav-surface);
   }
+}
+
+.menu__sheet-head {
+  display: contents;
+}
+
+.menu__sheet-nav {
+  display: none;
 }
 
 @media (760px < width <= 64rem) {

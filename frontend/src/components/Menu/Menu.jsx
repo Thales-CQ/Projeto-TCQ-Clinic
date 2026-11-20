@@ -1,60 +1,140 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import MenuIcon from "./MenuIcon.jsx";
-import { toggleMenuPath } from "./menuState.js";
+import {
+  menuRouteKey, resolveModuleAutoDestination, resolveMenuOpen, resolveSelectedModuleId,
+} from "./menuState.js";
 import "./Menu.css";
 
+const MORE_ID = "__more__";
+
+function isTray() {
+  return typeof document !== "undefined" && document.documentElement.dataset.skin === "tray";
+}
+
+// A coluna persistente existe apenas no desktop da Bandeja (761px ou mais).
+function isDesktop() {
+  return typeof window !== "undefined"
+    && typeof window.matchMedia === "function"
+    && window.matchMedia("(min-width: 761px)").matches;
+}
+
 export default function Menu({ items = [], currentDestination }) {
-  const [openIds, setOpenIds] = useState([]);
+  // `source` separates the persistent desktop column from the submenu panel:
+  // a destination keeps its column; the panel opens on demand.
+  const [manualOpen, setManualOpen] = useState(null);
   const menuRef = useRef(null);
   const triggerRefs = useRef({});
   const menuPrefix = useId();
   const activeModuleId = currentDestination?.moduleId ?? currentDestination?.id;
   const activeRouteId = currentDestination?.routeId ?? currentDestination?.id;
-  const openItem = items.find((item) => item.id === openIds[0] && item.children?.length);
-  const submenuTitleId = openItem ? `${menuPrefix}-submenu-title` : undefined;
+  const tray = isTray();
+
+  const routeKey = menuRouteKey({ tray, activeModuleId, activeRouteId });
+  const open = useMemo(() => resolveMenuOpen({
+    tray, manualOpen, items, activeModuleId, activeRouteId,
+  }), [tray, manualOpen, items, activeModuleId, activeRouteId]);
 
   useEffect(() => {
-    if (openIds.length === 0) return;
+    if (!open) return;
+    if (isTray()) return;
 
     function closeOutside(event) {
-      if (!menuRef.current?.contains(event.target)) {
-        setOpenIds([]);
-      }
+      if (!menuRef.current?.contains(event.target)) setManualOpen(null);
     }
-
-    function closeOnNavigation() {
-      setOpenIds([]);
-    }
-
     document.addEventListener("pointerdown", closeOutside);
     document.addEventListener("focusin", closeOutside);
-    window.addEventListener("hashchange", closeOnNavigation);
     return () => {
       document.removeEventListener("pointerdown", closeOutside);
       document.removeEventListener("focusin", closeOutside);
-      window.removeEventListener("hashchange", closeOnNavigation);
     };
-  }, [openIds]);
+  }, [open]);
 
-  function closeSubmenuAndRestoreFocus() {
-    const currentId = openIds.at(-1);
-    if (currentId === undefined) return;
-    triggerRefs.current[currentId]?.focus();
-    setOpenIds([]);
+  const panelModule = open && items.find((item) => item.id === open.id && item.children?.length);
+  const isMoreOpen = open?.id === MORE_ID;
+  const panelItems = isMoreOpen ? items : (panelModule?.children ?? []);
+  const panelTitle = isMoreOpen ? "Mais" : (panelModule?.label ?? "");
+  const titleId = panelItems.length ? `${menuPrefix}-panel-title` : undefined;
+  const selectedModuleId = resolveSelectedModuleId({ tray, open, moreId: MORE_ID });
+
+  function closeAndRestoreFocus() {
+    if (open) triggerRefs.current[open.id]?.focus();
+    setManualOpen(null);
   }
 
-  function closeNavigation() {
-    setOpenIds([]);
+  // Navegar encerra a abertura manual. Sem isto, "Início" (sem submenu)
+  // mantinha a coluna de outro módulo quando o link levava à rota atual.
+  // Quando o destino tem submenu, a coluna já é ajustada aqui para não piscar.
+  function handleNavigate(item) {
+    if (!tray) {
+      setManualOpen(null);
+      return;
+    }
+
+    const moduleId = items.find((module) => module.children?.some(
+      (child) => child.id === item.id || child.routeId === item.routeId,
+    ))?.id ?? item.id;
+    const target = items.find((module) => module.children?.length && module.id === moduleId);
+
+    if (!target) {
+      setManualOpen(null);
+      return;
+    }
+
+    setManualOpen({
+      id: target.id,
+      source: "navigation",
+      routeKey: menuRouteKey({
+        tray, activeModuleId: target.id, activeRouteId: item.routeId ?? item.id,
+      }),
+    });
+  }
+
+  // Na Bandeja desktop, escolher outro módulo já abre o primeiro submenu
+  // permitido e mostra a tela dele; a coluna não precisa de botão de fechar.
+  function handleModuleClick(item, origin) {
+    const destination = resolveModuleAutoDestination({
+      tray, desktop: isDesktop(), origin, item, activeModuleId,
+    });
+
+    if (!destination) {
+      toggle(item.id, origin === "panel" ? "shortcut" : "menu");
+      return;
+    }
+
+    const { moduleId, child } = destination;
+    if (typeof window !== "undefined" && child.href && window.location.hash !== child.href) {
+      window.location.hash = child.href;
+    }
+    setManualOpen({
+      id: moduleId,
+      source: "navigation",
+      routeKey: menuRouteKey({
+        tray, activeModuleId: moduleId, activeRouteId: child.routeId ?? child.id,
+      }),
+    });
   }
 
   function handleKeyDown(event) {
-    if (event.key !== "Escape") return;
-
-    if (openIds.length > 0) {
+    if (event.key === "Escape" && open) {
       event.preventDefault();
       event.stopPropagation();
-      closeSubmenuAndRestoreFocus();
+      closeAndRestoreFocus();
     }
+  }
+
+  function toggle(id, source) {
+    if (open?.id === id) {
+      // Na Bandeja a coluna do desktop é uma seleção persistente; só os
+      // painéis abertos por clique fecham ao serem tocados de novo.
+      if (source === "menu" && tray) return;
+      setManualOpen(null);
+      return;
+    }
+    setManualOpen({ id, source, routeKey });
+  }
+
+  function isCurrentItem(item) {
+    return (item.routeId ?? item.id) === activeRouteId || item.id === activeRouteId;
   }
 
   return (
@@ -65,78 +145,111 @@ export default function Menu({ items = [], currentDestination }) {
       onKeyDown={handleKeyDown}
     >
       <ul className="menu__list">
-        {renderItems(items)}
+        {renderItems(items, "menu")}
       </ul>
+
       <section
-        className="menu__submenu-panel"
+        className={`menu__submenu-panel${isMoreOpen ? " menu__submenu-panel--all" : ""}`}
         id={`${menuPrefix}-submenu-panel`}
-        aria-labelledby={submenuTitleId}
-        hidden={!openItem}
+        data-source={open?.source}
+        aria-labelledby={titleId}
+        hidden={panelItems.length === 0}
       >
-        {openItem && (
+        {panelItems.length > 0 && (
           <>
-            <h2 id={submenuTitleId}>{openItem.label}</h2>
-            <ul>{renderItems(openItem.children)}</ul>
+            <div className="menu__sheet-head">
+              {panelModule && (
+                <button
+                  type="button"
+                  className="menu__sheet-nav"
+                  aria-label="Voltar ao menu"
+                  onClick={() => setManualOpen({ id: MORE_ID, source: "more", routeKey })}
+                >
+                  <MenuIcon name="back" />
+                </button>
+              )}
+              <h2 id={titleId}>{panelTitle}</h2>
+              <button
+                type="button"
+                className="menu__sheet-nav menu__sheet-nav--close"
+                aria-label="Fechar menu"
+                onClick={() => setManualOpen(null)}
+              >
+                <MenuIcon name="close" />
+              </button>
+            </div>
+            <ul>{renderItems(panelItems, "panel")}</ul>
           </>
         )}
       </section>
     </nav>
   );
 
-  function renderItems(menuItems) {
-    return menuItems.map((item) => (
-          <li className="menu__item" key={item.routeId ?? item.id}>
-            {item.children?.length ? (
-              <>
-                <button
-                  ref={(node) => { triggerRefs.current[item.id] = node; }}
-                  type="button"
-                  className={`menu__link${item.id === activeModuleId || item.pageId === currentDestination?.id ? " menu__link--active" : ""}`}
-                  aria-label={item.label}
-                  title={item.label}
-                  aria-expanded={openIds[0] === item.id}
-                  aria-haspopup="true"
-                  aria-controls={`${menuPrefix}-desktop-${item.id} ${menuPrefix}-submenu-panel`}
-                  onClick={() => setOpenIds((current) => toggleMenuPath(current, [], item.id))}
-                >
-                  <MenuIcon name={item.icon} />
-                  {item.label}
-                </button>
-                <ul
-                  id={`${menuPrefix}-desktop-${item.id}`}
-                  className="menu__submenu"
-                  aria-label={item.label}
-                  hidden={openIds[0] !== item.id}
-                >
-                  {renderItems(item.children)}
-                </ul>
-              </>
-            ) : item.disabled ? (
+  function isOpenItem(id) {
+    return open?.id === id;
+  }
+
+  function renderItems(menuItems, origin) {
+    return menuItems.map((item) => {
+      const openItem = isOpenItem(item.id);
+      const active = item.children?.length
+        ? (selectedModuleId ? selectedModuleId === item.id : item.id === activeModuleId)
+        : (item.id === activeModuleId || item.pageId === currentDestination?.id);
+
+      return (
+        <li className="menu__item" key={item.routeId ?? item.id}>
+          {item.children?.length ? (
+            <>
               <button
+                ref={(node) => { triggerRefs.current[item.id] = node; }}
                 type="button"
-                className="menu__link menu__link--disabled"
+                className={`menu__link${active ? " menu__link--active" : ""}${openItem ? " menu__link--open" : ""}`}
                 aria-label={item.label}
                 title={item.label}
-                aria-disabled="true"
-                disabled
+                aria-expanded={openItem}
+                aria-haspopup="true"
+                aria-controls={`${menuPrefix}-desktop-${item.id} ${menuPrefix}-submenu-panel`}
+                onClick={() => handleModuleClick(item, origin)}
               >
                 <MenuIcon name={item.icon} />
                 {item.label}
               </button>
-            ) : (
-              <a
-                className="menu__link"
+              <ul
+                id={`${menuPrefix}-desktop-${item.id}`}
+                className="menu__submenu"
                 aria-label={item.label}
-                title={item.label}
-                href={item.href}
-                aria-current={(item.routeId ?? item.id) === activeRouteId || item.id === activeRouteId ? "page" : undefined}
-                onClick={closeNavigation}
+                hidden={!openItem}
               >
-                <MenuIcon name={item.icon} />
-                {item.label}
-              </a>
-            )}
-          </li>
-        ));
+                {renderItems(item.children, "submenu")}
+              </ul>
+            </>
+          ) : item.disabled ? (
+            <button
+              type="button"
+              className="menu__link menu__link--disabled"
+              aria-label={item.label}
+              title={item.label}
+              aria-disabled="true"
+              disabled
+            >
+              <MenuIcon name={item.icon} />
+              {item.label}
+            </button>
+          ) : (
+            <a
+              className="menu__link"
+              aria-label={item.label}
+              title={item.label}
+              href={item.href}
+              aria-current={isCurrentItem(item) && !(origin === "menu" && selectedModuleId) ? "page" : undefined}
+              onClick={() => handleNavigate(item)}
+            >
+              <MenuIcon name={item.icon} />
+              {item.label}
+            </a>
+          )}
+        </li>
+      );
+    });
   }
 }
