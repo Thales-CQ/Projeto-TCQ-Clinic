@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { requestConfirmation } from "../../../components/ConfirmDialog/confirmationState.js";
 import { clearUnsaved, markUnsaved } from "../../../components/ConfirmDialog/unsavedGuard.js";
+import { showError } from "../../../components/Toast/toastState.js";
 import { getPatient, updatePatientStatus } from "../../../services/api";
 
 export default function usePatientEdit({ patientId, onUpdated }) {
@@ -59,6 +60,7 @@ export default function usePatientEdit({ patientId, onUpdated }) {
       clearUnsaved();
     } catch (failure) {
       setStatusError(failure.message);
+      showError(failure.message);
       throw failure;
     }
   }

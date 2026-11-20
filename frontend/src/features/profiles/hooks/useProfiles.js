@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
+import { dismissToast, showSuccess } from "../../../components/Toast/toastState.js";
 import { useAuth } from "../../../hooks/useAuth";
 import { resolveDestination } from "../../../routes/navigation";
 
 export default function useProfiles({ view = "consultar", onViewChange }) {
   const { hasPermission } = useAuth();
-  const [message, setMessage] = useState("");
   const [editingId, setEditingId] = useState(null);
   const [reload, setReload] = useState(0);
   const creating = view === "cadastrar";
@@ -16,7 +16,7 @@ export default function useProfiles({ view = "consultar", onViewChange }) {
       const destination = resolveDestination(window.location.hash);
       if (destination.id !== "perfis" || destination.view !== "cadastrar") return;
       setEditingId(null);
-      setMessage("");
+      dismissToast();
     }
     window.addEventListener("hashchange", handleRouteChange);
     return () => window.removeEventListener("hashchange", handleRouteChange);
@@ -25,7 +25,7 @@ export default function useProfiles({ view = "consultar", onViewChange }) {
   function handleSaved(wasEditing = false) {
     setEditingId(null);
     setReload((current) => current + 1);
-    setMessage(wasEditing ? "Perfil atualizado com sucesso." : "Perfil cadastrado com sucesso.");
+    showSuccess(wasEditing ? "Perfil atualizado com sucesso." : "Perfil cadastrado com sucesso.");
     if (wasEditing || canView) onViewChange("consultar");
   }
 
@@ -36,10 +36,9 @@ export default function useProfiles({ view = "consultar", onViewChange }) {
     editing,
     editingId,
     handleSaved,
-    message,
-    onEdit: (id) => { setMessage(""); setEditingId(id); },
+    onEdit: (id) => { dismissToast(); setEditingId(id); },
     onRetry: () => setReload((current) => current + 1),
     reload,
-    resetEditing: () => { setEditingId(null); setMessage(""); },
+    resetEditing: () => { setEditingId(null); dismissToast(); },
   };
 }

@@ -40,10 +40,6 @@
   color: var(--color-error);
 }
 
-.patient-list__message--success {
-  color: var(--color-success-text);
-}
-
 .patient-list__toolbar {
   display: flex;
   align-items: center;

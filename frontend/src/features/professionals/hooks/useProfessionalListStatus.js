@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { requestConfirmation } from "../../../components/ConfirmDialog/confirmationState.js";
+import { showError, showSuccess } from "../../../components/Toast/toastState.js";
 import { updateProfessionalStatus } from "../../../services/api";
 
 export default function useProfessionalListStatus({
@@ -8,8 +9,6 @@ export default function useProfessionalListStatus({
   onFailure,
 }) {
   const [updatingStatusId, setUpdatingStatusId] = useState(null);
-  const [statusError, setStatusError] = useState("");
-  const [statusMessage, setStatusMessage] = useState("");
 
   async function changeStatus(professional) {
     if (updatingStatusId !== null) return;
@@ -26,27 +25,19 @@ export default function useProfessionalListStatus({
     if (!confirmed) return;
 
     setUpdatingStatusId(professional.id);
-    setStatusError("");
-    setStatusMessage("");
     try {
       const data = await updateProfessionalStatus(professional.id, activating);
       onStatusUpdated(data.professional);
-      setStatusMessage(activating
+      showSuccess(activating
         ? `${professional.full_name} reativado com sucesso.`
         : `${professional.full_name} inativado com sucesso.`);
     } catch (failure) {
-      setStatusError(failure.message);
+      showError(failure.message);
       onFailure?.(failure);
     } finally {
       setUpdatingStatusId(null);
     }
   }
 
-  return {
-    canChangeStatus,
-    changeStatus,
-    statusError,
-    statusMessage,
-    updatingStatusId,
-  };
+  return { canChangeStatus, changeStatus, updatingStatusId };
 }

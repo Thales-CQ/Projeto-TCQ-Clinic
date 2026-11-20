@@ -6,7 +6,6 @@ export default function PatientList({
   patients,
   loading,
   error,
-  message,
   page,
   total,
   perPage,
@@ -37,7 +36,6 @@ export default function PatientList({
           )}
         </span>
       </div>
-      {message && <p className="patient-list__message patient-list__message--success" role="status" aria-live="polite">{message}</p>}
       <div className="patient-list__results" aria-busy={loading}>
         {loading ? (
           <p className="patient-list__message" role="status">Carregando pacientes...</p>

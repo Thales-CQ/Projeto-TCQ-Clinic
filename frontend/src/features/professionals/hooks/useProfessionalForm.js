@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { clearUnsaved, markUnsaved } from "../../../components/ConfirmDialog/unsavedGuard.js";
+import { showError } from "../../../components/Toast/toastState.js";
 import {
   createProfessional,
   getAssignableUsers,
@@ -134,6 +135,7 @@ export default function useProfessionalForm({
         inputs[field]?.current?.focus();
       } else {
         setError(failure.message);
+        showError(failure.message);
       }
       onFailureRef.current?.(failure);
     } finally {

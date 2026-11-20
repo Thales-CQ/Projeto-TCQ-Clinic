@@ -51,8 +51,7 @@
   overflow-wrap: anywhere;
 }
 
-.users .user-form .users__error,
-.users .user-form .users__success {
+.users .user-form .users__error {
   margin: 0;
   font-size: var(--font-size-meta);
 }

@@ -10,7 +10,6 @@ export default function PasswordForm({
   saving = false,
   error,
   fieldErrors = {},
-  success,
   focusRequest,
   onSubmit,
   onCancel,
@@ -63,7 +62,6 @@ export default function PasswordForm({
         </FormField>
       </div>
       {error && <p className="password-form__error" role="alert">{error}</p>}
-      {success && <p className="password-form__success" role="status">{success}</p>}
       <div className="password-form__actions">
         <Button className={showCurrentPassword ? undefined : "password-form__save"} type="submit" disabled={saving || disabled}>
           {saving ? "Salvando..." : "Salvar nova senha"}

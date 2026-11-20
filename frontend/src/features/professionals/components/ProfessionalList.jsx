@@ -3,11 +3,10 @@ import SearchField from "../../../components/SearchField/SearchField";
 import "../styles/ProfessionalList.css";
 
 export default function ProfessionalList({
-  loading, error, message, page, total, perPage, search = "",
-  onSearchChange, onPageChange, tableContent, status,
+  loading, error, page, total, perPage, search = "",
+  onSearchChange, onPageChange, tableContent,
 }) {
   const totalPages = Math.max(1, Math.ceil(total / perPage));
-  const { statusError, statusMessage } = status ?? {};
 
   return (
     <>
@@ -28,9 +27,6 @@ export default function ProfessionalList({
           `${total} ${total === 1 ? "resultado" : "resultados"}`
         )}
       </div>
-      {message && <p className="professionals__success" role="status" aria-live="polite">{message}</p>}
-      {statusMessage && <p className="professionals__success" role="status" aria-live="polite">{statusMessage}</p>}
-      {statusError && <p className="professionals__error" role="alert">{statusError}</p>}
 
       <div className="professional-list__results" aria-busy={loading}>
         {loading ? (

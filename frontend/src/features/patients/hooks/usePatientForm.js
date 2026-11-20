@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { clearUnsaved } from "../../../components/ConfirmDialog/unsavedGuard.js";
+import { showError } from "../../../components/Toast/toastState.js";
 import { createPatient, getCepIntegration, lookupCep, updatePatient } from "../../../services/api";
 import { publishCepIntegrationStatus, subscribeCepIntegrationStatus } from "../../../services/cepIntegrationStatus.js";
 import { createPatientCepLookup, formatPostalCode } from "../state/patientCepLookup.js";
@@ -149,6 +150,7 @@ export default function usePatientForm({
         setFieldErrors((current) => ({ ...current, cpf: error.message }));
       } else {
         setSaveError(error.message);
+        showError(error.message);
       }
     } finally {
       setSaving(false);

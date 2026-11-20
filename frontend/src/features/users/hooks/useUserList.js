@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { requestConfirmation } from "../../../components/ConfirmDialog/confirmationState.js";
+import { showError, showSuccess } from "../../../components/Toast/toastState.js";
 import { getUsers, updateUserStatus } from "../../../services/api";
 import { normalizeUserSearch, selectUsers } from "../state/userListQuery";
 
@@ -18,8 +19,6 @@ export default function useUserList({ onFailure, initialUsers = [], initialLoadi
   const [users, setUsers] = useState(initialUsers);
   const [loading, setLoading] = useState(initialLoading);
   const [error, setError] = useState("");
-  const [statusError, setStatusError] = useState("");
-  const [statusMessage, setStatusMessage] = useState("");
   const [updatingStatusId, setUpdatingStatusId] = useState(null);
   const [search, setSearch] = useState("");
   const [appliedSearch, setAppliedSearch] = useState("");
@@ -43,8 +42,6 @@ export default function useUserList({ onFailure, initialUsers = [], initialLoadi
     });
     if (!confirmed) return;
     setUpdatingStatusId(user.id);
-    setStatusError("");
-    setStatusMessage("");
     try {
       const statusError = await updateStatusFromList(user, {
         onStatusUpdated(updatedUser) {
@@ -52,9 +49,10 @@ export default function useUserList({ onFailure, initialUsers = [], initialLoadi
         },
         onFailure,
       });
-      setStatusError(statusError);
-      if (!statusError) {
-        setStatusMessage(activating
+      if (statusError) {
+        showError(statusError);
+      } else {
+        showSuccess(activating
           ? `${displayName} reativado com sucesso.`
           : `${displayName} inativado com sucesso.`);
       }
@@ -85,7 +83,5 @@ export default function useUserList({ onFailure, initialUsers = [], initialLoadi
   return {
     appliedSearch, changeStatus, error, loading, onSearchChange: (event) => setSearch(event.target.value),
     search, searchInput, updating, updatingStatusId, visibleUsers,
-    statusError,
-    statusMessage,
   };
 }

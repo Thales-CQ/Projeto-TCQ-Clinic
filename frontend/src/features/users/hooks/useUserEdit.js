@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { requestConfirmation } from "../../../components/ConfirmDialog/confirmationState.js";
 import { clearUnsaved, markUnsaved } from "../../../components/ConfirmDialog/unsavedGuard.js";
+import { showError } from "../../../components/Toast/toastState.js";
 import { getAssignableProfiles, getUser, updateUserStatus } from "../../../services/api";
 import { statusChanged } from "../state/userEditState";
 
@@ -85,6 +86,7 @@ export default function useUserEdit({ userId, onSaved, onFailure, canAssignProfi
       onSaved(savedUser);
     } catch (failure) {
       setStatusError(failure.message);
+      showError(failure.message);
       throw failure;
     }
   }

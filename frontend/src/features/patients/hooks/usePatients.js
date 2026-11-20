@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { dismissToast, showSuccess } from "../../../components/Toast/toastState.js";
 import { useAuth } from "../../../hooks/useAuth";
 import { resolveDestination } from "../../../routes/navigation";
 import { getPatients } from "../../../services/api";
@@ -13,7 +14,6 @@ export default function usePatients({ view, onViewChange, onEditPatient }) {
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
   const [search, setSearch] = useState("");
 
   const normalizedSearch = search.trim();
@@ -26,7 +26,7 @@ export default function usePatients({ view, onViewChange, onEditPatient }) {
       const destination = resolveDestination(window.location.hash);
       setEditingPatientId(null);
       setError("");
-      if (destination.id === "pacientes" && destination.view === "cadastrar") setMessage("");
+      if (destination.id === "pacientes" && destination.view === "cadastrar") dismissToast();
     }
 
     window.addEventListener("hashchange", resetPatientViewState);
@@ -86,7 +86,7 @@ export default function usePatients({ view, onViewChange, onEditPatient }) {
   }
 
   function handleCreated() {
-    setMessage("Paciente cadastrado com sucesso.");
+    showSuccess("Paciente cadastrado com sucesso.");
     setLoading(true);
     setPage(1);
     onViewChange("consultar");
@@ -98,13 +98,13 @@ export default function usePatients({ view, onViewChange, onEditPatient }) {
   }
 
   function handleEditPatient(patient) {
-    setMessage("");
+    dismissToast();
     onEditPatient?.(patient);
     setEditingPatientId(patient.id);
   }
 
   function handleUpdated() {
-    setMessage("Paciente atualizado com sucesso.");
+    showSuccess("Paciente atualizado com sucesso.");
     setLoading(true);
     setEditingPatientId(null);
   }
@@ -139,7 +139,6 @@ export default function usePatients({ view, onViewChange, onEditPatient }) {
     handleStatusUpdated,
     handleUpdated,
     loading,
-    message,
     page,
     patientPage,
     perPage: PER_PAGE,

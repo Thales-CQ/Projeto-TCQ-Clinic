@@ -45,23 +45,14 @@
   overflow-wrap: anywhere;
 }
 
-.professionals__error,
-.professionals__success {
+.professionals__error {
   margin: 0;
   padding: var(--space-2) var(--space-3);
   border: var(--border-width) solid currentColor;
   border-radius: var(--radius-control);
-  overflow-wrap: anywhere;
-}
-
-.professionals__error {
   color: var(--color-error);
   background: var(--color-error-background);
-}
-
-.professionals__success {
-  color: var(--color-success-text);
-  background: var(--color-success-background);
+  overflow-wrap: anywhere;
 }
 
 .professionals__sr-only {

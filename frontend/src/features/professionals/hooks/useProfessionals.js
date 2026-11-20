@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { dismissToast, showSuccess } from "../../../components/Toast/toastState.js";
 import { useAuth } from "../../../hooks/useAuth";
 import { resolveDestination } from "../../../routes/navigation";
 import { getProfessionals } from "../../../services/api";
@@ -13,7 +14,6 @@ export default function useProfessionals({ view = "consultar", onViewChange }) {
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
   const [search, setSearch] = useState("");
   const [reload, setReload] = useState(0);
 
@@ -30,7 +30,7 @@ export default function useProfessionals({ view = "consultar", onViewChange }) {
       const destination = resolveDestination(window.location.hash);
       if (destination.id !== "profissionais" || destination.view !== "cadastrar") return;
       setEditingId(null);
-      setMessage("");
+      dismissToast();
     }
     window.addEventListener("hashchange", handleRouteChange);
     return () => window.removeEventListener("hashchange", handleRouteChange);
@@ -99,7 +99,7 @@ export default function useProfessionals({ view = "consultar", onViewChange }) {
   }
 
   function handleSaved() {
-    setMessage(creating ? "Profissional cadastrado com sucesso." : "Profissional atualizado com sucesso.");
+    showSuccess(creating ? "Profissional cadastrado com sucesso." : "Profissional atualizado com sucesso.");
     backToList();
   }
 
@@ -124,9 +124,8 @@ export default function useProfessionals({ view = "consultar", onViewChange }) {
     handleSearchChange,
     handleStatusUpdated,
     loading,
-    message,
     onCancel: backToList,
-    onEdit: (id) => { setError(""); setMessage(""); setEditingId(id); },
+    onEdit: (id) => { setError(""); dismissToast(); setEditingId(id); },
     onSaved: handleSaved,
     page,
     professionalPage,

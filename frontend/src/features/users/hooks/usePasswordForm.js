@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { dismissToast, showError, showSuccess } from "../../../components/Toast/toastState.js";
 import { changeOwnPassword, resetUserPassword } from "../../../services/api";
 import { validatePasswordConfirmation } from "../state/userForm";
 
@@ -13,7 +14,6 @@ export default function usePasswordForm({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
-  const [success, setSuccess] = useState("");
   const [focusRequest, setFocusRequest] = useState({ field: null, revision: 0 });
 
   function requestFocus(field) {
@@ -26,7 +26,7 @@ export default function usePasswordForm({
   function clearFeedback() {
     setError("");
     setFieldErrors({});
-    setSuccess("");
+    dismissToast();
   }
 
   async function handleSubmit(event) {
@@ -36,7 +36,7 @@ export default function usePasswordForm({
     const data = new FormData(form);
     setError("");
     setFieldErrors({});
-    setSuccess("");
+    dismissToast();
     try {
       validatePasswordConfirmation(data.get("new_password"), data.get("confirmation"));
     } catch (failure) {
@@ -55,7 +55,7 @@ export default function usePasswordForm({
       } else {
         await resetUserPassword(userId, data.get("new_password"));
       }
-      setSuccess("Senha atualizada com sucesso.");
+      showSuccess("Senha atualizada com sucesso.");
     } catch (failure) {
       if (mode === "own" && /senha atual/i.test(failure.message)) {
         setFieldErrors({ current_password: failure.message });
@@ -65,6 +65,7 @@ export default function usePasswordForm({
         focusTarget = "new_password";
       } else {
         setError(failure.message);
+        showError(failure.message);
       }
       onFailure?.(failure);
     } finally {
@@ -83,6 +84,5 @@ export default function usePasswordForm({
     focusRequest,
     onSubmit: handleSubmit,
     saving,
-    success,
   };
 }

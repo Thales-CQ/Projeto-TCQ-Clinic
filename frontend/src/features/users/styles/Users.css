@@ -22,9 +22,9 @@
 }
 .user-form__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); padding-top: var(--space-3); border-top: var(--border-width) solid var(--color-border-subtle); }
 .users__hint { color: var(--color-text-muted); margin-block: var(--space-3); }
-.users__error, .users__success, .users__status { padding: var(--space-2) var(--space-3); border: var(--border-width) solid currentColor; border-radius: var(--radius-control); overflow-wrap: anywhere; }
+.users__error, .users__status { padding: var(--space-2) var(--space-3); border: var(--border-width) solid currentColor; border-radius: var(--radius-control); overflow-wrap: anywhere; }
 .users__error { color: var(--color-error); background: var(--color-error-background); }
-.users__success, .users__status { color: var(--color-success-text); background: var(--color-success-background); }
+.users__status { color: var(--color-success-text); background: var(--color-success-background); }
 .users__sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (max-width: 40rem) {
   .users__header { align-items: stretch; padding: var(--space-4); }

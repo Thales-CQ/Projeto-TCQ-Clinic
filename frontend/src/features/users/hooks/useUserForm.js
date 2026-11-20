@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { clearUnsaved } from "../../../components/ConfirmDialog/unsavedGuard.js";
+import { showError } from "../../../components/Toast/toastState.js";
 import { createUser, getAssignableProfiles, updateUser } from "../../../services/api";
 import { apiBirthDate, validatePasswordConfirmation, validateUserFullName } from "../state/userForm";
 import { hasSelectedProfile } from "../state/userProfileSelection";
@@ -143,6 +144,7 @@ export default function useUserForm({
         ({ birth_date: birthDateInput, email: emailInput, username: usernameInput, password: passwordInput })[field]?.current?.focus();
       } else {
         setError(failure.message);
+        showError(failure.message);
       }
       if (active.current) onFailure?.(failure);
     } finally {

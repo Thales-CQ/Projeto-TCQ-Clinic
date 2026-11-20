@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { requestConfirmation } from "../../../components/ConfirmDialog/confirmationState.js";
 import { clearUnsaved, markUnsaved } from "../../../components/ConfirmDialog/unsavedGuard.js";
+import { showError } from "../../../components/Toast/toastState.js";
 import { createProfile, getPermissionCatalog, updateProfile } from "../../../services/api";
 import { permissionIdsFromProfile } from "../state/permissionCatalog";
 
@@ -58,6 +59,7 @@ export default function useProfileForm({ profile, onSaved, permissionCatalog, ca
         nameInput.current?.focus();
       } else {
         setError(failure.message);
+        showError(failure.message);
       }
     } finally {
       setSaving(false);

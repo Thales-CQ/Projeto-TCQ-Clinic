@@ -1,4 +1,5 @@
 import { useEffect, useReducer, useRef, useState } from "react";
+import { dismissToast, showError, showSuccess } from "../../components/Toast/toastState.js";
 import Button from "../../components/Button/Button";
 import FormField from "../../components/FormField/FormField";
 import TextField from "../../components/TextField/TextField";
@@ -107,10 +108,6 @@ export default function IntegrationFeature({ permissions = [], administratorAcce
   const [saving, setSaving] = useState(false);
   const [savingCredential, setSavingCredential] = useState(false);
   const [loadError, setLoadError] = useState(null);
-  const [configurationSaveMessage, setConfigurationSaveMessage] = useState("");
-  const [configurationSaveError, setConfigurationSaveError] = useState("");
-  const [credentialSaveMessage, setCredentialSaveMessage] = useState("");
-  const [credentialSaveError, setCredentialSaveError] = useState("");
   const [cep, setCep] = useState("");
   const [lookupLoading, setLookupLoading] = useState(false);
   const [lookupError, setLookupError] = useState("");
@@ -171,14 +168,12 @@ export default function IntegrationFeature({ permissions = [], administratorAcce
 
   function updateConfiguration(key, value) {
     dispatchConfiguration({ type: "edit", update: (current) => ({ ...current, [key]: value }) });
-    setConfigurationSaveMessage("");
-    setConfigurationSaveError("");
+    dismissToast();
   }
 
   function updateActivationDraft(isActive) {
     dispatchConfiguration({ type: "activation-edit", isActive });
-    setConfigurationSaveMessage("");
-    setConfigurationSaveError("");
+    dismissToast();
   }
 
   function updateField(field, value) {
@@ -186,25 +181,23 @@ export default function IntegrationFeature({ permissions = [], administratorAcce
       ...current,
       field_map: { ...current.field_map, [field]: value },
     }) });
-    setConfigurationSaveMessage("");
-    setConfigurationSaveError("");
+    dismissToast();
   }
 
   async function handleSave(event) {
     event.preventDefault();
     setSaving(true);
-    setConfigurationSaveError("");
-    setConfigurationSaveMessage("");
+    dismissToast();
     try {
       const configurationPayload = buildCepConfigurationPayload(configuration);
       const saved = await saveCepConfiguration(configurationPayload);
       const confirmed = { ...configuration, ...buildCepConfigurationPayload(saved) };
       dispatchConfiguration({ type: "save-success", configuration: confirmed });
       setCredentialConfigured(saved.credential_configured);
-      setConfigurationSaveMessage("Configuração salva com sucesso.");
+      showSuccess("Configuração salva com sucesso.");
     } catch (error) {
       dispatchConfiguration({ type: "save-failure" });
-      setConfigurationSaveError(errorMessage(error));
+      showError(errorMessage(error));
     } finally {
       setSaving(false);
     }
@@ -212,15 +205,14 @@ export default function IntegrationFeature({ permissions = [], administratorAcce
 
   async function handleCredentialSave() {
     setSavingCredential(true);
-    setCredentialSaveError("");
-    setCredentialSaveMessage("");
+    dismissToast();
     try {
       await saveCepCredential(credential);
       setCredential("");
       setCredentialConfigured(true);
-      setCredentialSaveMessage("Credencial salva com segurança.");
+      showSuccess("Credencial salva com segurança.");
     } catch (error) {
-      setCredentialSaveError(errorMessage(error));
+      showError(errorMessage(error));
     } finally {
       setSavingCredential(false);
     }
@@ -386,7 +378,7 @@ export default function IntegrationFeature({ permissions = [], administratorAcce
                   value={credential} autoComplete="new-password" spellCheck="false"
                   disabled={cepLoading || savingCredential || Boolean(cepLoadError)} aria-describedby="cep-key-note"
                   placeholder={credentialConfigured ? "Chave já cadastrada; informe para substituir" : "Digite a chave"}
-                  onChange={(event) => { setCredential(event.target.value); setCredentialSaveMessage(""); setCredentialSaveError(""); }} />
+                  onChange={(event) => { setCredential(event.target.value); dismissToast(); }} />
                 <button className="integration-settings__visibility" type="button"
                   aria-label={showCredential ? "Ocultar chave" : "Mostrar chave"}
                   aria-pressed={showCredential} onClick={() => setShowCredential((value) => !value)}>
@@ -403,8 +395,6 @@ export default function IntegrationFeature({ permissions = [], administratorAcce
                   onClick={handleCredentialSave}>
                   {savingCredential ? "Salvando chave…" : "Salvar chave"}
                 </Button>
-                {credentialSaveMessage && <p className="integration-settings__feedback is-success" role="status">{credentialSaveMessage}</p>}
-                {credentialSaveError && <p className="integration-settings__feedback is-error" role="alert">{credentialSaveError}</p>}
               </div>
             </FormField>
           )}
@@ -418,8 +408,6 @@ export default function IntegrationFeature({ permissions = [], administratorAcce
             <Button type="submit" disabled={cepLoading || saving || Boolean(cepLoadError)}>
               {saving ? "Salvando…" : "Salvar configuração"}
             </Button>
-            {configurationSaveMessage && <p className="integration-settings__feedback is-success" role="status">{configurationSaveMessage}</p>}
-            {configurationSaveError && <p className="integration-settings__feedback is-error" role="alert">{configurationSaveError}</p>}
           </div>
         )}
         {!canConfigure && <p className="integration-settings__note">Você pode consultar esta configuração, mas não tem permissão para alterá-la.</p>}

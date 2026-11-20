@@ -11,5 +11,5 @@ export default function ProfessionalListFeature({
       canEdit={canEdit} status={status} />
   ) : null;
 
-  return <ProfessionalList {...list} status={status} tableContent={tableContent} />;
+  return <ProfessionalList {...list} tableContent={tableContent} />;
 }

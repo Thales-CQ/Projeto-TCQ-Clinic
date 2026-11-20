@@ -3,12 +3,10 @@ import "../styles/PatientList.css";
 import "../styles/PatientEdit.css";
 
 export default function PatientTable({ patients, onEditPatient, canEdit, status }) {
-  const { externalStatus, hasActions, statusError, statusMessage, updatingStatusId, changeStatus } = status;
+  const { externalStatus, hasActions, updatingStatusId, changeStatus } = status;
 
   return (
     <div className="patient-list__table-wrapper" role="region" aria-labelledby="patients-title" tabIndex={0}>
-      {statusError && <p className="patient-list__message patient-list__message--error" role="alert">{statusError}</p>}
-      {statusMessage && <p className="patient-list__message patient-list__message--success" role="status" aria-live="polite">{statusMessage}</p>}
       <table className="patient-list__table" role="table" aria-labelledby="patients-title">
         <caption>Lista de pacientes</caption>
         <thead role="rowgroup">

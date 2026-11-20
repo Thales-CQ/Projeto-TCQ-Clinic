@@ -26,7 +26,6 @@ export default function ProfessionalsFeature({ view = "consultar", onViewChange 
       professionals={professionals.professionalPage.professionals}
       loading={professionals.loading}
       error={professionals.error}
-      message={professionals.message}
       page={professionals.page}
       total={professionals.professionalPage.total}
       perPage={professionals.perPage}

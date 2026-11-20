@@ -461,12 +461,6 @@
   background: var(--color-error-background);
 }
 
-.integration-settings__feedback.is-success {
-  padding: 0;
-  color: var(--color-success-text);
-  background: transparent;
-}
-
 .integration-settings__lookup-form {
   align-items: end;
   justify-content: flex-start;
