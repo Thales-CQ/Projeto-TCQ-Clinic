@@ -76,6 +76,18 @@ test("unsaved guard intercepts hash links before the router sees them", async ()
   assert.match(menu, /guardedSetHash\(child\.href\)/);
 });
 
+test("home and other leaf menu links navigate through the unsaved guard", async () => {
+  const menu = await source("src/components/Menu/Menu.jsx");
+  assert.match(menu, /event\.preventDefault\(\);[\s\S]*?guardedSetHash\(item\.href\)/);
+
+  const mobile = await source("src/components/MobileNavigation/MobileNavigation.jsx");
+  assert.match(mobile, /guardedSetHash/);
+  assert.match(mobile, /event\.preventDefault\(\);[\s\S]*?guardedSetHash\(item\.href\)/);
+
+  const navigation = await source("src/routes/navigation.js");
+  assert.match(navigation, /id: "inicio", label: "Início", icon: "home", href: "#\/inicio"/);
+});
+
 test("explicit cancel asks before discarding and clears the guard only on confirmation", async () => {
   const guard = await source("src/components/ConfirmDialog/unsavedGuard.js");
   const discard = guard.slice(guard.indexOf("export async function confirmDiscard"));

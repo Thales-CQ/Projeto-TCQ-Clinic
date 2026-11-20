@@ -468,7 +468,7 @@ test("tray navigation keeps the desktop column and leaves mobile to the dedicate
   // na rota atual (quando não há hashchange para invalidá-la).
   assert.match(menuSource, /function handleNavigate\(item\) \{/);
   assert.match(menuSource, /if \(!target\) \{\s*setManualOpen\(null\);/s);
-  assert.equal((menuSource.match(/onClick=\{\(\) => handleNavigate\(item\)\}/g) || []).length, 1);
+  assert.equal((menuSource.match(/onClick=\{\(event\) => \{[\s\S]*?handleNavigate\(item\);/g) || []).length, 1);
 
   const [{ default: Menu }] = await loadModules(["/src/components/Menu/Menu.jsx"]);
   const html = renderToStaticMarkup(createElement(Menu, {
