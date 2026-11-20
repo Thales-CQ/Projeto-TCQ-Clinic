@@ -74,8 +74,11 @@ export default function useProfileForm({ profile, onSaved, permissionCatalog, ca
     ).finally(() => setCatalogLoading(false));
   }
 
+  const administrator = name.trim().replace(/\s+/g, " ").toLocaleLowerCase("pt-BR") === "administrador";
+  const cannotDeactivateAdministrator = editing && administrator && isActive;
+
   async function handleStatusChange() {
-    if (!editing) return;
+    if (!editing || cannotDeactivateAdministrator) return;
     const activating = !isActive;
     const verb = activating ? "Reativar" : "Inativar";
     const confirmed = await requestConfirmation({
@@ -94,11 +97,11 @@ export default function useProfileForm({ profile, onSaved, permissionCatalog, ca
     setIsActive(activating);
   }
 
-  const administrator = name.trim().replace(/\s+/g, " ").toLocaleLowerCase("pt-BR") === "administrador";
   const permissionsDisabled = saving || (editing && !canEditPermissions) || administrator;
   return {
     administrator,
     canEditPermissions,
+    cannotDeactivateAdministrator,
     catalog,
     catalogError,
     catalogLoading,

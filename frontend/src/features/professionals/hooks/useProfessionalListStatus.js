@@ -18,8 +18,8 @@ export default function useProfessionalListStatus({
     const confirmed = await requestConfirmation({
       title: `${verb} profissional?`,
       description: activating
-        ? `${professional.full_name} voltará a ficar disponível para novos fluxos clínicos.`
-        : `${professional.full_name} ficará indisponível para novos fluxos clínicos. O registro profissional será mantido.`,
+        ? `${professional.full_name} voltará a constar como ativo no sistema.`
+        : `${professional.full_name} ficará inativo no sistema. O registro profissional será mantido.`,
       confirmLabel: `${verb} profissional`,
       cancelLabel: "Cancelar",
     });

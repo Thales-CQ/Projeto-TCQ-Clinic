@@ -29,7 +29,7 @@ export default function UserEditFeature(props) {
         {edit.user.is_active ? "Inativar" : "Reativar"}
       </Button>}
       {canResetPassword && <Button ref={passwordButton} variant="secondary" disabled={edit.working || edit.resettingPassword}
-        onClick={() => edit.setResettingPassword(true)} aria-expanded={edit.resettingPassword}>
+        onClick={() => { password.clearFeedback(); edit.setResettingPassword(true); }} aria-expanded={edit.resettingPassword}>
         Redefinir senha
       </Button>}
     </>;
@@ -41,7 +41,7 @@ export default function UserEditFeature(props) {
         disabled={edit.working} onBusyChange={edit.setWorking} isActive={edit.user.is_active}
         extraActions={extraActions} />
       {edit.resettingPassword && <PasswordForm {...password} disabled={edit.working}
-        onCancel={edit.cancelPasswordReset} />}
+        onCancel={() => { password.clearFeedback(); edit.cancelPasswordReset(); }} />}
     </>;
   }
   return <UserEdit loading={edit.loading} loadError={edit.loadError} statusError={edit.statusError}

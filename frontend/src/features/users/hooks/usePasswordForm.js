@@ -23,6 +23,12 @@ export default function usePasswordForm({
     }));
   }
 
+  function clearFeedback() {
+    setError("");
+    setFieldErrors({});
+    setSuccess("");
+  }
+
   async function handleSubmit(event) {
     event.preventDefault();
     if (busy.current || disabled) return;
@@ -71,6 +77,7 @@ export default function usePasswordForm({
   }
 
   return {
+    clearFeedback,
     error,
     fieldErrors,
     focusRequest,

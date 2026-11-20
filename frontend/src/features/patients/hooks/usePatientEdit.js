@@ -31,8 +31,8 @@ export default function usePatientEdit({ patientId, onUpdated }) {
     const confirmed = await requestConfirmation({
       title: `${verb} paciente?`,
       description: activating
-        ? `${patient.full_name} voltará a ficar disponível para novos atendimentos. A alteração será aplicada quando você salvar o formulário.`
-        : `${patient.full_name} ficará indisponível para novos atendimentos. O histórico e o número do prontuário serão mantidos. A alteração será aplicada quando você salvar o formulário.`,
+        ? `${patient.full_name} voltará a constar como ativo no sistema. A alteração será aplicada quando você salvar o formulário.`
+        : `${patient.full_name} ficará inativo no sistema. O histórico e o número do prontuário serão mantidos. A alteração será aplicada quando você salvar o formulário.`,
       confirmLabel: `${verb} paciente`,
       cancelLabel: "Cancelar",
     });

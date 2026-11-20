@@ -37,7 +37,7 @@ export default function useUserList({ onFailure, initialUsers = [], initialLoadi
       title: `${verb} usuário?`,
       description: activating
         ? `${displayName} voltará a poder entrar no sistema.`
-        : `${displayName} não poderá entrar no sistema e as sessões ativas serão encerradas.`,
+        : `${displayName} não poderá entrar no sistema e as sessões ativas deixarão de ser aceitas no próximo acesso.${user.is_admin ? " Se este for o último administrador ativo, a alteração será recusada." : ""}`,
       confirmLabel: `${verb} usuário`,
       cancelLabel: "Cancelar",
     });

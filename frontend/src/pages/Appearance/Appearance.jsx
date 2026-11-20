@@ -14,7 +14,7 @@ export default function Appearance() {
     <section className="appearance" aria-labelledby="appearance-title">
       <header className="appearance__intro">
         <h1 id="appearance-title">Aparência</h1>
-        <p>Escolha o visual do sistema. A alteração é imediata e não afeta dados nem permissões.</p>
+        <p>Escolha o visual do sistema. A alteração é imediata: o template fica neste navegador e o modo de cor fica salvo na sua conta.</p>
       </header>
 
       <ThemePicker />

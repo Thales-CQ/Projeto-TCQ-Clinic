@@ -18,8 +18,8 @@ export default function usePatientListStatus({
     const confirmed = await requestConfirmation({
       title: `${verb} paciente?`,
       description: activating
-        ? `${patient.full_name} voltará a ficar disponível para novos atendimentos.`
-        : `${patient.full_name} ficará indisponível para novos atendimentos. O histórico e o número do prontuário serão mantidos.`,
+        ? `${patient.full_name} voltará a constar como ativo no sistema.`
+        : `${patient.full_name} ficará inativo no sistema. O histórico e o número do prontuário serão mantidos.`,
       confirmLabel: `${verb} paciente`,
       cancelLabel: "Cancelar",
     });
