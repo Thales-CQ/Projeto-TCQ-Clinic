@@ -5,6 +5,22 @@ export function formatPostalCode(value) {
   return digits.length > 5 ? `${digits.slice(0, 5)}-${digits.slice(5)}` : digits;
 }
 
+// Saved address values are authoritative. When an older record has a CEP but
+// incomplete address fields, seed the lookup with that CEP and preserve what
+// is already filled so the API only completes the missing fields.
+export function preparePatientCepLookup(controller, patient) {
+  const postalCode = formatPostalCode(patient?.postal_code || patient?.cep || "");
+  if (!postalCode) return;
+
+  const missingAddress = ADDRESS_FIELDS.some((field) => !String(patient?.[field] ?? "").trim());
+  if (!missingAddress) return;
+
+  for (const field of ADDRESS_FIELDS) {
+    if (String(patient?.[field] ?? "").trim()) controller.markManuallyEdited(field);
+  }
+  controller.setCep(postalCode);
+}
+
 export function createPatientCepLookup({
   lookup,
   onResult,

@@ -3,7 +3,7 @@ import { clearUnsaved } from "../../../components/ConfirmDialog/unsavedGuard.js"
 import { showError } from "../../../components/Toast/toastState.js";
 import { createPatient, getCepIntegration, lookupCep, updatePatient } from "../../../services/api";
 import { publishCepIntegrationStatus, subscribeCepIntegrationStatus } from "../../../services/cepIntegrationStatus.js";
-import { createPatientCepLookup, formatPostalCode } from "../state/patientCepLookup.js";
+import { createPatientCepLookup, formatPostalCode, preparePatientCepLookup } from "../state/patientCepLookup.js";
 
 export default function usePatientForm({
   patient = null,
@@ -26,6 +26,7 @@ export default function usePatientForm({
   const [state, setState] = useState(patient?.state || patient?.uf || "");
   const [cepLookupStatus, setCepLookupStatus] = useState({ kind: "idle", message: "" });
   const [cepIntegrationActive, setCepIntegrationActive] = useState(null);
+  const initialPatient = useRef(editing ? patient : null);
   const cepLookup = useRef(null);
   if (!cepLookup.current) {
     cepLookup.current = createPatientCepLookup({
@@ -75,6 +76,7 @@ export default function usePatientForm({
     nameInput.current?.focus();
     let active = true;
     cepLookup.current.setEnabled(false);
+    if (initialPatient.current) preparePatientCepLookup(cepLookup.current, initialPatient.current);
     const unsubscribe = subscribeCepIntegrationStatus((status) => {
       if (!active) return;
       setCepIntegrationActive(status);
