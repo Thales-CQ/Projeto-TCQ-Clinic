@@ -381,7 +381,7 @@ test("direct destinations require module permissions while password remains pers
 test("main navigation exposes active modules and keeps operations in submenus", async () => {
   const { navigationItems } = await import("../src/routes/navigation.js?menu-tree");
   assert.deepEqual(navigationItems.map((item) => item.label), [
-    "Início", "Pacientes", "Configurações",
+    "Início", "Pacientes", "Profissionais", "Configurações",
   ]);
   const patients = navigationItems.find((item) => item.id === "pacientes");
   assert.deepEqual(patients.children.map((item) => item.label), ["Consultar pacientes", "Cadastrar paciente"]);

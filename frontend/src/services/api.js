@@ -342,6 +342,51 @@ export function resetUserPassword(userId, newPassword) {
   return writeUser(`/users/${userId}/password`, "PATCH", { new_password: newPassword });
 }
 
+export async function getProfessionals(page = 1, perPage = 20, search = "") {
+  const params = new URLSearchParams({
+    page: String(page),
+    per_page: String(perPage),
+  });
+  const normalizedSearch = String(search ?? "").trim();
+  if (normalizedSearch) params.set("search", normalizedSearch);
+
+  const { response, data } = await request(`/professionals?${params.toString()}`, {
+    cache: "no-store",
+  });
+  if (!response.ok) throw apiError(response, data);
+  return data;
+}
+
+export async function getProfessional(professionalId) {
+  const { response, data } = await request(`/professionals/${professionalId}`, {
+    cache: "no-store",
+  });
+  if (!response.ok) throw apiError(response, data);
+  return data;
+}
+
+export async function getAssignableUsers() {
+  const { response, data } = await request("/professionals/assignable-users", {
+    cache: "no-store",
+  });
+  if (!response.ok) throw apiError(response, data);
+  return data;
+}
+
+export function createProfessional(payload) {
+  return writeUser("/professionals", "POST", payload);
+}
+
+export function updateProfessional(professionalId, payload) {
+  return writeUser(`/professionals/${professionalId}`, "PATCH", payload);
+}
+
+export function updateProfessionalStatus(professionalId, isActive) {
+  return writeUser(`/professionals/${professionalId}/status`, "PATCH", {
+    is_active: isActive,
+  });
+}
+
 export async function getProfiles() {
   const { response, data } = await request("/profiles", { cache: "no-store" });
   if (!response.ok) throw apiError(response, data);

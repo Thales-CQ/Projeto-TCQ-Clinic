@@ -9,6 +9,7 @@ import Dashboard from "./pages/Dashboard/Dashboard";
 import Patients from "./features/patients/PatientsFeature.jsx";
 import Users from "./features/users/UsersFeature.jsx";
 import Profiles from "./features/profiles/ProfilesFeature.jsx";
+import Professionals from "./features/professionals/ProfessionalsFeature.jsx";
 import IntegrationFeature from "./features/settings/IntegrationFeature.jsx";
 import Appearance from "./pages/Appearance/Appearance.jsx";
 import ChangePassword from "./pages/ChangePassword/ChangePassword";
@@ -64,6 +65,12 @@ export default function App() {
         <Profiles
           view={destination.view}
           onViewChange={(view) => navigate(`perfis-${view}`)}
+        />
+      ) : destination.id === "profissionais" ? (
+        <Professionals
+          key={destination.routeId}
+          view={destination.view}
+          onViewChange={(view) => navigate(`profissionais-${view}`)}
         />
       ) : destination.id === "integracao" ? (
         <IntegrationFeature

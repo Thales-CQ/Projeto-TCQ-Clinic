@@ -31,6 +31,16 @@ export const permissionGroups = [
     ],
   },
   {
+    id: "professionals",
+    label: "Profissionais",
+    permissions: [
+      ["professionals.view", "Consultar profissionais"],
+      ["professionals.create", "Cadastrar profissionais"],
+      ["professionals.update", "Editar profissionais"],
+      ["professionals.change_status", "Alterar status de profissionais"],
+    ],
+  },
+  {
     id: "integrations",
     label: "Integração de CEP",
     permissions: [

@@ -18,6 +18,21 @@ export const navigationItems = [
     ],
   },
   {
+    id: "profissionais", label: "Profissionais", icon: "stethoscope",
+    children: [
+      {
+        id: "profissionais-consultar", routeId: "profissionais-consultar", pageId: "profissionais",
+        label: "Consultar profissionais", icon: "stethoscope", href: "#/profissionais/consultar", view: "consultar",
+        permission: "professionals.view",
+      },
+      {
+        id: "profissionais-cadastrar", routeId: "profissionais-cadastrar", pageId: "profissionais",
+        label: "Cadastrar profissional", icon: "clipboardPlus", href: "#/profissionais/cadastrar", view: "cadastrar",
+        permission: "professionals.create",
+      },
+    ],
+  },
+  {
     id: "configuracoes", label: "Configurações", icon: "settings",
     children: [
       {
@@ -90,13 +105,24 @@ export const accountNavigationItems = Object.freeze([
 
 destinations.push(...accountNavigationItems);
 
+const LISTING_MODULE_IDS = new Set(["pacientes", "usuarios", "perfis", "profissionais"]);
+
+const PERMISSION_PREFIXES = Object.freeze({
+  pacientes: "patients",
+  usuarios: "users",
+  perfis: "profiles",
+  profissionais: "professionals",
+});
+
 export function resolveDestination(hash) {
-  const href = ["#/pacientes", "#/usuarios", "#/perfis"].includes(hash) ? `${hash}/consultar` : hash;
+  const href = LISTING_MODULE_IDS.has(hash.replace("#/", "")) && hash.startsWith("#/")
+    ? `${hash}/consultar`
+    : hash;
   return destinations.find((item) => item.href === href) ?? destinations[0];
 }
 
 export function findDestination(destinationId) {
-  const routeId = ["pacientes", "usuarios", "perfis"].includes(destinationId) ? `${destinationId}-consultar` : destinationId;
+  const routeId = LISTING_MODULE_IDS.has(destinationId) ? `${destinationId}-consultar` : destinationId;
   return destinations.find((item) => item.routeId === routeId);
 }
 
@@ -131,13 +157,9 @@ export function navigationForUser(user) {
 export function permissionForDestination(destination) {
   if (!destination) return null;
   if (destination.id === "integracao") return "integrations.cep.view";
-  if (destination.view === "cadastrar") {
-    return `${destination.id === "pacientes" ? "patients" : destination.id === "usuarios" ? "users" : "profiles"}.create`;
-  }
-  if (["pacientes", "usuarios", "perfis"].includes(destination.id)) {
-    return `${destination.id === "pacientes" ? "patients" : destination.id === "usuarios" ? "users" : "profiles"}.view`;
-  }
-  return null;
+  const prefix = PERMISSION_PREFIXES[destination.id];
+  if (!prefix) return null;
+  return `${prefix}.${destination.view === "cadastrar" ? "create" : "view"}`;
 }
 
 export function canAccessDestination(destination, user) {
