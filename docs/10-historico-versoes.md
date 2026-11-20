@@ -546,6 +546,9 @@ CONCLUÍDAS
 - Correção da consulta automática de CEP ao editar um paciente: o CEP já salvo
   volta a preencher os campos de endereço pendentes quando a integração está
   ativa, sem sobrescrever logradouro, cidade ou UF já preenchidos.
+- Estabilização do formulário de endereço: a mensagem do CEP passou a ocupar uma
+  linha própria, com altura reservada, mantendo todos os inputs alinhados antes
+  e depois da consulta.
 - Ajuste de permissão no cadastro de profissionais e passe final de foco, status
   e limpeza visual sem alterar o sistema visual existente.
 
@@ -564,7 +567,9 @@ CONCLUÍDAS
   e no mobile, temas claro e escuro e skin “Bandeja de vidro”.
 - Validação da edição de paciente em Chromium com integração ativa: o CEP salvo
   dispara a consulta, preenche endereço/cidade/UF ausentes e preserva valores já
-  gravados; a troca do CEP continua consultando a API normalmente.
+  gravados; a troca do CEP continua consultando a API normalmente. A posição dos
+  campos não mudou antes/depois da resposta no desktop e no mobile, inclusive no
+  tema escuro com a skin “Bandeja de vidro”.
 - `PRODUCT.md`, `DESIGN.md` e sidecars não foram alterados; nenhum commit foi
   enviado ao remoto.
 
@@ -580,6 +585,8 @@ CONCLUÍDAS
 - `31917b3` — registra os avisos centralizados no histórico.
 - `e2a82cb` — completa o endereço a partir do CEP salvo na edição de paciente.
 - `aa5ca98` — cobre a consulta de CEP no formulário de edição.
+- `1afc0e9` — mantém os campos de endereço alinhados durante a consulta de CEP.
+- `9d2be9a` — protege o alinhamento do status de CEP nos testes.
 
 ## Melhorias posteriores sem versão atribuída
 
