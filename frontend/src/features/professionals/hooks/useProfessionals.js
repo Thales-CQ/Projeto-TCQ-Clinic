@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "../../../hooks/useAuth";
+import { resolveDestination } from "../../../routes/navigation";
 import { getProfessionals } from "../../../services/api";
 
 const PER_PAGE = 20;
@@ -12,6 +13,7 @@ export default function useProfessionals({ view = "consultar", onViewChange }) {
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
   const [search, setSearch] = useState("");
   const [reload, setReload] = useState(0);
 
@@ -22,6 +24,17 @@ export default function useProfessionals({ view = "consultar", onViewChange }) {
   const handleFailure = useCallback((failure) => {
     if (failure.status === 403 && !failure.isCsrf) refreshSession();
   }, [refreshSession]);
+
+  useEffect(() => {
+    function handleRouteChange() {
+      const destination = resolveDestination(window.location.hash);
+      if (destination.id !== "profissionais" || destination.view !== "cadastrar") return;
+      setEditingId(null);
+      setMessage("");
+    }
+    window.addEventListener("hashchange", handleRouteChange);
+    return () => window.removeEventListener("hashchange", handleRouteChange);
+  }, []);
 
   useEffect(() => {
     if (creating || editing) return undefined;
@@ -85,6 +98,11 @@ export default function useProfessionals({ view = "consultar", onViewChange }) {
     onViewChange("consultar");
   }
 
+  function handleSaved() {
+    setMessage(creating ? "Profissional cadastrado com sucesso." : "Profissional atualizado com sucesso.");
+    backToList();
+  }
+
   function handleStatusUpdated(updatedProfessional) {
     setProfessionalPage((current) => ({
       ...current,
@@ -106,9 +124,10 @@ export default function useProfessionals({ view = "consultar", onViewChange }) {
     handleSearchChange,
     handleStatusUpdated,
     loading,
+    message,
     onCancel: backToList,
-    onEdit: (id) => { setError(""); setEditingId(id); },
-    onSaved: backToList,
+    onEdit: (id) => { setError(""); setMessage(""); setEditingId(id); },
+    onSaved: handleSaved,
     page,
     professionalPage,
     perPage: PER_PAGE,

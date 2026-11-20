@@ -20,6 +20,7 @@ export default function PatientsFeature({ view = "consultar", onViewChange, onEd
       patients={patients.patientPage.patients}
       loading={patients.loading}
       error={patients.error}
+      message={patients.message}
       page={patients.page}
       total={patients.patientPage.total}
       perPage={patients.perPage}
