@@ -1,11 +1,18 @@
 #!/usr/bin/env python3
-"""Create the SQLite schema and seed a development admin user + permissions."""
+"""Apply the real migration chain to SQLite and seed a development admin user.
+
+The seed must go through Alembic: the record-number sequence and its triggers
+are created by a migration, not by SQLAlchemy metadata. Using db.create_all()
+left the prontuário machinery absent from seeded databases.
+"""
 
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+
+from flask_migrate import upgrade
 
 from app import create_app
 from app.extensions import db
@@ -37,7 +44,7 @@ PERMISSIONS_CATALOG = (
 def main():
     app = create_app()
     with app.app_context():
-        db.create_all()
+        upgrade(directory=str(ROOT / "migrations"))
 
         existing = User.query.filter_by(username="ADMIN").first()
         if existing is not None:
