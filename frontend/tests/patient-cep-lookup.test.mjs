@@ -1,7 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { createPatientCepLookup, formatPostalCode } from "../src/features/patients/state/patientCepLookup.js";
+import {
+  createPatientCepLookup,
+  formatPostalCode,
+  preparePatientCepLookup,
+} from "../src/features/patients/state/patientCepLookup.js";
 
 function fakeTimers() {
   let nextId = 1;
@@ -62,6 +66,61 @@ test("formats CEP consistently and debounces only complete values", async () => 
   await timers.run(timer);
   assert.deepEqual(calls, ["01001000"]);
   assert.equal(statuses.at(-1).kind, "success");
+});
+
+test("editing an older record seeds the saved CEP and protects saved address fields", () => {
+  const calls = [];
+  const controller = {
+    markManuallyEdited(field) { calls.push(["mark", field]); },
+    setCep(value) { calls.push(["cep", value]); },
+  };
+  preparePatientCepLookup(controller, {
+    postal_code: "01001000",
+    address: "Rua Salva",
+    city: "",
+    state: "SP",
+  });
+  assert.deepEqual(calls, [
+    ["mark", "address"],
+    ["mark", "state"],
+    ["cep", "01001-000"],
+  ]);
+});
+
+test("a record with a complete address is not looked up again on edit", () => {
+  const calls = [];
+  const controller = {
+    markManuallyEdited(field) { calls.push(field); },
+    setCep(value) { calls.push(value); },
+  };
+  preparePatientCepLookup(controller, {
+    postal_code: "01001000",
+    address: "Rua Salva",
+    city: "São Paulo",
+    state: "SP",
+  });
+  assert.deepEqual(calls, []);
+});
+
+test("a legacy address is completed from the saved CEP when integration becomes active", async () => {
+  const calls = [];
+  const { controller, timers, results } = makeLookup({ lookup: async (cep) => {
+    calls.push(cep);
+    return { address: "Praça da Sé", city: "São Paulo", state: "SP" };
+  } });
+  controller.setEnabled(false);
+  preparePatientCepLookup(controller, {
+    postal_code: "01001000",
+    address: "",
+    city: "São Paulo",
+    state: "",
+  });
+  assert.deepEqual(timers.ids(), []);
+
+  controller.setEnabled(true);
+  await timers.run(timers.ids()[0]);
+  assert.deepEqual(calls, ["01001000"]);
+  assert.deepEqual(results, [{ address: "Praça da Sé", state: "SP" }]);
 });
 
 test("does not schedule a lookup while CEP integration is disabled", async () => {
@@ -137,6 +196,7 @@ test("patient create and edit forms gate automatic lookup on the persisted integ
   assert.match(hook, /lookup: lookupCep/);
   assert.match(hook, /mode = "create"/);
   assert.match(hook, /enabled: false/);
+  assert.match(hook, /preparePatientCepLookup\(cepLookup\.current, initialPatient\.current\)/);
   assert.match(hook, /getCepIntegration\(\)\.catch/);
   const form = await readFile(new URL(
     "../src/features/patients/components/PatientForm.jsx",
