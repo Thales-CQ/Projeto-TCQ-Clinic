@@ -18,6 +18,12 @@ EXPECTED_CODES = {
     "professionals.update", "professionals.change_status",
     "integrations.cep.view", "integrations.cep.configure",
     "integrations.cep.manage", "integrations.cep.lookup",
+    "professions.view", "professions.update",
+    "system_settings.view", "system_settings.update",
+    "specialties.view", "specialties.create",
+    "specialties.update", "specialties.change_status",
+    "reference_catalogs.view", "reference_catalogs.configure",
+    "reference_catalogs.refresh", "registrations.verify",
 }
 
 

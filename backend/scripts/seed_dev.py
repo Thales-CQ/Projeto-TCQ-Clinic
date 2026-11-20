@@ -42,6 +42,18 @@ PERMISSIONS_CATALOG = (
     ("integrations.cep.configure", "Configurar provedor de CEP"),
     ("integrations.cep.manage", "Gerenciar credencial do provedor de CEP"),
     ("integrations.cep.lookup", "Consultar CEP"),
+    ("professions.view", "Consultar profissões e conselhos"),
+    ("professions.update", "Configurar exigência de registro por profissão"),
+    ("system_settings.view", "Consultar configurações do sistema"),
+    ("system_settings.update", "Alterar configurações do sistema"),
+    ("specialties.view", "Consultar especialidades"),
+    ("specialties.create", "Cadastrar especialidades"),
+    ("specialties.update", "Editar especialidades"),
+    ("specialties.change_status", "Alterar status de especialidades"),
+    ("reference_catalogs.view", "Consultar catálogos de referência"),
+    ("reference_catalogs.configure", "Configurar catálogos de referência"),
+    ("reference_catalogs.refresh", "Atualizar catálogos de referência"),
+    ("registrations.verify", "Conferir registro profissional"),
 )
 
 

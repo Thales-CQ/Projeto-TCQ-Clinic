@@ -7,8 +7,11 @@ class Professional(db.Model):
     __tablename__ = "professionals"
 
     id = db.Column(db.Integer, primary_key=True)
-    registration_number = db.Column(
-        db.String(40), nullable=False, unique=True, index=True
+    # Campo legado: a fonte de verdade do registro é professional_qualifications.
+    # Permanecia nulo quando a profissão não exige registro.
+    registration_number = db.Column(db.String(40), nullable=True, index=True)
+    profession_id = db.Column(
+        db.Integer, db.ForeignKey("professions.id"), nullable=True, index=True
     )
     full_name = db.Column(db.String(120), nullable=False)
     phone = db.Column(db.String(20), nullable=True)
@@ -30,3 +33,8 @@ class Professional(db.Model):
     )
 
     user = db.relationship("User", backref=db.backref("professional", uselist=False))
+    profession = db.relationship("Profession", lazy="selectin")
+    qualifications = db.relationship(
+        "ProfessionalQualification", back_populates="professional",
+        lazy="selectin", cascade="all, delete-orphan",
+    )
