@@ -206,6 +206,13 @@ test("patient create and edit forms gate automatic lookup on the persisted integ
     assert.match(form, new RegExp(`patient-${field}`));
   }
   assert.match(form, /disabled=\{saving \|\| busy\}/);
+  assert.match(form, /id="patient-cep-status"/);
+  assert.doesNotMatch(form, /cepIntegrationActive === false && !cepLookupStatus\.message && \(/);
+  const css = await readFile(new URL(
+    "../src/features/patients/styles/PatientForm.css",
+    import.meta.url,
+  ), "utf8");
+  assert.match(css, /\.patient-create__cep-status\s*\{[^}]*min-height:/);
 });
 
 test("inactive or unconfirmed server status prevents all lookup endpoint calls", async () => {
