@@ -557,6 +557,9 @@ CONCLUÍDAS
   formulário e “Sair sem salvar” libera a guarda antes de voltar.
 - Links folha do menu, inclusive **Início**, passaram a acionar a guarda de
   alterações diretamente no clique, sem depender apenas do interceptador global.
+- No desktop clássico, cabeçalho e menu passaram a rolar como uma única faixa
+  fixa no topo, permanecendo visíveis durante a rolagem da página. A Bandeja de
+  vidro e o layout mobile mantêm seus trilhos próprios.
 - Estabilização do formulário de endereço: a mensagem do CEP passou a ocupar uma
   linha própria, com altura reservada, mantendo todos os inputs alinhados antes
   e depois da consulta.
@@ -568,7 +571,7 @@ CONCLUÍDAS
 - Backend: suíte completa com `924 passed`, incluindo novos casos para mensagem
   de bloqueio por tentativas de login, usuário com nome longo e conflito de
   integridade ao salvar perfil.
-- Frontend: `145/145` testes, `npm run lint`, `npm run build` e detector
+- Frontend: `146/146` testes, `npm run lint`, `npm run build` e detector
   Impeccable sem achados.
 - Validação em navegador real dos fluxos de cadastro de paciente e colaborador:
   navegação para a consulta, ausência de diálogo de alterações não salvas e
@@ -594,6 +597,11 @@ CONCLUÍDAS
 - Validação do link **Início** em Chromium: com alterações pendentes, o clique
   abriu o aviso e “Sair sem salvar” levou ao painel inicial; sem alterações, a
   navegação ocorreu sem aviso. Conferido no menu desktop e no menu do celular.
+- Validação da faixa fixa em Chromium: no Clássico desktop, cabeçalho e menu
+  permaneceram em `top: 0` após rolagem de 700 px, em 1440 px e em largura
+  intermediária, nos temas claro e escuro; o submenu continuou acessível. No
+  Clássico mobile a faixa continuou na rolagem, e na Bandeja de vidro os trilhos
+  fixos existentes não foram alterados.
 - `PRODUCT.md`, `DESIGN.md` e sidecars não foram alterados; nenhum commit foi
   enviado ao remoto.
 
@@ -619,6 +627,9 @@ CONCLUÍDAS
 - `d7904a3` — cobre a confirmação no cancelamento.
 - `526a387` — protege a navegação para o início nos links do menu.
 - `445217b` — cobre a guarda explícita nos links folha do menu.
+- `65acddc` — registra a guarda na navegação para o início.
+- `8a865a8` — mantém header e menu fixos no desktop clássico.
+- `cb317f4` — cobre a faixa fixa do desktop clássico.
 
 ## Melhorias posteriores sem versão atribuída
 
