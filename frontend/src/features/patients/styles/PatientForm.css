@@ -139,7 +139,8 @@
 
 .patient-create__field input:focus-visible,
 .patient-create__field select:focus-visible {
-  outline: 0;
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
   box-shadow: 0 0 0 var(--focus-ring-size) color-mix(in srgb, var(--color-primary) 15%, transparent);
 }
 
@@ -157,6 +158,16 @@
   font-size: var(--font-size-meta);
   background: var(--color-error-background);
   border: var(--border-width) solid var(--color-error);
+  border-radius: var(--radius-control);
+}
+
+.patient-create__status {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-success-text);
+  font-size: var(--font-size-meta);
+  background: var(--color-success-background);
+  border: var(--border-width) solid var(--color-success);
   border-radius: var(--radius-control);
 }
 

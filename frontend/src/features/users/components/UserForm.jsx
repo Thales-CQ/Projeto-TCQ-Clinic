@@ -1,4 +1,5 @@
 import Button from "../../../components/Button/Button";
+import useUnsavedChanges from "../../../hooks/useUnsavedChanges";
 import FormField from "../../../components/FormField/FormField";
 import ProfileMultiSelect from "../../../components/ProfileMultiSelect/ProfileMultiSelect";
 import TextField from "../../../components/TextField/TextField";
@@ -12,10 +13,12 @@ export default function UserForm({ form, onCancel, extraActions }) {
     nameError, passwordInput, profiles, profilesError, profilesLoading,
     selectedProfileIds, setFieldErrors, setProfilesError, setProfilesLoading, setProfilesRetry,
     setSelectedProfileIds, submitAttempted, saving, user, usernameInput, confirmationInput,
+    statusMessage = "",
   } = form;
+  const { markUnsaved, clearUnsaved } = useUnsavedChanges();
 
   return (
-    <form className="user-form" onSubmit={handleSubmit} aria-labelledby="users-title" aria-busy={locked}>
+    <form className="user-form" onSubmit={handleSubmit} aria-labelledby="users-title" aria-busy={locked} onChange={markUnsaved}>
       <div className="user-form__fields">
         <FormField className="user-form__field" label="Nome completo" htmlFor="user-full-name"
           error={nameError} errorId="user-full-name-error" errorAs="small">
@@ -82,11 +85,12 @@ export default function UserForm({ form, onCancel, extraActions }) {
       {editing && (!user.full_name || !user.birth_date || !user.email) &&
         <p className="users__hint">Cadastro legado: você pode completar os campos ainda não preenchidos.</p>}
       {error && <p ref={errorMessage} tabIndex={-1} className="users__error" role="alert">{error}</p>}
+      {statusMessage && <p className="users__status" role="status" aria-live="polite">{statusMessage}</p>}
       <div className="user-form__actions">
         {(canSubmit || !editing) && <Button className="user-form__save" type="submit" disabled={editing ? locked : createLocked}>
           {saving ? (editing ? "Atualizando..." : "Salvando...") : (editing ? "Atualizar" : "Salvar")}
         </Button>}
-        <Button className="user-form__cancel" variant="secondary" onClick={onCancel} disabled={locked}>Cancelar</Button>
+        <Button className="user-form__cancel" variant="secondary" onClick={() => { clearUnsaved(); onCancel(); }} disabled={locked}>Cancelar</Button>
         {extraActions}
       </div>
     </form>

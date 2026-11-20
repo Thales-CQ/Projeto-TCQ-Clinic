@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { requestConfirmation } from "../../../components/ConfirmDialog/confirmationState.js";
+import { clearUnsaved, markUnsaved } from "../../../components/ConfirmDialog/unsavedGuard.js";
 import { getAssignableProfiles, getUser, updateUserStatus } from "../../../services/api";
 import { statusChanged } from "../state/userEditState";
 
@@ -23,6 +25,7 @@ export default function useUserEdit({ userId, onSaved, onFailure, canAssignProfi
   const [working, setWorking] = useState(false);
   const [resettingPassword, setResettingPassword] = useState(false);
   const [statusError, setStatusError] = useState("");
+  const [statusMessage, setStatusMessage] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -46,9 +49,24 @@ export default function useUserEdit({ userId, onSaved, onFailure, canAssignProfi
   }, [userId, onFailure, canAssignProfiles]);
 
   async function changeStatus() {
-    const action = user.is_active ? "inativar" : "reativar";
-    if (!window.confirm(`Deseja ${action} o usuário ${user.full_name || user.username}?`)) return;
+    if (!user) return;
+    const displayName = user.full_name || user.username;
+    const activating = !user.is_active;
+    const verb = activating ? "Reativar" : "Inativar";
+    const confirmed = await requestConfirmation({
+      title: `${verb} usuário?`,
+      description: activating
+        ? `${displayName} voltará a poder entrar no sistema. A alteração será aplicada quando você salvar o formulário.`
+        : `${displayName} não poderá entrar no sistema e as sessões ativas serão encerradas. A alteração será aplicada quando você salvar o formulário.`,
+      confirmLabel: `${verb} usuário`,
+      cancelLabel: "Cancelar",
+    });
+    if (!confirmed) return;
     setStatusError("");
+    setStatusMessage(activating
+      ? "Reativação preparada. Salve o formulário para aplicar."
+      : "Inativação preparada. Salve o formulário para aplicar.");
+    markUnsaved();
     setUser((current) => ({ ...current, is_active: !current.is_active }));
   }
 
@@ -62,6 +80,8 @@ export default function useUserEdit({ userId, onSaved, onFailure, canAssignProfi
       });
       setUser(savedUser);
       setOriginalIsActive(savedUser.is_active);
+      setStatusMessage("");
+      clearUnsaved();
       onSaved(savedUser);
     } catch (failure) {
       setStatusError(failure.message);
@@ -77,6 +97,7 @@ export default function useUserEdit({ userId, onSaved, onFailure, canAssignProfi
 
   return {
     cancelPasswordReset, changeStatus, handleFormSaved, loadError, loading,
-    profiles, resettingPassword, setResettingPassword, setWorking, statusError, user, working,
+    profiles, resettingPassword, setResettingPassword, setWorking, statusError, statusMessage,
+    user, working,
   };
 }

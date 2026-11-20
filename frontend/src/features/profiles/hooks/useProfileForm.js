@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { requestConfirmation } from "../../../components/ConfirmDialog/confirmationState.js";
+import { clearUnsaved, markUnsaved } from "../../../components/ConfirmDialog/unsavedGuard.js";
 import { createProfile, getPermissionCatalog, updateProfile } from "../../../services/api";
 import { permissionIdsFromProfile } from "../state/permissionCatalog";
 
@@ -9,6 +11,7 @@ export default function useProfileForm({ profile, onSaved, permissionCatalog, ca
   const [saving, setSaving] = useState(false);
   const [nameError, setNameError] = useState("");
   const [error, setError] = useState("");
+  const [statusMessage, setStatusMessage] = useState("");
   const [catalog, setCatalog] = useState(permissionCatalog ?? null);
   const [catalogLoading, setCatalogLoading] = useState(permissionCatalog === undefined);
   const [catalogError, setCatalogError] = useState("");
@@ -46,6 +49,8 @@ export default function useProfileForm({ profile, onSaved, permissionCatalog, ca
       if (!editing || canEditPermissions) payload.permission_ids = selectedPermissionIds;
       if (editing) await updateProfile(profile.id, payload);
       else await createProfile(payload);
+      setStatusMessage("");
+      clearUnsaved();
       onSaved();
     } catch (failure) {
       if (failure.errors?.name || [400, 409].includes(failure.status)) {
@@ -69,9 +74,24 @@ export default function useProfileForm({ profile, onSaved, permissionCatalog, ca
     ).finally(() => setCatalogLoading(false));
   }
 
-  function handleStatusChange() {
-    const action = isActive ? "inativar" : "reativar";
-    if (window.confirm(`Deseja ${action} o perfil ${profile.name}?`)) setIsActive(!isActive);
+  async function handleStatusChange() {
+    if (!editing) return;
+    const activating = !isActive;
+    const verb = activating ? "Reativar" : "Inativar";
+    const confirmed = await requestConfirmation({
+      title: `${verb} perfil?`,
+      description: activating
+        ? `As permissões de ${profile.name} voltarão a valer quando a alteração for salva.`
+        : `${profile.name} deixará de conceder suas permissões quando a alteração for salva.`,
+      confirmLabel: `${verb} perfil`,
+      cancelLabel: "Cancelar",
+    });
+    if (!confirmed) return;
+    setStatusMessage(activating
+      ? "Reativação preparada. Salve o formulário para aplicar."
+      : "Inativação preparada. Salve o formulário para aplicar.");
+    markUnsaved();
+    setIsActive(activating);
   }
 
   const administrator = name.trim().replace(/\s+/g, " ").toLocaleLowerCase("pt-BR") === "administrador";
@@ -97,5 +117,6 @@ export default function useProfileForm({ profile, onSaved, permissionCatalog, ca
     retryCatalog,
     saving,
     selectedPermissionIds,
+    statusMessage,
   };
 }

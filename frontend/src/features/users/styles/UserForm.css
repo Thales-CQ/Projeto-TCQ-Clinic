@@ -36,7 +36,8 @@
 }
 
 .users .user-form__field input:focus-visible {
-  outline: 0;
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
   box-shadow: 0 0 0 var(--focus-ring-size) color-mix(in srgb, var(--color-primary) 15%, transparent);
 }
 

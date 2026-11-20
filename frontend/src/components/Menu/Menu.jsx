@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { guardedSetHash } from "../ConfirmDialog/unsavedGuard.js";
 import MenuIcon from "./MenuIcon.jsx";
 import {
   menuRouteKey, resolveModuleAutoDestination, resolveMenuOpen, resolveSelectedModuleId,
@@ -102,8 +103,8 @@ export default function Menu({ items = [], currentDestination }) {
     }
 
     const { moduleId, child } = destination;
-    if (typeof window !== "undefined" && child.href && window.location.hash !== child.href) {
-      window.location.hash = child.href;
+    if (typeof window !== "undefined" && child.href) {
+      void guardedSetHash(child.href);
     }
     setManualOpen({
       id: moduleId,

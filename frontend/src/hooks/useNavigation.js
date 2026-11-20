@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { guardedSetHash } from "../components/ConfirmDialog/unsavedGuard.js";
 import { findDestination, resolveDestination } from "../routes/navigation";
 
 function subscribe(onChange) {
@@ -10,9 +11,9 @@ function getSnapshot() {
   return resolveDestination(window.location.hash);
 }
 
-function navigate(destinationId) {
+async function navigate(destinationId) {
   const destination = findDestination(destinationId);
-  if (destination) window.location.hash = destination.href;
+  if (destination) await guardedSetHash(destination.href);
 }
 
 export function useNavigation() {

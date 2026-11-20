@@ -8,7 +8,7 @@ export default function UserList({
   list,
 }) {
   const { changeStatus, error, onSearchChange, search, searchInput,
-    statusError, updating, updatingStatusId, visibleUsers } = list;
+    statusError, statusMessage, updating, updatingStatusId, visibleUsers } = list;
   const externalStatus = canChangeStatus && !canEdit;
 
   return (
@@ -32,6 +32,7 @@ export default function UserList({
         </span>
       </div>
       {statusError && <p className="user-list__message user-list__message--error" role="alert">{statusError}</p>}
+      {statusMessage && <p className="user-list__message user-list__message--success" role="status" aria-live="polite">{statusMessage}</p>}
       <div className="user-list__results" aria-busy={updating}>
         {updating ? <p className="user-list__message" role="status">Carregando usuários...</p> : error ? (
           <div>
@@ -46,23 +47,23 @@ export default function UserList({
         {visibleUsers.length > 0 && (
           <div className={`user-list__results-content${updating || error ? " user-list__results-content--hidden" : ""}`}>
             <div className="user-list__wrapper" role="region" aria-labelledby="users-title" tabIndex={0}>
-              <table className="user-list__table" aria-labelledby="users-title">
+              <table className="user-list__table" role="table" aria-labelledby="users-title">
                 <caption className="users__sr-only">Lista de usuários</caption>
-                <thead><tr>
-                  <th scope="col">Nome completo</th><th scope="col">Username</th><th scope="col">E-mail</th>
-                  <th scope="col">Status</th><th scope="col">Perfis</th>{(canEdit || externalStatus) && <th scope="col">Ações</th>}
+                <thead role="rowgroup"><tr role="row">
+                  <th role="columnheader" scope="col">Nome completo</th><th role="columnheader" scope="col">Username</th><th role="columnheader" scope="col">E-mail</th>
+                  <th role="columnheader" scope="col">Status</th><th role="columnheader" scope="col">Perfis</th>{(canEdit || externalStatus) && <th role="columnheader" scope="col">Ações</th>}
                 </tr></thead>
-                <tbody>{visibleUsers.map((user) => <tr key={user.id}>
-                  <td data-label="Nome completo"><span className="user-list__name">{user.full_name || "Não informado"}</span></td>
-                  <td data-label="Username">{user.username}</td>
-                  <td data-label="E-mail">{user.email || "Não informado"}</td>
-                  <td data-label="Status"><span className={`user-list__status user-list__status--${user.is_active ? "active" : "inactive"}`}>
+                <tbody role="rowgroup">{visibleUsers.map((user) => <tr role="row" key={user.id}>
+                  <td role="cell" data-label="Nome completo"><span className="user-list__name">{user.full_name || "Não informado"}</span></td>
+                  <td role="cell" data-label="Username">{user.username}</td>
+                  <td role="cell" data-label="E-mail">{user.email || "Não informado"}</td>
+                  <td role="cell" data-label="Status"><span className={`user-list__status user-list__status--${user.is_active ? "active" : "inactive"}`}>
                     {user.is_active ? "Ativo" : "Inativo"}
                   </span></td>
-                  <td data-label="Perfis"><span className={`user-list__profiles${user.profiles?.length ? "" : " user-list__profiles--empty"}`}>
+                  <td role="cell" data-label="Perfis"><span className={`user-list__profiles${user.profiles?.length ? "" : " user-list__profiles--empty"}`}>
                     {userProfileLabel(user)}
                   </span></td>
-                  {(canEdit || externalStatus) && <td data-label="Ações"><div className="user-list__actions">
+                  {(canEdit || externalStatus) && <td role="cell" data-label="Ações"><div className="user-list__actions">
                     {canEdit && <Button className="user-list__edit" variant="secondary" onClick={() => onEdit(user.id)}
                       aria-label={`Editar ${user.full_name || user.username}`}>Editar</Button>}
                     {externalStatus && <Button className={`user-edit__status-button user-edit__status-button--${user.is_active ? "inactive" : "active"}`}

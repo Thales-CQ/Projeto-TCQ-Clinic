@@ -1,4 +1,5 @@
 import Button from "../../../components/Button/Button";
+import useUnsavedChanges from "../../../hooks/useUnsavedChanges";
 import FormField from "../../../components/FormField/FormField";
 import SelectField from "../../../components/SelectField/SelectField";
 import TextField from "../../../components/TextField/TextField";
@@ -17,13 +18,14 @@ export default function PatientForm({
     handlePostalCodeChange = () => {},
     handleAddressChange = () => {}, handleAddressNumberChange = () => {}, handleCityChange = () => {},
     handleStateChange = () => {}, recordNumber, saveError, saving, setBirthDate, setCpf,
-    setEmail, setFullName, setPhone, setSex, sex,
+    setEmail, setFullName, setPhone, setSex, sex, statusMessage = "",
   } = form;
+  const { markUnsaved, clearUnsaved } = useUnsavedChanges();
 
   const hasRecordNumber = typeof recordNumber === "string" && recordNumber.trim() !== "";
 
   return (
-    <form className="patient-create" aria-labelledby="patients-title" onSubmit={handleSubmit}>
+    <form className="patient-create" aria-labelledby="patients-title" onSubmit={handleSubmit} onChange={markUnsaved}>
       <div className="patient-create__fields">
         <FormField className="patient-create__field" label="Número do prontuário" htmlFor="patient-record-number">
           <TextField id="patient-record-number" type="text" defaultValue={recordNumber || ""}
@@ -110,13 +112,14 @@ export default function PatientForm({
         </section>
       </div>
       {saveError && <p className="patient-create__error" role="alert">{saveError}</p>}
+      {statusMessage && <p className="patient-create__status" role="status" aria-live="polite">{statusMessage}</p>}
       <div className="patient-create__actions">
         {extraActions && <div className="patient-create__secondary-actions">{extraActions}</div>}
         <div className="patient-create__primary-actions">
           <Button className="patient-create__save" type="submit" disabled={saving || busy}>
             {saving ? (editing ? "Atualizando..." : "Salvando...") : (editing ? "Atualizar" : "Salvar")}
           </Button>
-          <Button className="patient-create__cancel" type="button" variant="secondary" disabled={saving || busy} onClick={onCancel}>
+          <Button className="patient-create__cancel" type="button" variant="secondary" disabled={saving || busy} onClick={() => { clearUnsaved(); onCancel(); }}>
             Cancelar
           </Button>
         </div>

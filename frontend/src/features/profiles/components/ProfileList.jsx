@@ -23,15 +23,15 @@ export default function ProfileList({ onEdit, canEdit = false, list }) {
       </div> : visibleProfiles.length === 0 ? <p role="status">
         {search.trim() ? "Nenhum perfil corresponde à pesquisa." : "Nenhum perfil encontrado."}
       </p> : <div className="profile-list__wrapper" role="region" aria-labelledby="profiles-title" tabIndex={0}>
-        <table className="profile-list__table" aria-labelledby="profiles-title">
+        <table className="profile-list__table" role="table" aria-labelledby="profiles-title">
           <caption className="profiles__sr-only">Lista de perfis</caption>
-          <thead><tr><th scope="col">Nome</th><th scope="col">Status</th>{canEdit && <th scope="col">Ações</th>}</tr></thead>
-          <tbody>{visibleProfiles.map((profile) => <tr key={profile.id}>
-            <td data-label="Nome">{profile.name}</td>
-            <td data-label="Status"><span className={`profile-list__status profile-list__status--${profile.is_active ? "active" : "inactive"}`}>
+          <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Nome</th><th role="columnheader" scope="col">Status</th>{canEdit && <th role="columnheader" scope="col">Ações</th>}</tr></thead>
+          <tbody role="rowgroup">{visibleProfiles.map((profile) => <tr role="row" key={profile.id}>
+            <td role="cell" data-label="Nome">{profile.name}</td>
+            <td role="cell" data-label="Status"><span className={`profile-list__status profile-list__status--${profile.is_active ? "active" : "inactive"}`}>
               {profile.is_active ? "Ativo" : "Inativo"}
             </span></td>
-            {canEdit && <td data-label="Ações"><Button className="profile-list__edit" variant="secondary"
+            {canEdit && <td role="cell" data-label="Ações"><Button className="profile-list__edit" variant="secondary"
               aria-label={`Editar ${profile.name}`} onClick={() => onEdit(profile.id)}>Editar</Button></td>}
           </tr>)}</tbody>
         </table>

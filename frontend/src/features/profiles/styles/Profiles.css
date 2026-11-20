@@ -66,7 +66,8 @@
 .profile-form__field input:hover:not(:disabled),
 .profile-form__field input:focus-visible { border-color: var(--color-primary); }
 .profile-form__field input:focus-visible {
-  outline: 0;
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
   box-shadow: 0 0 0 var(--focus-ring-size) color-mix(in srgb, var(--color-primary) 15%, transparent);
 }
 .profile-form__field input:disabled {
@@ -182,7 +183,8 @@
 }
 .profile-list__search input:hover, .profile-list__search input:focus-visible { border-color: var(--color-primary); }
 .profile-list__search input:focus-visible {
-  outline: 0;
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
   box-shadow: 0 0 0 var(--focus-ring-size) color-mix(in srgb, var(--color-primary) 15%, transparent);
 }
 .profile-list__count { color: var(--color-text-muted); font-size: var(--font-size-meta); }

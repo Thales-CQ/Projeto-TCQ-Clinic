@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { requestConfirmation } from "../../../components/ConfirmDialog/confirmationState.js";
 import { getUsers, updateUserStatus } from "../../../services/api";
 import { normalizeUserSearch, selectUsers } from "../state/userListQuery";
 
@@ -18,6 +19,7 @@ export default function useUserList({ onFailure, initialUsers = [], initialLoadi
   const [loading, setLoading] = useState(initialLoading);
   const [error, setError] = useState("");
   const [statusError, setStatusError] = useState("");
+  const [statusMessage, setStatusMessage] = useState("");
   const [updatingStatusId, setUpdatingStatusId] = useState(null);
   const [search, setSearch] = useState("");
   const [appliedSearch, setAppliedSearch] = useState("");
@@ -28,10 +30,21 @@ export default function useUserList({ onFailure, initialUsers = [], initialLoadi
 
   async function changeStatus(user) {
     if (updatingStatusId !== null) return;
-    const action = user.is_active ? "inativar" : "reativar";
-    if (!window.confirm(`Deseja ${action} o usuário ${user.full_name || user.username}?`)) return;
+    const displayName = user.full_name || user.username;
+    const activating = !user.is_active;
+    const verb = activating ? "Reativar" : "Inativar";
+    const confirmed = await requestConfirmation({
+      title: `${verb} usuário?`,
+      description: activating
+        ? `${displayName} voltará a poder entrar no sistema.`
+        : `${displayName} não poderá entrar no sistema e as sessões ativas serão encerradas.`,
+      confirmLabel: `${verb} usuário`,
+      cancelLabel: "Cancelar",
+    });
+    if (!confirmed) return;
     setUpdatingStatusId(user.id);
     setStatusError("");
+    setStatusMessage("");
     try {
       const statusError = await updateStatusFromList(user, {
         onStatusUpdated(updatedUser) {
@@ -40,6 +53,11 @@ export default function useUserList({ onFailure, initialUsers = [], initialLoadi
         onFailure,
       });
       setStatusError(statusError);
+      if (!statusError) {
+        setStatusMessage(activating
+          ? `${displayName} reativado com sucesso.`
+          : `${displayName} inativado com sucesso.`);
+      }
     } finally {
       setUpdatingStatusId(null);
     }
@@ -68,5 +86,6 @@ export default function useUserList({ onFailure, initialUsers = [], initialLoadi
     appliedSearch, changeStatus, error, loading, onSearchChange: (event) => setSearch(event.target.value),
     search, searchInput, updating, updatingStatusId, visibleUsers,
     statusError,
+    statusMessage,
   };
 }
