@@ -532,6 +532,17 @@ test("tray desktop merges brand, menu and account into one floating rail", async
   assert.match(mobile, /:root\[data-skin="tray"\] \.menu \{\s*position: static;/);
 });
 
+test("classic desktop keeps header and menu pinned while content scrolls", async () => {
+  const [layout, css] = await Promise.all([
+    readFile(new URL("../src/layouts/MainLayout/MainLayout.jsx", import.meta.url), "utf8"),
+    readFile(new URL("../src/layouts/MainLayout/MainLayout.css", import.meta.url), "utf8"),
+  ]);
+
+  assert.match(layout, /<div className="main-layout__chrome">[\s\S]*?<Header[\s\S]*?<Menu[\s\S]*?<\/div>/);
+  assert.match(css, /@media \(min-width: 761px\) \{\s*:root\[data-skin="classic"\] \.main-layout__chrome \{\s*position: sticky;\s*top: 0;\s*z-index: 40;/);
+  assert.doesNotMatch(css, /:root\[data-skin="tray"\] \.main-layout__chrome/);
+});
+
 test("tray refinement keeps copy legible and searches flat", async () => {
   const trayCss = await readFile(new URL("../src/styles/skin-tray.css", import.meta.url), "utf8");
 
