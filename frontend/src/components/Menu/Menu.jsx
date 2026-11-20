@@ -243,7 +243,12 @@ export default function Menu({ items = [], currentDestination }) {
               title={item.label}
               href={item.href}
               aria-current={isCurrentItem(item) && !(origin === "menu" && selectedModuleId) ? "page" : undefined}
-              onClick={() => handleNavigate(item)}
+              onClick={(event) => {
+                if (!item.href) return;
+                event.preventDefault();
+                handleNavigate(item);
+                void guardedSetHash(item.href);
+              }}
             >
               <MenuIcon name={item.icon} />
               {item.label}

@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import BrandMark from "../BrandMark/BrandMark";
+import { guardedSetHash } from "../ConfirmDialog/unsavedGuard.js";
 import MenuIcon from "../Menu/MenuIcon.jsx";
 import ThemeToggle from "../ThemeToggle/ThemeToggle";
 import { displayUserName } from "../../services/displayUserName";
@@ -147,7 +148,12 @@ export default function MobileNavigation({
           className={className}
           href={item.href}
           aria-current={active ? "page" : undefined}
-          onClick={() => setState(closeDrawer())}
+          onClick={(event) => {
+            if (!item.href) return;
+            event.preventDefault();
+            setState(closeDrawer());
+            void guardedSetHash(item.href);
+          }}
         >
           {icon}
           <span className="mobile-nav__item-label">{item.label}</span>
