@@ -1,0 +1,195 @@
+.theme-picker {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.theme-picker__legend {
+  padding: 0;
+  color: var(--color-text);
+  font-size: var(--font-size-label);
+  font-weight: 650;
+}
+
+.theme-picker__options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.theme-picker__option {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+  min-height: 9.5rem;
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.theme-picker__option:hover {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-dropdown-compact);
+  transform: translateY(-2px);
+}
+
+.theme-picker__option--selected {
+  background: var(--color-surface-soft);
+  border-color: var(--color-nav-accent);
+  box-shadow: inset 0 0 0 2px var(--color-nav-accent), var(--shadow-card);
+}
+
+.theme-picker__option:focus-within {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
+
+.theme-picker__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.theme-picker__preview {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.theme-picker__preview-mode {
+  position: relative;
+  display: block;
+  width: 3.25rem;
+  height: 4.75rem;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: 0.5rem;
+  overflow: hidden;
+  box-shadow: 0 4px 10px rgb(9 20 40 / 12%);
+}
+
+.theme-picker__preview-mode--light {
+  --preview-bg: var(--preview-light);
+  --preview-accent: var(--preview-light-accent);
+  background: var(--preview-bg);
+}
+
+.theme-picker__preview-mode--dark {
+  --preview-bg: var(--preview-dark);
+  --preview-accent: var(--preview-dark-accent);
+  background: var(--preview-bg);
+}
+
+.theme-picker__preview-mode::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 0.875rem;
+  background: var(--preview-accent);
+  border-bottom: var(--border-width) solid var(--preview-accent);
+  opacity: 0.22;
+  content: "";
+}
+
+.theme-picker__preview-mode::after {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.6rem;
+  left: 0.5rem;
+  height: 0.5rem;
+  background: var(--preview-accent);
+  border-radius: var(--radius-pill);
+  content: "";
+}
+
+.theme-picker__preview-lines {
+  position: absolute;
+  top: 1.25rem;
+  right: 0.5rem;
+  left: 0.5rem;
+  height: 2.25rem;
+  color: var(--preview-accent);
+  background: repeating-linear-gradient(180deg, currentColor 0 2px, transparent 2px 8px);
+  border-radius: 0.25rem;
+  opacity: 0.28;
+}
+
+.theme-picker__copy {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.theme-picker__copy strong,
+.theme-picker__copy small {
+  overflow-wrap: anywhere;
+}
+
+.theme-picker__copy strong {
+  font-size: 1rem;
+  line-height: 1.25;
+}
+
+.theme-picker__copy small {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-meta);
+  line-height: 1.35;
+}
+
+.theme-picker__status {
+  margin-top: 0.2rem;
+  padding: 0.15rem 0.5rem;
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  border-radius: var(--radius-pill);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.theme-picker__check {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: var(--color-nav-accent);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.4;
+}
+
+.theme-picker__hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-meta);
+}
+
+@media (max-width: 48rem) {
+  .theme-picker__options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 30rem) {
+  .theme-picker__option {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+
+  .theme-picker__preview-mode {
+    width: 2.75rem;
+    height: 4rem;
+  }
+}

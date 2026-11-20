@@ -21,6 +21,10 @@ export const navigationItems = [
     id: "configuracoes", label: "Configurações", icon: "settings",
     children: [
       {
+        id: "aparencia", routeId: "aparencia", pageId: "aparencia",
+        label: "Aparência", icon: "appearance", href: "#/configuracoes/aparencia", view: "aparencia",
+      },
+      {
         id: "usuarios-consultar", routeId: "usuarios-consultar", pageId: "usuarios",
         label: "Consultar colaboradores", icon: "users", href: "#/usuarios/consultar", view: "consultar",
         permission: "users.view",
@@ -72,10 +76,19 @@ export function isAdminAwaitingCepPermission(destination, user) {
 }
 
 // Personal account destinations remain hash-addressable without appearing in the main menu.
-destinations.push(
-  { id: "meu-perfil", moduleId: "minha-conta", routeId: "meu-perfil", label: "Meu perfil", href: "#/minha-conta", view: "perfil" },
-  { id: "alterar-senha", moduleId: "minha-conta", routeId: "alterar-senha", label: "Alterar senha", href: "#/alterar-senha", view: "senha" },
-);
+// Exported so the Bandeja mobile drawer reuses the very same route definitions.
+export const accountNavigationItems = Object.freeze([
+  Object.freeze({
+    id: "meu-perfil", moduleId: "minha-conta", routeId: "meu-perfil",
+    label: "Meu perfil", icon: "profile", href: "#/minha-conta", view: "perfil",
+  }),
+  Object.freeze({
+    id: "alterar-senha", moduleId: "minha-conta", routeId: "alterar-senha",
+    label: "Alterar senha", icon: "key", href: "#/alterar-senha", view: "senha",
+  }),
+]);
+
+destinations.push(...accountNavigationItems);
 
 export function resolveDestination(hash) {
   const href = ["#/pacientes", "#/usuarios", "#/perfis"].includes(hash) ? `${hash}/consultar` : hash;

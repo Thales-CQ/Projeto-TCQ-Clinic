@@ -7,10 +7,10 @@
   padding: 0;
   color: var(--color-text);
   background: var(--color-surface);
-  border: var(--border-width) solid var(--color-border);
+  border: 0;
   border-radius: 50%;
   cursor: pointer;
-  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms ease;
+  transition: background-color 160ms ease, color 160ms ease, transform 160ms ease;
 }
 
 .theme-toggle svg {
@@ -46,9 +46,19 @@
 }
 
 .theme-toggle:hover {
-  background: var(--color-hover-background);
-  border-color: var(--color-primary);
   transform: translateY(-1px);
+}
+
+/* Padrão único do botão: fundo branco com sol amarelo quando o destino é o
+   tema claro; fundo preto com lua branca quando o destino é o escuro. */
+.theme-toggle[data-next-theme="light"]:is(:hover, :focus-visible):not(:disabled) {
+  color: var(--color-theme-sun);
+  background: var(--color-theme-sun-surface);
+}
+
+.theme-toggle[data-next-theme="dark"]:is(:hover, :focus-visible):not(:disabled) {
+  color: var(--color-theme-moon);
+  background: var(--color-theme-moon-surface);
 }
 
 .theme-toggle:active {
@@ -65,12 +75,27 @@
     width: 1rem;
     height: 1rem;
   }
+}
 
-  .theme-toggle__icon--hover {
+/* Em tela de toque não existe hover: o botão já mostra o tema de destino —
+   sol amarelo sobre branco ou lua branca sobre preto — o tempo todo. */
+@media (hover: none) {
+  .theme-toggle[data-next-theme="light"]:not(:disabled) {
+    color: var(--color-theme-sun);
+    background: var(--color-theme-sun-surface);
+  }
+
+  .theme-toggle[data-next-theme="dark"]:not(:disabled) {
+    color: var(--color-theme-moon);
+    background: var(--color-theme-moon-surface);
+  }
+
+  .theme-toggle__icon--current {
     display: none;
   }
 
-  .theme-toggle:hover .theme-toggle__icon--current {
+  .theme-toggle__icon--hover {
+    display: grid;
     opacity: 1;
     transform: none;
   }

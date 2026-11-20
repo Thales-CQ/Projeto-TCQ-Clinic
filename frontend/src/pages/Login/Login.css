@@ -58,7 +58,8 @@
 }
 
 .login__form .login__input:focus-visible {
-  outline: 0;
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
   border-color: var(--color-focus);
   background: var(--color-surface);
   box-shadow: 0 0 0 var(--focus-ring-size) color-mix(in srgb, var(--color-focus) 15%, transparent);
@@ -139,19 +140,59 @@
   to { transform: rotate(360deg); }
 }
 
-@media (max-width: 48rem) {
-  .login__intro {
-    gap: var(--space-2);
-    margin-bottom: var(--space-6);
-  }
-
-  .login__form {
-    gap: var(--space-4);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .login__status-indicator {
     animation: none;
+  }
+}
+
+/* Mobile: coluna centrada de um login de app — marca, uma frase, campos, ação.
+   Nada de escala display, mastro ou botão colado na base. */
+@media (max-width: 48rem) {
+  .login__intro {
+    justify-items: center;
+    gap: var(--space-2);
+    margin-bottom: var(--space-6);
+    text-align: center;
+  }
+
+  .login__intro h2 {
+    font-size: clamp(1.375rem, 6vw, 1.75rem);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: -0.02em;
+    line-height: var(--line-height-tight);
+  }
+
+  .login__description {
+    max-width: 28ch;
+    font-size: var(--font-size-base);
+    line-height: var(--line-height);
+  }
+
+  .login__form {
+    width: min(100%, 24rem);
+    margin-inline: auto;
+    gap: var(--space-4);
+  }
+
+  .login__field {
+    gap: var(--space-2);
+  }
+
+  .login__label {
+    font-size: var(--font-size-base);
+  }
+
+  .login__form .login__input {
+    min-height: 3rem;
+    padding: var(--space-2) var(--space-4);
+    font-size: 1rem;
+  }
+
+  .login__form > .button {
+    margin-top: var(--space-2);
+    min-height: 3rem;
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-button);
   }
 }

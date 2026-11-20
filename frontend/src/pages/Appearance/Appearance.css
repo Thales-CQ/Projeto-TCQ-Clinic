@@ -1,0 +1,143 @@
+.appearance {
+  display: grid;
+  gap: var(--space-6);
+  width: 100%;
+  min-width: 0;
+}
+
+.appearance__intro {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.appearance__intro h1 {
+  margin: 0;
+}
+
+.appearance__intro p {
+  max-width: 46rem;
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.appearance__mode {
+  display: grid;
+  gap: var(--space-4);
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.appearance__mode-heading {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.appearance__mode-heading h2 {
+  margin: 0;
+  font-size: var(--font-size-heading);
+}
+
+.appearance__mode-heading p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-meta);
+}
+
+.appearance__mode-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(6rem, 1fr));
+  gap: var(--space-1);
+  width: max-content;
+  max-width: 100%;
+  padding: var(--space-1);
+  background: var(--color-surface-soft);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+.appearance__mode-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 2.25rem;
+  padding: var(--space-2) var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-button);
+  font-weight: 650;
+  background: transparent;
+  border: 0;
+  border-radius: calc(var(--radius-control) - 2px);
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+
+.appearance__mode-option:hover:not(:disabled) {
+  color: var(--color-text);
+  background: var(--color-nav-hover);
+}
+
+/* Cada opção ganha a cor do tema que vai ativar, igual ao botão do cabeçalho. */
+:root .appearance__mode-option[data-mode="light"]:hover:not(:disabled) {
+  color: var(--color-theme-light-ink);
+  background: var(--color-theme-light-swatch);
+}
+
+:root .appearance__mode-option[data-mode="dark"]:hover:not(:disabled) {
+  color: var(--color-theme-dark-ink);
+  background: var(--color-theme-dark-swatch);
+}
+
+.appearance__mode-option[aria-pressed="true"] {
+  color: var(--color-on-action-primary);
+  background: var(--color-action-primary);
+  box-shadow: var(--shadow-dropdown-compact);
+}
+
+.appearance__mode-option:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.appearance__mode-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  background: currentColor;
+  border-radius: 50%;
+  opacity: 0.65;
+}
+
+/* LED verde somente na opção ativa — o texto e o aria-pressed continuam
+   comunicando a seleção para quem não distingue cor. */
+.appearance__mode-option {
+  --appearance-led: #4ade80;
+}
+
+.appearance__mode-option[aria-pressed="true"] .appearance__mode-dot {
+  background: var(--appearance-led);
+  opacity: 1;
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--appearance-led) 24%, transparent),
+    0 0 0.55rem color-mix(in srgb, var(--appearance-led) 70%, transparent);
+}
+
+.appearance__note {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-meta);
+}
+
+@media (max-width: 40rem) {
+  .appearance {
+    gap: var(--space-4);
+  }
+
+  .appearance__mode-options {
+    width: 100%;
+  }
+}

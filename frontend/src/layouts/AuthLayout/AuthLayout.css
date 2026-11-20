@@ -160,3 +160,70 @@
     border-radius: var(--radius-card);
   }
 }
+
+/* Mobile: uma coluna serena, centrada, com muito branco ao redor. A moldura
+   é só um fio branco apoiado na borda do tema — sem anel, sem sombra. */
+@media (max-width: 48rem) {
+  .auth-layout--login {
+    display: flex;
+    flex-direction: column;
+    place-items: stretch;
+    padding: max(0.625rem, env(safe-area-inset-top)) 0.75rem
+      max(0.875rem, env(safe-area-inset-bottom));
+    border: var(--border-width) solid #fff;
+    border-radius: var(--radius-control);
+    box-shadow: inset 0 0 0 var(--border-width) var(--color-border);
+  }
+
+  .auth-layout__panel--login {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(2.5rem, 9vh, 4.5rem);
+    min-height: 0;
+    max-width: none;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .auth-layout__identity {
+    display: block;
+    padding: 0;
+    background: transparent;
+    overflow: visible;
+  }
+
+  .auth-layout__brand-lockup {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+  }
+
+  .auth-layout__brand-mark {
+    width: 2.5rem;
+    border-radius: var(--radius-control);
+    box-shadow: none;
+  }
+
+  .auth-layout__panel--login .auth-layout__title {
+    font-size: clamp(1.25rem, 5vw, 1.5rem);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: -0.02em;
+    line-height: var(--line-height-tight);
+    text-align: center;
+  }
+
+  .auth-layout__content {
+    display: grid;
+    justify-items: center;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+  }
+}

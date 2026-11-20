@@ -4,13 +4,13 @@ import "./ThemeToggle.css";
 export default function ThemeToggle() {
   const { theme, toggleTheme, themeUpdating } = useTheme();
   const isDark = theme === "dark";
-  const nextThemeLabel = isDark ? "claro" : "escuro";
 
   return (
     <button
       type="button"
       className="theme-toggle"
-      aria-label={`Ativar tema ${nextThemeLabel}`}
+      data-next-theme={isDark ? "light" : "dark"}
+      aria-label="Tema escuro"
       aria-pressed={isDark}
       onClick={toggleTheme}
       disabled={themeUpdating}

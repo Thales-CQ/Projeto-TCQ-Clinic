@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ThemeContext } from "./ThemeContext";
 import { useAuth } from "../hooks/useAuth";
+import { DEFAULT_VISUAL_THEME, isVisualTheme, VISUAL_THEMES } from "../styles/themeRegistry.js";
+import { applyVisualTheme, readStoredVisualTheme, storeVisualTheme } from "../styles/visualThemePreference.js";
 
 const THEME_STORAGE_KEY = "clinic-ui-theme";
 const THEME_VALUES = Object.freeze({
@@ -41,6 +43,7 @@ function getInitialTheme() {
 export default function ThemeProvider({ children }) {
   const { user, updateTheme, operationLoading } = useAuth();
   const [guestTheme, setGuestTheme] = useState(getInitialTheme);
+  const [skin, setSkinState] = useState(() => readStoredVisualTheme() ?? DEFAULT_VISUAL_THEME);
   const theme = user
     ? (isTheme(user.theme) ? user.theme : getSystemTheme())
     : (getStoredTheme() ?? guestTheme);
@@ -72,20 +75,32 @@ export default function ThemeProvider({ children }) {
     setTheme(theme === THEME_VALUES.DARK ? THEME_VALUES.LIGHT : THEME_VALUES.DARK);
   }, [setTheme, theme]);
 
+  const setSkin = useCallback((nextSkin) => {
+    if (!isVisualTheme(nextSkin)) return;
+    storeVisualTheme(nextSkin);
+    setSkinState(nextSkin);
+  }, []);
+
   useEffect(() => {
     if (typeof document === "undefined") return undefined;
-
     document.documentElement.dataset.theme = theme;
     return undefined;
   }, [theme]);
+
+  useEffect(() => {
+    applyVisualTheme(skin);
+  }, [skin]);
 
   const value = useMemo(() => ({
     theme,
     setTheme,
     toggleTheme,
     themeValues: THEME_VALUES,
+    skin,
+    setSkin,
+    visualThemes: VISUAL_THEMES,
     themeUpdating: operationLoading,
-  }), [operationLoading, setTheme, theme, toggleTheme]);
+  }), [operationLoading, setSkin, setTheme, skin, theme, toggleTheme]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

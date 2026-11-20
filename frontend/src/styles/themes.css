@@ -28,6 +28,17 @@
   --color-action-status-active-text: #246b4a;
   --color-on-action-status-active: #000000;
 
+  /* One meaning, one color. These remain unused by the classic stylesheet. */
+  --color-action-confirm: #2f8a61;
+  --color-action-confirm-hover: #246b4a;
+  --color-on-action-confirm: #000000;
+  --color-action-edit-hover: #c2761d;
+  --color-action-danger-hover: #a52f3f;
+  --color-on-action-danger: #ffffff;
+  --color-action-neutral: #e1f4f1;
+  --color-action-neutral-hover: #cce9e5;
+  --color-on-action-neutral: #18343b;
+
   /* Borders, focus and feedback */
   --color-border: #d7e5e9;
   --color-border-subtle: #e5edf0;
@@ -41,6 +52,19 @@
   --color-disabled-background: #e5eaf0;
   --color-disabled-text: #53666e;
   --color-hover-background: #e1f4f1;
+
+  /* Amostras fixas do tema de destino, usadas no hover das opções de modo. */
+  --color-theme-light-swatch: #f2c14e;
+  --color-theme-light-ink: #2a1e00;
+  --color-theme-dark-swatch: #1d2e4a;
+  --color-theme-dark-ink: #f4f7ff;
+
+  /* Padrão único do botão de tema, compartilhado por todas as aparências:
+     fundo branco com sol amarelo / fundo preto com lua branca. */
+  --color-theme-sun: #f2c14e;
+  --color-theme-sun-surface: #ffffff;
+  --color-theme-moon: #ffffff;
+  --color-theme-moon-surface: #050505;
 
   /* Navigation surfaces */
   --color-nav-background: #e1efee;
@@ -88,6 +112,16 @@
   --color-action-status-active-text: #70d69e;
   --color-on-action-status-active: #101112;
 
+  --color-action-confirm: #70d69e;
+  --color-action-confirm-hover: #8ee2b6;
+  --color-on-action-confirm: #101112;
+  --color-action-edit-hover: #d49135;
+  --color-action-danger-hover: #d9545e;
+  --color-on-action-danger: #101112;
+  --color-action-neutral: #343536;
+  --color-action-neutral-hover: #47494c;
+  --color-on-action-neutral: #f1f1f1;
+
   /* Borders, focus and feedback */
   --color-border: #38393a;
   --color-border-subtle: #464b50;
@@ -117,4 +151,159 @@
   --shadow-card: 0 8px 24px rgb(0 0 0 / 22%);
   --shadow-dropdown: 0 14px 30px rgb(0 0 0 / 38%);
   --shadow-dropdown-compact: 0 4px 12px rgb(0 0 0 / 32%);
+}
+
+/* Alternative visual theme. The semantic token contract is unchanged, so every
+   component inherits it without conditionals; only the values are re-authored. */
+:root[data-skin="tray"] {
+  color-scheme: light;
+
+  --color-background: #e8edf4;
+  --color-surface: rgb(255 255 255 / 88%);
+  --color-surface-soft: rgb(244 247 250 / 78%);
+  --color-text: #12213a;
+  --color-text-muted: #4e5c73;
+
+  --color-primary: #2b4cc4;
+  --color-primary-hover: #1d3899;
+  --color-on-primary: #ffffff;
+  --color-action-primary: #0f7f63;
+  --color-action-primary-hover: #0b5f49;
+  --color-on-action-primary: #ffffff;
+
+  --color-action-edit: #f6cc72;
+  --color-action-edit-text: #7a5900;
+  --color-on-action-edit: #4a3000;
+  --color-action-status-inactive: #e8b662;
+  --color-action-status-inactive-text: #6b4500;
+  --color-on-action-status-inactive: #3d2600;
+  --color-action-status-active: #0f7f63;
+  --color-action-status-active-text: #0b5f49;
+  --color-on-action-status-active: #ffffff;
+
+  /* Tray action contract: one role, one color, in both modes. */
+  --color-action-confirm: #0f7f63;
+  --color-action-confirm-hover: #0b5f49;
+  --color-on-action-confirm: #ffffff;
+  --color-action-edit-hover: #e6b03f;
+  --color-action-danger-hover: #8d1d2f;
+  --color-on-action-danger: #ffffff;
+  --color-action-neutral: #e8edf4;
+  --color-action-neutral-hover: #d8e2ee;
+  --color-on-action-neutral: #12213a;
+
+  --color-border: #c3cdd8;
+  --color-border-subtle: #dce4ec;
+  --color-focus: #1d3899;
+  --color-danger: #b3263b;
+  --color-success: #0f7f63;
+  --color-success-text: #0b5f49;
+  --color-success-background: #dff5ec;
+  --color-error: var(--color-danger);
+  --color-error-background: #fce8eb;
+  --color-disabled-background: #e5e9ed;
+  --color-disabled-text: #667184;
+  --color-hover-background: #e8edf7;
+
+  /* Amostras fixas do tema de destino, usadas no hover das opções de modo. */
+  --color-theme-light-swatch: #f2c14e;
+  --color-theme-light-ink: #2a1e00;
+  --color-theme-dark-swatch: #1d2e4a;
+  --color-theme-dark-ink: #f4f7ff;
+
+  /* Mesmo padrão do botão de tema das demais aparências. */
+  --color-theme-sun: #f2c14e;
+  --color-theme-sun-surface: #ffffff;
+  --color-theme-moon: #ffffff;
+  --color-theme-moon-surface: #050505;
+
+  --color-nav-background: rgb(222 230 241 / 70%);
+  --color-nav-surface: rgb(255 255 255 / 70%);
+  --color-nav-hover: #e8eef9;
+  --color-nav-active: #d2e0fb;
+  --color-nav-active-text: #1d3899;
+  --color-nav-accent: #2b4cc4;
+  --color-submenu-background: rgb(255 255 255 / 92%);
+  --color-submenu-hover: #eef3fb;
+  --color-patient-hover: #f5f8fc;
+
+  --shadow-card: inset 0 1px 0 rgb(255 255 255 / 78%), 0 12px 28px rgb(18 33 58 / 11%);
+  --shadow-dropdown: inset 0 1px 0 rgb(255 255 255 / 78%), 0 18px 40px rgb(18 33 58 / 20%);
+  --shadow-dropdown-compact: inset 0 1px 0 rgb(255 255 255 / 70%), 0 6px 16px rgb(18 33 58 / 18%);
+}
+
+:root[data-skin="tray"][data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-background: #0a1322;
+  --color-surface: rgb(17 28 47 / 90%);
+  --color-surface-soft: rgb(24 37 60 / 82%);
+  --color-text: #f2f5fa;
+  --color-text-muted: #a9b6cb;
+
+  --color-primary: #7fa0ff;
+  --color-primary-hover: #a6bcff;
+  --color-on-primary: #0a1220;
+  --color-action-primary: #6ee7c1;
+  --color-action-primary-hover: #9af3d8;
+  --color-on-action-primary: #0a1220;
+
+  --color-action-edit: #f5b84b;
+  --color-action-edit-text: #f5c877;
+  --color-on-action-edit: #101112;
+  --color-action-status-inactive: #e2b84a;
+  --color-action-status-inactive-text: #f5cf7a;
+  --color-on-action-status-inactive: #101112;
+  --color-action-status-active: #6ee7c1;
+  --color-action-status-active-text: #6ee7c1;
+  --color-on-action-status-active: #0a1220;
+
+  --color-action-confirm: #6ee7c1;
+  --color-action-confirm-hover: #9af3d8;
+  --color-on-action-confirm: #0a1220;
+  --color-action-edit-hover: #ffd37e;
+  --color-action-danger-hover: #ffa3b0;
+  --color-on-action-danger: #101112;
+  --color-action-neutral: #1e2e4b;
+  --color-action-neutral-hover: #38507a;
+  --color-on-action-neutral: #f2f5fa;
+
+  --color-border: #2b3b56;
+  --color-border-subtle: #223049;
+  --color-focus: #a6bcff;
+  --color-danger: #ff7c8f;
+  --color-success: #6ee7c1;
+  --color-success-text: #6ee7c1;
+  --color-success-background: #143a33;
+  --color-error: var(--color-danger);
+  --color-error-background: #3a1f2a;
+  --color-disabled-background: #222f47;
+  --color-disabled-text: #8f9eb6;
+  --color-hover-background: #1e2e4b;
+
+  /* Amostras fixas do tema de destino, usadas no hover das opções de modo. */
+  --color-theme-light-swatch: #f2c14e;
+  --color-theme-light-ink: #2a1e00;
+  --color-theme-dark-swatch: #1d2e4a;
+  --color-theme-dark-ink: #f4f7ff;
+
+  /* Mesmo padrão do botão de tema das demais aparências. */
+  --color-theme-sun: #f2c14e;
+  --color-theme-sun-surface: #ffffff;
+  --color-theme-moon: #ffffff;
+  --color-theme-moon-surface: #050505;
+
+  --color-nav-background: rgb(15 25 44 / 76%);
+  --color-nav-surface: rgb(21 33 57 / 78%);
+  --color-nav-hover: #263a63;
+  --color-nav-active: #223860;
+  --color-nav-active-text: #c9d8ff;
+  --color-nav-accent: #7fa0ff;
+  --color-submenu-background: rgb(21 33 57 / 94%);
+  --color-submenu-hover: #1e3050;
+  --color-patient-hover: #192a44;
+
+  --shadow-card: inset 0 1px 0 rgb(160 190 255 / 12%), 0 12px 30px rgb(0 0 0 / 44%);
+  --shadow-dropdown: inset 0 1px 0 rgb(160 190 255 / 14%), 0 18px 38px rgb(0 0 0 / 58%);
+  --shadow-dropdown-compact: inset 0 1px 0 rgb(160 190 255 / 10%), 0 6px 18px rgb(0 0 0 / 50%);
 }
