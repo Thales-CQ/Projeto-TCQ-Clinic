@@ -1,5 +1,6 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "../../../hooks/useAuth";
+import { resolveDestination } from "../../../routes/navigation";
 import { userEditCapabilities } from "../state/userEditCapabilities";
 
 export default function useUsers({ view = "consultar", onViewChange }) {
@@ -27,6 +28,20 @@ export default function useUsers({ view = "consultar", onViewChange }) {
     setMessage(creating ? "Usuário cadastrado com sucesso." : "Usuário atualizado com sucesso.");
     onViewChange("consultar");
   }
+
+  // The feature stays mounted between the two users routes so the post-save
+  // message survives the navigation; entering the form still starts clean.
+  useEffect(() => {
+    function handleRouteChange() {
+      const destination = resolveDestination(window.location.hash);
+      if (destination.id !== "usuarios" || destination.view !== "cadastrar") return;
+      setEditingId(null);
+      setDenied(false);
+      setMessage("");
+    }
+    window.addEventListener("hashchange", handleRouteChange);
+    return () => window.removeEventListener("hashchange", handleRouteChange);
+  }, []);
 
   const canCreate = hasPermission("users.create") && hasPermission("users.assign_profiles");
   const canView = hasPermission("users.view");

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { clearUnsaved } from "../../../components/ConfirmDialog/unsavedGuard.js";
 import { createPatient, getCepIntegration, lookupCep, updatePatient } from "../../../services/api";
 import { publishCepIntegrationStatus, subscribeCepIntegrationStatus } from "../../../services/cepIntegrationStatus.js";
 import { createPatientCepLookup, formatPostalCode } from "../state/patientCepLookup.js";
@@ -138,6 +139,7 @@ export default function usePatientForm({
         resetForm();
       } else {
         resetForm();
+        clearUnsaved();
         onCreated(data.patient);
       }
     } catch (error) {

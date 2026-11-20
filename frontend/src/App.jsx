@@ -57,7 +57,6 @@ export default function App() {
         />
       ) : destination.id === "usuarios" ? (
         <Users
-          key={destination.routeId}
           view={destination.view}
           onViewChange={(view) => navigate(`usuarios-${view}`)}
         />

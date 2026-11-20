@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { clearUnsaved } from "../../../components/ConfirmDialog/unsavedGuard.js";
 import { createUser, getAssignableProfiles, updateUser } from "../../../services/api";
 import { apiBirthDate, validatePasswordConfirmation, validateUserFullName } from "../state/userForm";
 import { hasSelectedProfile } from "../state/userProfileSelection";
@@ -118,7 +119,10 @@ export default function useUserForm({
       const result = editing
         ? (canUpdateData || canAssignProfiles ? await updateUser(user.id, payload) : { user })
         : await createUser(payload);
-      if (!editing) form.reset();
+      if (!editing) {
+        form.reset();
+        clearUnsaved();
+      }
       if (active.current) {
         if (editing) await onSaved(result.user, { statusIncluded: canChangeStatus });
         else await onSaved(result.user);

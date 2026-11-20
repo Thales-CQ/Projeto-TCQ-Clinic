@@ -550,3 +550,18 @@ test("numeric date input inserts Brazilian separators for mobile keyboards", () 
   assert.equal(maskBirthDate("29"), "29");
   assert.equal(maskBirthDate(""), "");
 });
+
+test("user success feedback survives the post-save route change", async () => {
+  const app = await readFile(new URL("../src/App.jsx", import.meta.url), "utf8");
+  assert.doesNotMatch(app, /<Users\s+key=\{destination\.routeId\}/,
+    "remounting Users on route change would discard the success message");
+
+  const feature = await readFile(new URL("../src/features/users/UsersFeature.jsx", import.meta.url), "utf8");
+  assert.match(feature, /users\.message/, "the success message must be rendered by the feature");
+
+  const hook = await readFile(new URL("../src/features/users/hooks/useUsers.js", import.meta.url), "utf8");
+  assert.match(hook, /setMessage\(creating \? "Usuário cadastrado com sucesso\." : "Usuário atualizado com sucesso\."\)/);
+  assert.match(hook, /addEventListener\("hashchange", handleRouteChange\)/);
+  assert.match(hook, /destination\.view !== "cadastrar"\) return;\s*setEditingId\(null\);/,
+    "entering the create view must reset stale edit and feedback state");
+});

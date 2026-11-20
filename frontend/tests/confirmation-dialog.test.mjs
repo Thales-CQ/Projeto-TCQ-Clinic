@@ -68,21 +68,42 @@ test("forms mark edits dirty and clear the guard on cancel or save", async () =>
     "src/features/patients/components/PatientForm.jsx",
     "src/features/users/components/UserForm.jsx",
     "src/features/profiles/components/ProfileForm.jsx",
+    "src/features/professionals/components/ProfessionalForm.jsx",
   ];
   for (const path of forms) {
     const code = await source(path);
     assert.match(code, /useUnsavedChanges\(\)/, `${path} must use the guard hook`);
     assert.match(code, /onChange=\{markUnsaved\}/, `${path} must mark edits`);
-    assert.match(code, /clearUnsaved\(\); onCancel\(\)/, `${path} must clear on cancel`);
+    assert.match(code, /clearUnsaved\(\);\s*onCancel\(\)/, `${path} must clear on cancel`);
   }
 
   const hooks = [
     "src/features/patients/hooks/usePatientEdit.js",
     "src/features/users/hooks/useUserEdit.js",
     "src/features/profiles/hooks/useProfileForm.js",
+    "src/features/professionals/hooks/useProfessionalForm.js",
+    "src/features/patients/hooks/usePatientForm.js",
+    "src/features/users/hooks/useUserForm.js",
   ];
   for (const path of hooks) {
     const code = await source(path);
     assert.match(code, /clearUnsaved\(\)/, `${path} must clear after saving`);
+  }
+});
+
+test("create hooks clear the guard before navigating away from a saved record", async () => {
+  const createPaths = [
+    ["src/features/patients/hooks/usePatientForm.js", "onCreated(data.patient)"],
+    ["src/features/users/hooks/useUserForm.js", "onSaved(result.user)"],
+    ["src/features/profiles/hooks/useProfileForm.js", "onSaved()"],
+    ["src/features/professionals/hooks/useProfessionalForm.js", "onSaved(result.professional)"],
+  ];
+  for (const [path, navigationCall] of createPaths) {
+    const code = await source(path);
+    const clearIndex = code.indexOf("clearUnsaved()");
+    const navigationIndex = code.indexOf(navigationCall);
+    assert.ok(clearIndex >= 0, `${path} must clear the guard after a successful create`);
+    assert.ok(navigationIndex > clearIndex,
+      `${path} must clear the guard before the post-save navigation`);
   }
 });
