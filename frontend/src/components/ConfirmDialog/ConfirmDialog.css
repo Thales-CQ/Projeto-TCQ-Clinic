@@ -61,16 +61,32 @@
   filter: brightness(0.94);
 }
 
-/* Danger is reserved for decisions that discard work. */
-.confirm-dialog[data-tone="danger"] .confirm-dialog__confirm {
+/* Discarding work is destructive even under skins that color generic actions
+   green: the unsafe action stays red and continuing to edit stays green. */
+.confirm-dialog[data-tone="danger"] .button.confirm-dialog__confirm {
   color: var(--color-on-action-danger);
   background: var(--color-danger);
   border-color: var(--color-danger);
 }
 
-.confirm-dialog[data-tone="danger"] .confirm-dialog__confirm:hover:not(:disabled) {
+.confirm-dialog[data-tone="danger"] .button.confirm-dialog__confirm:hover:not(:disabled),
+.confirm-dialog[data-tone="danger"] .button.confirm-dialog__confirm:active:not(:disabled) {
+  color: var(--color-on-action-danger);
   background: var(--color-action-danger-hover);
   border-color: var(--color-action-danger-hover);
+}
+
+.confirm-dialog[data-tone="danger"] .button.confirm-dialog__cancel {
+  color: var(--color-on-action-confirm);
+  background: var(--color-action-confirm);
+  border-color: var(--color-action-confirm);
+}
+
+.confirm-dialog[data-tone="danger"] .button.confirm-dialog__cancel:hover:not(:disabled),
+.confirm-dialog[data-tone="danger"] .button.confirm-dialog__cancel:active:not(:disabled) {
+  color: var(--color-on-action-confirm);
+  background: var(--color-action-confirm);
+  border-color: var(--color-action-confirm-hover);
 }
 
 .confirm-dialog :focus-visible {
