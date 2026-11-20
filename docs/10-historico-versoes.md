@@ -543,6 +543,9 @@ CONCLUÍDAS
   discreto, com ícone semântico, título, mensagem, botão de fechar e remoção
   automática após 5 segundos. Sucesso e erro usam o mesmo padrão, enquanto
   mensagens de validação por campo permanecem inline.
+- Correção da consulta automática de CEP ao editar um paciente: o CEP já salvo
+  volta a preencher os campos de endereço pendentes quando a integração está
+  ativa, sem sobrescrever logradouro, cidade ou UF já preenchidos.
 - Ajuste de permissão no cadastro de profissionais e passe final de foco, status
   e limpeza visual sem alterar o sistema visual existente.
 
@@ -551,7 +554,7 @@ CONCLUÍDAS
 - Backend: suíte completa com `924 passed`, incluindo novos casos para mensagem
   de bloqueio por tentativas de login, usuário com nome longo e conflito de
   integridade ao salvar perfil.
-- Frontend: `137/137` testes, `npm run lint`, `npm run build` e detector
+- Frontend: `140/140` testes, `npm run lint`, `npm run build` e detector
   Impeccable sem achados.
 - Validação em navegador real dos fluxos de cadastro de paciente e colaborador:
   navegação para a consulta, ausência de diálogo de alterações não salvas e
@@ -559,6 +562,9 @@ CONCLUÍDAS
 - Validação do aviso centralizado em Chromium: mensagem de sucesso e erro,
   botão de fechar, remoção automática após 5 segundos, centralização no desktop
   e no mobile, temas claro e escuro e skin “Bandeja de vidro”.
+- Validação da edição de paciente em Chromium com integração ativa: o CEP salvo
+  dispara a consulta, preenche endereço/cidade/UF ausentes e preserva valores já
+  gravados; a troca do CEP continua consultando a API normalmente.
 - `PRODUCT.md`, `DESIGN.md` e sidecars não foram alterados; nenhum commit foi
   enviado ao remoto.
 
@@ -571,6 +577,9 @@ CONCLUÍDAS
 - `146c305` — corrige mensagens enganosas de estado e status no frontend.
 - `21206a2` — centraliza confirmações de sucesso e erro em toast.
 - `5ca1abf` — atualiza os testes para o contrato do toast.
+- `31917b3` — registra os avisos centralizados no histórico.
+- `e2a82cb` — completa o endereço a partir do CEP salvo na edição de paciente.
+- `aa5ca98` — cobre a consulta de CEP no formulário de edição.
 
 ## Melhorias posteriores sem versão atribuída
 
