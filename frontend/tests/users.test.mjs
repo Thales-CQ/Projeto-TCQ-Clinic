@@ -145,17 +145,21 @@ test("users and password hashes resolve to real views; patient routes remain int
   assert.equal(resolveDestination("#/configuracoes/integracao").id, "integracao");
   assert.equal(resolveDestination("#/configuracoes/integracao").moduleId, "configuracoes");
   assert.equal(findDestination("integracao-cep").href, "#/configuracoes/integracao");
+  assert.equal(resolveDestination("#/configuracoes/aparencia").id, "aparencia");
+  assert.equal(resolveDestination("#/configuracoes/aparencia").moduleId, "configuracoes");
+  assert.equal(findDestination("aparencia").href, "#/configuracoes/aparencia");
   assert.equal(resolveDestination("#/pacientes").routeId, "pacientes-consultar");
   assert.equal(resolveDestination("#/fake").id, "inicio");
 });
 
 test("navigation exposes permitted module options and the admin activation route", () => {
   for (const user of [null, {}, { is_admin: "true" }]) {
-    assert.ok(!navigationForUser(user).some((item) => item.id === "configuracoes"));
+    const settings = navigationForUser(user).find((item) => item.id === "configuracoes");
+    assert.deepEqual(settings.children.map((item) => item.label), ["Aparência"]);
   }
   const pendingAdminSettings = navigationForUser({ is_admin: true, permissions: [] })
     .find((item) => item.id === "configuracoes");
-  assert.deepEqual(pendingAdminSettings.children.map((item) => item.label), ["Integração"]);
+  assert.deepEqual(pendingAdminSettings.children.map((item) => item.label), ["Aparência", "Integração"]);
   const allSettings = navigationForUser({ is_admin: true, permissions: [
     "users.view", "users.create", "users.assign_profiles",
     "profiles.view", "profiles.create", "patients.view", "integrations.cep.view",
@@ -163,11 +167,11 @@ test("navigation exposes permitted module options and the admin activation route
   assert.ok(!allSettings.some((item) => item.id === "usuarios"));
   const full = allSettings.find((item) => item.id === "configuracoes");
   assert.deepEqual(full.children.map((item) => item.label), [
-    "Consultar colaboradores", "Cadastrar colaborador",
+    "Aparência", "Consultar colaboradores", "Cadastrar colaborador",
     "Consultar perfis", "Cadastrar perfil", "Integração",
   ]);
   assert.deepEqual(full.children.map((item) => item.href), [
-    "#/usuarios/consultar", "#/usuarios/cadastrar",
+    "#/configuracoes/aparencia", "#/usuarios/consultar", "#/usuarios/cadastrar",
     "#/perfis/consultar", "#/perfis/cadastrar",
     "#/configuracoes/integracao",
   ]);
@@ -177,7 +181,7 @@ test("navigation exposes permitted module options and the admin activation route
     "users.view", "profiles.create", "patients.view", "integrations.cep.view",
   ] }).find((item) => item.id === "configuracoes");
   assert.deepEqual(partial.children.map((item) => item.label), [
-    "Consultar colaboradores", "Integração",
+    "Aparência", "Consultar colaboradores", "Integração",
   ]);
 });
 
@@ -189,18 +193,18 @@ test("view permission is required for both consult and create options", () => {
 
   const settingsFor = (permissions) => navigationForUser({ permissions })
     .find((item) => item.id === "configuracoes");
-  assert.equal(settingsFor(["users.create", "users.assign_profiles"]), undefined);
-  assert.equal(settingsFor(["users.create"]), undefined);
-  assert.equal(settingsFor(["profiles.create"]), undefined);
-  assert.deepEqual(settingsFor(["users.view"]).children.map((item) => item.routeId), ["usuarios-consultar"]);
-  assert.deepEqual(settingsFor(["profiles.view"]).children.map((item) => item.label), ["Consultar perfis"]);
+  assert.deepEqual(settingsFor(["users.create", "users.assign_profiles"]).children.map((item) => item.routeId), ["aparencia"]);
+  assert.deepEqual(settingsFor(["users.create"]).children.map((item) => item.routeId), ["aparencia"]);
+  assert.deepEqual(settingsFor(["profiles.create"]).children.map((item) => item.routeId), ["aparencia"]);
+  assert.deepEqual(settingsFor(["users.view"]).children.map((item) => item.routeId), ["aparencia", "usuarios-consultar"]);
+  assert.deepEqual(settingsFor(["profiles.view"]).children.map((item) => item.label), ["Aparência", "Consultar perfis"]);
   assert.deepEqual(
     settingsFor(["users.view", "users.create", "users.assign_profiles"]).children.map((item) => item.routeId),
-    ["usuarios-consultar", "usuarios-cadastrar"],
+    ["aparencia", "usuarios-consultar", "usuarios-cadastrar"],
   );
   assert.deepEqual(
     settingsFor(["profiles.view", "profiles.create"]).children.map((item) => item.routeId),
-    ["perfis-consultar", "perfis-cadastrar"],
+    ["aparencia", "perfis-consultar", "perfis-cadastrar"],
   );
 });
 
@@ -245,6 +249,7 @@ test("menu markup exposes permitted routes without a mobile toggle", async () =>
     assert.match(html, />Configurações<\/button>/);
     assert.match(html, /class="menu__submenu-panel"[^>]*hidden/);
     assert.match(html, /class="menu__submenu"[^>]*hidden/);
+    assert.match(html, />Aparência<\/a>/);
     assert.match(html, />Integração<\/a>/);
     assert.match(css, /@media \(max-width: 760px\)/);
     assert.match(css, /\.menu__list > \.menu__item > \.menu__link/);
@@ -383,11 +388,11 @@ test("main navigation exposes active modules and keeps operations in submenus", 
   assert.deepEqual(patients.children.map((item) => item.href), ["#/pacientes/consultar", "#/pacientes/cadastrar"]);
   const settings = navigationItems.find((item) => item.id === "configuracoes");
   assert.deepEqual(settings.children.map((item) => item.label), [
-    "Consultar colaboradores", "Cadastrar colaborador",
+    "Aparência", "Consultar colaboradores", "Cadastrar colaborador",
     "Consultar perfis", "Cadastrar perfil", "Integração",
   ]);
   assert.deepEqual(settings.children.map((item) => item.href), [
-    "#/usuarios/consultar", "#/usuarios/cadastrar",
+    "#/configuracoes/aparencia", "#/usuarios/consultar", "#/usuarios/cadastrar",
     "#/perfis/consultar", "#/perfis/cadastrar",
     "#/configuracoes/integracao",
   ]);
