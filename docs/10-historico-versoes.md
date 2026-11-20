@@ -521,6 +521,45 @@ vínculo opcional com usuário, usando as permissões introduzidas na 0.0.12.
 - `5113199` — implementa profissionais no backend, permissões, migration e API.
 - `5d98e93` — implementa a gestão de profissionais no frontend.
 
+## Correções posteriores à 0.0.13
+
+### Status
+
+CONCLUÍDAS
+
+### Abrangência
+
+- Auditoria de todas as mensagens visíveis ao usuário no backend e no frontend,
+  com correção de textos que prometiam comportamento inexistente, ocultavam a
+  duração real do bloqueio de login ou atribuíam a entidade errada a falhas de
+  gravação.
+- Correção do diálogo “Descartar alterações não salvas?” após salvar pacientes e
+  colaboradores, e preservação da mensagem de sucesso do cadastro de usuário
+  durante a troca de rota.
+- Ajuste de permissão no cadastro de profissionais e passe final de foco, status
+  e limpeza visual sem alterar o sistema visual existente.
+
+### Evidências e cobertura de testes
+
+- Backend: suíte completa com `924 passed`, incluindo novos casos para mensagem
+  de bloqueio por tentativas de login, usuário com nome longo e conflito de
+  integridade ao salvar perfil.
+- Frontend: `132/132` testes, `npm run lint`, `npm run build` e detector
+  Impeccable sem achados.
+- Validação em navegador real dos fluxos de cadastro de paciente e colaborador:
+  navegação para a consulta, ausência de diálogo de alterações não salvas e
+  mensagem de sucesso exibida e limpa em um novo cadastro.
+- `PRODUCT.md`, `DESIGN.md` e sidecars não foram alterados; nenhum commit foi
+  enviado ao remoto.
+
+### Commits correspondentes
+
+- `41f639a` — exige `professionals.view` no cadastro de profissionais.
+- `95e0c55` — ajusta foco, status e limpeza visual em profissionais.
+- `42cf9c1` — corrige mensagens de resposta da API.
+- `a30d70d` — limpa a guarda de alterações e preserva a mensagem após salvar.
+- `146c305` — corrige mensagens enganosas de estado e status no frontend.
+
 ## Melhorias posteriores sem versão atribuída
 
 - `339df5d` — moderniza o Login e atualiza a identidade para TCQ Clinic.
