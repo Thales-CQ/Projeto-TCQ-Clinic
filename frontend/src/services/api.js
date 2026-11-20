@@ -387,6 +387,101 @@ export function updateProfessionalStatus(professionalId, isActive) {
   });
 }
 
+function queryString(params) {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== null && value !== undefined && value !== "") search.set(key, String(value));
+  }
+  const encoded = search.toString();
+  return encoded ? `?${encoded}` : "";
+}
+
+export async function getProfessions() {
+  const { response, data } = await request("/professions", { cache: "no-store" });
+  if (!response.ok) throw apiError(response, data);
+  return data;
+}
+
+export function updateProfession(professionId, payload) {
+  return writeUser(`/professions/${professionId}`, "PATCH", payload);
+}
+
+export async function getRegistrationBodies(professionId) {
+  const { response, data } = await request(`/registration-bodies${queryString({ profession_id: professionId })}`, {
+    cache: "no-store",
+  });
+  if (!response.ok) throw apiError(response, data);
+  return data;
+}
+
+export async function getSpecialties({ professionId, active } = {}) {
+  const query = queryString({
+    profession_id: professionId,
+    active: typeof active === "boolean" ? String(active) : null,
+  });
+  const { response, data } = await request(`/specialties${query}`, { cache: "no-store" });
+  if (!response.ok) throw apiError(response, data);
+  return data;
+}
+
+export async function getAssignableSpecialties(professionId) {
+  const { response, data } = await request(
+    `/specialties/assignable${queryString({ profession_id: professionId })}`,
+    { cache: "no-store" },
+  );
+  if (!response.ok) throw apiError(response, data);
+  return data;
+}
+
+export function createSpecialty(payload) {
+  return writeUser("/specialties", "POST", payload);
+}
+
+export function updateSpecialty(specialtyId, payload) {
+  return writeUser(`/specialties/${specialtyId}`, "PATCH", payload);
+}
+
+export function updateSpecialtyStatus(specialtyId, active) {
+  return writeUser(`/specialties/${specialtyId}/status`, "PATCH", { active });
+}
+
+export function verifyQualification(qualificationId, payload) {
+  return writeUser(`/qualifications/${qualificationId}/verify`, "POST", payload);
+}
+
+export async function getReferenceCatalogs() {
+  const { response, data } = await request("/reference-catalogs", { cache: "no-store" });
+  if (!response.ok) throw apiError(response, data);
+  return data;
+}
+
+export function configureReferenceCatalog(catalogId, payload) {
+  return writeUser(`/reference-catalogs/${catalogId}/configuration`, "PUT", payload);
+}
+
+export function refreshReferenceCatalog(catalogId, payload) {
+  return writeUser(`/reference-catalogs/${catalogId}/refresh`, "POST", payload);
+}
+
+export async function getReferenceCatalogItems(catalogId, { page = 1, perPage = 20 } = {}) {
+  const query = queryString({ page, per_page: perPage });
+  const { response, data } = await request(`/reference-catalogs/${catalogId}/items${query}`, {
+    cache: "no-store",
+  });
+  if (!response.ok) throw apiError(response, data);
+  return data;
+}
+
+export async function getSystemSettings() {
+  const { response, data } = await request("/system-settings", { cache: "no-store" });
+  if (!response.ok) throw apiError(response, data);
+  return data;
+}
+
+export function updateSystemSettings(payload) {
+  return writeUser("/system-settings", "PUT", payload);
+}
+
 export async function getProfiles() {
   const { response, data } = await request("/profiles", { cache: "no-store" });
   if (!response.ok) throw apiError(response, data);

@@ -41,6 +41,36 @@ export const permissionGroups = [
     ],
   },
   {
+    id: "professional-catalogs",
+    label: "Cadastros profissionais",
+    permissions: [
+      ["professions.view", "Consultar profissões e conselhos"],
+      ["professions.update", "Configurar exigência de registro por profissão"],
+      ["specialties.view", "Consultar especialidades"],
+      ["specialties.create", "Cadastrar especialidades"],
+      ["specialties.update", "Editar especialidades"],
+      ["specialties.change_status", "Alterar status de especialidades"],
+      ["registrations.verify", "Conferir registro profissional"],
+    ],
+  },
+  {
+    id: "reference-catalogs",
+    label: "Catálogos de referência",
+    permissions: [
+      ["reference_catalogs.view", "Consultar catálogos de referência"],
+      ["reference_catalogs.configure", "Configurar catálogos de referência"],
+      ["reference_catalogs.refresh", "Atualizar catálogos de referência"],
+    ],
+  },
+  {
+    id: "system-settings",
+    label: "Configurações do sistema",
+    permissions: [
+      ["system_settings.view", "Consultar configurações do sistema"],
+      ["system_settings.update", "Alterar configurações do sistema"],
+    ],
+  },
+  {
     id: "integrations",
     label: "Integração de CEP",
     permissions: [
