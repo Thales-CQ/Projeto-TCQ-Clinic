@@ -482,6 +482,45 @@ das permissões efetivas do usuário.
 - `8357b68` — respeita permissão independente no cadastro de Perfil.
 - `aa23aa2` — correção da 0.0.12 para respeitar `patients.view` no Dashboard.
 
+## Versão 0.0.13
+
+### Status
+
+CONCLUÍDA
+
+### Objetivo
+
+Cadastrar e consultar profissionais com identificador único, contato, status e
+vínculo opcional com usuário, usando as permissões introduzidas na 0.0.12.
+
+### Principais alterações
+
+- Modelo, validadores e API REST de profissionais com consulta paginada no
+  servidor, pesquisa por nome, registro e telefone, CRUD e alteração de status.
+- Identificador `registration_number` textual único e vínculo 1:1 opcional com
+  usuário ativo.
+- Migration `a7b8c9d0e1f2_add_professionals.py` com a tabela `professionals` e as
+  permissões `professionals.view`, `professionals.create`, `professionals.update`
+  e `professionals.change_status`.
+- Módulo frontend com consulta, cadastro, edição, paginação, pesquisa, diálogo de
+  confirmação para mudança de status e catálogo de usuários vinculáveis.
+- Menu e destinos derivados das novas permissões, sem rotas acessíveis sem a
+  autorização correspondente.
+
+### Evidências e cobertura de testes
+
+- Backend: `test_professional_validation.py` e `test_professionals_api.py`, além
+  da atualização dos testes de permissões, perfis e da cadeia de migrações.
+- Frontend: `professionals.test.mjs`, com contratos de API, validação, permissões,
+  navegação e renderização, além da atualização de `users.test.mjs`.
+- Execução final: backend `923 passed`; frontend `125/125`; `npm run lint`,
+  `npm run build` e detector Impeccable sem achados.
+
+### Commits correspondentes
+
+- `5113199` — implementa profissionais no backend, permissões, migration e API.
+- `5d98e93` — implementa a gestão de profissionais no frontend.
+
 ## Melhorias posteriores sem versão atribuída
 
 - `339df5d` — moderniza o Login e atualiza a identidade para TCQ Clinic.

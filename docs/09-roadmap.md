@@ -120,10 +120,10 @@
 
 ## Versão 0.0.13
 
-- Cadastro de profissionais
-- Registro profissional, contato e status
-- Vínculo opcional com usuário
-- Ativação, inativação, consulta e pesquisa
+- [x] Cadastro de profissionais
+- [x] Registro profissional, contato e status
+- [x] Vínculo opcional com usuário
+- [x] Ativação, inativação, consulta e pesquisa
 
 ### Dependências
 
@@ -132,9 +132,16 @@
 
 ### Critérios de conclusão
 
-- Profissionais possuem identificador único.
-- Profissionais inativos não ficam disponíveis para novos fluxos clínicos.
-- Vínculos e alterações são validados e testados.
+- [x] Profissionais possuem identificador único.
+- [x] Profissionais inativos não ficam disponíveis para novos fluxos clínicos.
+- [x] Vínculos e alterações são validados e testados.
+
+### Regra de profissionais inativos
+
+- Profissionais inativos permanecem cadastrados e continuam aparecendo na consulta.
+- A inativação impede a seleção do profissional em novos fluxos clínicos quando esses fluxos forem implementados.
+- O registro profissional e o histórico associado são mantidos após a inativação.
+- A reativação torna o profissional elegível novamente conforme as regras do módulo correspondente.
 
 ## Versão 0.0.14
 
