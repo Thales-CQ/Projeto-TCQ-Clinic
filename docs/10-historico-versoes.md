@@ -549,6 +549,9 @@ CONCLUÍDAS
 - Atualização do endereço ao trocar o CEP no cadastro ou na edição: valores
   ajustados manualmente deixam de bloquear o preenchimento quando um novo CEP é
   escolhido, enquanto o mesmo CEP continua preservando esses ajustes.
+- Ajuste das cores do aviso de alterações não salvas: “Sair sem salvar” mantém
+  fundo vermelho e “Continuar editando” passa a usar a ação verde, inclusive na
+  skin “Bandeja de vidro”, onde o botão de sair aparecia verde.
 - Estabilização do formulário de endereço: a mensagem do CEP passou a ocupar uma
   linha própria, com altura reservada, mantendo todos os inputs alinhados antes
   e depois da consulta.
@@ -560,7 +563,7 @@ CONCLUÍDAS
 - Backend: suíte completa com `924 passed`, incluindo novos casos para mensagem
   de bloqueio por tentativas de login, usuário com nome longo e conflito de
   integridade ao salvar perfil.
-- Frontend: `142/142` testes, `npm run lint`, `npm run build` e detector
+- Frontend: `143/143` testes, `npm run lint`, `npm run build` e detector
   Impeccable sem achados.
 - Validação em navegador real dos fluxos de cadastro de paciente e colaborador:
   navegação para a consulta, ausência de diálogo de alterações não salvas e
@@ -577,6 +580,9 @@ CONCLUÍDAS
   com endereço salvo na edição, o segundo CEP consultou a API e substituiu
   logradouro, cidade e UF; a mesma posição dos campos foi mantida no desktop e no
   mobile, inclusive no tema escuro com a skin “Bandeja de vidro”.
+- Validação das cores do aviso de alterações em Chromium: contraste mínimo de
+  4,9:1 para os dois botões em repouso e no hover, nos temas claro e escuro, com
+  e sem a skin “Bandeja de vidro”.
 - `PRODUCT.md`, `DESIGN.md` e sidecars não foram alterados; nenhum commit foi
   enviado ao remoto.
 
@@ -596,6 +602,8 @@ CONCLUÍDAS
 - `9d2be9a` — protege o alinhamento do status de CEP nos testes.
 - `f138fdf` — atualiza o endereço quando o CEP é trocado.
 - `b38c81b` — cobre a troca de CEP e a preservação no mesmo CEP.
+- `7108ec0` — define vermelho para sair sem salvar e verde para continuar editando.
+- `1cf0b5d` — protege as cores do aviso de alterações nos testes.
 
 ## Melhorias posteriores sem versão atribuída
 
