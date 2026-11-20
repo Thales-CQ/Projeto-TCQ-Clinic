@@ -573,6 +573,10 @@ CONCLUÍDAS
   integridade ao salvar perfil.
 - Frontend: `146/146` testes, `npm run lint`, `npm run build` e detector
   Impeccable sem achados.
+- Bateria final executada em 2026-11-20: backend `924 passed`, frontend
+  `146/146`, `pip check` sem dependências quebradas e `npm audit --omit=dev`
+  com `0` vulnerabilidades. Nenhuma falha de segurança pendente foi detectada
+  pelas verificações disponíveis.
 - Validação em navegador real dos fluxos de cadastro de paciente e colaborador:
   navegação para a consulta, ausência de diálogo de alterações não salvas e
   mensagem de sucesso exibida e limpa em um novo cadastro.
