@@ -76,6 +76,18 @@ test("unsaved guard intercepts hash links before the router sees them", async ()
   assert.match(menu, /guardedSetHash\(child\.href\)/);
 });
 
+test("explicit cancel asks before discarding and clears the guard only on confirmation", async () => {
+  const guard = await source("src/components/ConfirmDialog/unsavedGuard.js");
+  const discard = guard.slice(guard.indexOf("export async function confirmDiscard"));
+  assert.match(discard, /await confirmLeave\(\)/);
+  assert.match(discard, /clearUnsaved\(\)/);
+  assert.match(discard, /onDiscard\?\.\(\)/);
+  assert.ok(discard.indexOf("await confirmLeave()") < discard.indexOf("clearUnsaved()"));
+
+  const hook = await source("src/hooks/useUnsavedChanges.js");
+  assert.match(hook, /confirmDiscard/);
+});
+
 test("forms mark edits dirty and clear the guard on cancel or save", async () => {
   const forms = [
     "src/features/patients/components/PatientForm.jsx",
@@ -87,7 +99,7 @@ test("forms mark edits dirty and clear the guard on cancel or save", async () =>
     const code = await source(path);
     assert.match(code, /useUnsavedChanges\(\)/, `${path} must use the guard hook`);
     assert.match(code, /onChange=\{markUnsaved\}/, `${path} must mark edits`);
-    assert.match(code, /clearUnsaved\(\);\s*onCancel\(\)/, `${path} must clear on cancel`);
+    assert.match(code, /confirmDiscard\(onCancel\)/, `${path} must confirm before cancel`);
   }
 
   const hooks = [
