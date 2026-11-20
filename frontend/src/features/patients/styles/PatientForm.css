@@ -51,6 +51,7 @@
 
 .patient-create__cep-status {
   margin: 0;
+  min-height: calc(var(--font-size-meta) * var(--line-height));
   color: var(--color-text-muted);
   font-size: var(--font-size-meta);
   line-height: var(--line-height);

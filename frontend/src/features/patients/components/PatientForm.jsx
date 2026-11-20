@@ -23,6 +23,9 @@ export default function PatientForm({
   const { markUnsaved, clearUnsaved } = useUnsavedChanges();
 
   const hasRecordNumber = typeof recordNumber === "string" && recordNumber.trim() !== "";
+  const cepStatusMessage = cepIntegrationActive === false && !cepLookupStatus.message
+    ? "Consulta automática desativada. Preencha o endereço manualmente."
+    : cepLookupStatus.message;
 
   return (
     <form className="patient-create" aria-labelledby="patients-title" onSubmit={handleSubmit} onChange={markUnsaved}>
@@ -81,16 +84,7 @@ export default function PatientForm({
               <TextField id="patient-postal-code" type="text" inputMode="numeric"
                 autoComplete="postal-code" maxLength={9} value={postalCode}
                 onChange={handlePostalCodeChange} disabled={saving || busy}
-                aria-describedby={cepLookupStatus.message ? "patient-cep-status" : undefined} />
-              {cepIntegrationActive === false && !cepLookupStatus.message && (
-                <p className="patient-create__cep-status" role="status">Consulta automática desativada. Preencha o endereço manualmente.</p>
-              )}
-              {cepLookupStatus.message && (
-                <p id="patient-cep-status" className={`patient-create__cep-status is-${cepLookupStatus.kind}`}
-                  role="status" aria-live="polite">
-                  {cepLookupStatus.message}
-                </p>
-              )}
+                aria-describedby="patient-cep-status" />
             </FormField>
             <FormField className="patient-create__field" label="Endereço" htmlFor="patient-address">
               <TextField id="patient-address" type="text" autoComplete="address-line1" value={address}
@@ -109,6 +103,11 @@ export default function PatientForm({
                 value={state} onChange={handleStateChange} disabled={saving || busy} />
             </FormField>
           </div>
+          <p id="patient-cep-status"
+            className={`patient-create__cep-status${cepLookupStatus.kind === "idle" ? "" : ` is-${cepLookupStatus.kind}`}`}
+            role="status" aria-live="polite">
+            {cepStatusMessage}
+          </p>
         </section>
       </div>
       {saveError && <p className="patient-create__error" role="alert">{saveError}</p>}
