@@ -72,7 +72,7 @@ test("editing an older record seeds the saved CEP and protects saved address fie
   const calls = [];
   const controller = {
     markManuallyEdited(field) { calls.push(["mark", field]); },
-    setCep(value) { calls.push(["cep", value]); },
+    setCep(value, options) { calls.push(["cep", value, options?.preserveManualEdits]); },
   };
   preparePatientCepLookup(controller, {
     postal_code: "01001000",
@@ -83,7 +83,7 @@ test("editing an older record seeds the saved CEP and protects saved address fie
   assert.deepEqual(calls, [
     ["mark", "address"],
     ["mark", "state"],
-    ["cep", "01001-000"],
+    ["cep", "01001-000", true],
   ]);
 });
 
@@ -197,6 +197,7 @@ test("patient create and edit forms gate automatic lookup on the persisted integ
   assert.match(hook, /mode = "create"/);
   assert.match(hook, /enabled: false/);
   assert.match(hook, /preparePatientCepLookup\(cepLookup\.current, initialPatient\.current\)/);
+  assert.match(hook, /cepLookup\.current\.setCep\(formatted\)/);
   assert.match(hook, /getCepIntegration\(\)\.catch/);
   const form = await readFile(new URL(
     "../src/features/patients/components/PatientForm.jsx",
@@ -297,6 +298,34 @@ test("manual edits made during a lookup are preserved and missing fields are not
   assert.deepEqual(results, [{ city: "São Paulo" }]);
   assert.equal(Object.hasOwn(results[0], "address_number"), false);
   assert.equal(statuses.at(-1).kind, "partial");
+});
+
+test("changing the CEP refreshes fields edited for the previous CEP", async () => {
+  const { controller, timers, results } = makeLookup({ lookup: async (cep) => (
+    cep === "01001000"
+      ? { address: "Praça da Sé", city: "São Paulo", state: "SP" }
+      : { address: "Rua Nova", city: "Recife", state: "PE" }
+  ) });
+  controller.setCep("01001-000");
+  await timers.run(timers.ids()[0]);
+  controller.markManuallyEdited("address");
+  controller.setCep("50000-000");
+  await timers.run(timers.ids()[0]);
+  assert.deepEqual(results, [
+    { address: "Praça da Sé", city: "São Paulo", state: "SP" },
+    { address: "Rua Nova", city: "Recife", state: "PE" },
+  ]);
+});
+
+test("keeping the same CEP preserves manual edits across integration toggles", async () => {
+  const { controller, timers, results } = makeLookup();
+  controller.setCep("01001-000");
+  await timers.run(timers.ids()[0]);
+  controller.markManuallyEdited("address");
+  controller.setEnabled(false);
+  controller.setEnabled(true);
+  await timers.run(timers.ids()[0]);
+  assert.deepEqual(results[1], { city: "São Paulo", state: "SP" });
 });
 
 test("changing to an incomplete CEP invalidates an in-flight lookup", async () => {
