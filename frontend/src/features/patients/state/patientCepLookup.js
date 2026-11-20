@@ -18,7 +18,7 @@ export function preparePatientCepLookup(controller, patient) {
   for (const field of ADDRESS_FIELDS) {
     if (String(patient?.[field] ?? "").trim()) controller.markManuallyEdited(field);
   }
-  controller.setCep(postalCode);
+  controller.setCep(postalCode, { preserveManualEdits: true });
 }
 
 export function createPatientCepLookup({
@@ -33,6 +33,7 @@ export function createPatientCepLookup({
   let timer = null;
   let generation = 0;
   let latestCep = "";
+  let lastCompleteCep = "";
   let requestController = null;
   const manuallyEdited = new Set();
 
@@ -57,8 +58,18 @@ export function createPatientCepLookup({
     timer = schedule(() => runLookup(digits, requestGeneration), debounceMs);
   }
 
-  function setCep(value) {
-    latestCep = String(value ?? "");
+  // A manual edit protects a value only while the CEP that produced it remains
+  // selected. Choosing another CEP is an explicit request for fresh data, so
+  // every address field becomes eligible again. The saved CEP seeded on edit
+  // opts out because its already-filled fields must survive the first lookup.
+  function setCep(value, options = {}) {
+    const next = String(value ?? "");
+    const digits = next.replace(/\D/g, "");
+    if (digits.length === 8 && digits !== lastCompleteCep) {
+      if (!options.preserveManualEdits) manuallyEdited.clear();
+      lastCompleteCep = digits;
+    }
+    latestCep = next;
     generation += 1;
     clearTimer();
     abortRequest();
@@ -136,6 +147,7 @@ export function createPatientCepLookup({
     clearTimer();
     abortRequest();
     latestCep = "";
+    lastCompleteCep = "";
     manuallyEdited.clear();
     onStatus({ kind: "idle", message: "" });
   }
@@ -145,6 +157,7 @@ export function createPatientCepLookup({
     clearTimer();
     abortRequest();
     latestCep = "";
+    lastCompleteCep = "";
   }
 
   return { dispose, markManuallyEdited, reset, setCep, setEnabled };
