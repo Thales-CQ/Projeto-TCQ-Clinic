@@ -546,6 +546,9 @@ CONCLUÍDAS
 - Correção da consulta automática de CEP ao editar um paciente: o CEP já salvo
   volta a preencher os campos de endereço pendentes quando a integração está
   ativa, sem sobrescrever logradouro, cidade ou UF já preenchidos.
+- Atualização do endereço ao trocar o CEP no cadastro ou na edição: valores
+  ajustados manualmente deixam de bloquear o preenchimento quando um novo CEP é
+  escolhido, enquanto o mesmo CEP continua preservando esses ajustes.
 - Estabilização do formulário de endereço: a mensagem do CEP passou a ocupar uma
   linha própria, com altura reservada, mantendo todos os inputs alinhados antes
   e depois da consulta.
@@ -557,7 +560,7 @@ CONCLUÍDAS
 - Backend: suíte completa com `924 passed`, incluindo novos casos para mensagem
   de bloqueio por tentativas de login, usuário com nome longo e conflito de
   integridade ao salvar perfil.
-- Frontend: `140/140` testes, `npm run lint`, `npm run build` e detector
+- Frontend: `142/142` testes, `npm run lint`, `npm run build` e detector
   Impeccable sem achados.
 - Validação em navegador real dos fluxos de cadastro de paciente e colaborador:
   navegação para a consulta, ausência de diálogo de alterações não salvas e
@@ -570,6 +573,10 @@ CONCLUÍDAS
   gravados; a troca do CEP continua consultando a API normalmente. A posição dos
   campos não mudou antes/depois da resposta no desktop e no mobile, inclusive no
   tema escuro com a skin “Bandeja de vidro”.
+- Validação da troca de CEP em Chromium: com ajuste manual prévio no cadastro e
+  com endereço salvo na edição, o segundo CEP consultou a API e substituiu
+  logradouro, cidade e UF; a mesma posição dos campos foi mantida no desktop e no
+  mobile, inclusive no tema escuro com a skin “Bandeja de vidro”.
 - `PRODUCT.md`, `DESIGN.md` e sidecars não foram alterados; nenhum commit foi
   enviado ao remoto.
 
@@ -587,6 +594,8 @@ CONCLUÍDAS
 - `aa5ca98` — cobre a consulta de CEP no formulário de edição.
 - `1afc0e9` — mantém os campos de endereço alinhados durante a consulta de CEP.
 - `9d2be9a` — protege o alinhamento do status de CEP nos testes.
+- `f138fdf` — atualiza o endereço quando o CEP é trocado.
+- `b38c81b` — cobre a troca de CEP e a preservação no mesmo CEP.
 
 ## Melhorias posteriores sem versão atribuída
 
