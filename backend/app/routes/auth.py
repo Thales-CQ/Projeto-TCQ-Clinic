@@ -4,6 +4,7 @@ from flask import Blueprint, current_app, jsonify, request, session
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from app.extensions import db
+from app.login_rate_limit import login_attempt_key
 from app.models import User
 from app.permission_security import effective_permissions
 from app.user_api import UserAPIError, user_write, validated_payload
@@ -85,6 +86,16 @@ def login():
     if not password or password.isspace():
         return _response({"error": "Username e password devem ser textos não vazios."}, 400)
 
+    limiter = current_app.extensions["login_rate_limiter"]
+    attempt_key = login_attempt_key(request.remote_addr, username)
+    retry_after = limiter.blocked_for(attempt_key)
+    if retry_after:
+        response = _response({
+            "error": "Muitas tentativas de login. Tente novamente em instantes.",
+        }, 429)
+        response.headers["Retry-After"] = str(retry_after)
+        return response
+
     matches = matching_user_ids("username", username)
     # Never choose one of two legacy accounts with the same canonical name.
     user = db.session.get(User, matches[0]) if len(matches) == 1 else None
@@ -95,8 +106,10 @@ def login():
         else check_password_hash(_DUMMY_HASH, password)
     )
     if user is None or not valid_password or not user.is_active:
+        limiter.record_failure(attempt_key)
         return _response({"error": "Credenciais inválidas."}, 401)
 
+    limiter.reset(attempt_key)
     session["user_id"] = user.id
     session.permanent = True
     return _response({"user": _serialize_user(user)})

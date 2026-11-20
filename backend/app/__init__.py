@@ -4,6 +4,7 @@ from .commands import complete_legacy_user, create_admin, normalize_users
 from .config import Config
 from .database_safety import install_validation_database_guard
 from .extensions import db, migrate
+from .login_rate_limit import LoginRateLimiter
 from .models import User
 from .routes import register_routes
 
@@ -25,6 +26,11 @@ def create_app():
                 expected_database=app.config["VALIDATION_EXPECTED_DATABASE"],
                 expected_user=app.config["VALIDATION_EXPECTED_USER"],
             )
+
+    app.extensions["login_rate_limiter"] = LoginRateLimiter(
+        max_attempts=app.config["LOGIN_MAX_FAILED_ATTEMPTS"],
+        window_seconds=app.config["LOGIN_RATE_WINDOW_SECONDS"],
+    )
 
     # Configura a confiança nos cabeçalhos encaminhados pelo proxy reverso Nginx.
     app.wsgi_app = ProxyFix(

@@ -6,6 +6,13 @@ from dotenv import load_dotenv
 
 VALIDATION_MODE = os.getenv("TCQ_VALIDATION_MODE") == "1"
 
+
+def _int_from_env(name, default, minimum=1):
+    try:
+        return max(minimum, int(os.getenv(name, str(default))))
+    except (TypeError, ValueError):
+        return default
+
 # The validation launcher supplies every value it needs before importing the
 # app. Do not load backend/.env in that mode, where it may contain a different
 # database URL or production secrets.
@@ -25,6 +32,8 @@ class Config:
         os.getenv("SESSION_COOKIE_SECURE", "false").lower() == "true"
     )
     PERMANENT_SESSION_LIFETIME = timedelta(minutes=30)
+    LOGIN_MAX_FAILED_ATTEMPTS = _int_from_env("LOGIN_MAX_FAILED_ATTEMPTS", 10)
+    LOGIN_RATE_WINDOW_SECONDS = _int_from_env("LOGIN_RATE_WINDOW_SECONDS", 300)
     CEP_PROVIDER_ALLOWED_HOSTS = tuple(
         host.strip().lower()
         for host in os.getenv("CEP_PROVIDER_ALLOWED_HOSTS", "viacep.com.br").split(",")
