@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import {
   clearUnsaved,
+  confirmDiscard,
   getUnsavedSnapshot,
   markUnsaved,
   subscribeUnsaved,
@@ -10,5 +11,5 @@ import {
 // or an explicit cancel. The global guard owns the navigation listeners.
 export default function useUnsavedChanges() {
   const dirty = useSyncExternalStore(subscribeUnsaved, getUnsavedSnapshot, () => false);
-  return { dirty, markUnsaved, clearUnsaved };
+  return { dirty, markUnsaved, clearUnsaved, confirmDiscard };
 }

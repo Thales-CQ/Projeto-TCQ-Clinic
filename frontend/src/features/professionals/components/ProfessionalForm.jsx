@@ -12,12 +12,11 @@ export default function ProfessionalForm({ form, onCancel, extraActions }) {
     phoneInput, registrationInput, registrationMaxLength, saving, setField,
     setUsersRetry, userInput, users, usersError, usersLoading, values,
   } = form;
-  const { markUnsaved, clearUnsaved } = useUnsavedChanges();
+  const { markUnsaved, confirmDiscard } = useUnsavedChanges();
   const createBlocked = !editing && (usersLoading || Boolean(usersError));
 
   function handleCancel() {
-    clearUnsaved();
-    onCancel();
+    void confirmDiscard(onCancel);
   }
 
   return (

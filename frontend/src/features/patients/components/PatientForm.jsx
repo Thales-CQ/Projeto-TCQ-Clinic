@@ -20,7 +20,7 @@ export default function PatientForm({
     handleStateChange = () => {}, recordNumber, saveError, saving, setBirthDate, setCpf,
     setEmail, setFullName, setPhone, setSex, sex, statusMessage = "",
   } = form;
-  const { markUnsaved, clearUnsaved } = useUnsavedChanges();
+  const { markUnsaved, confirmDiscard } = useUnsavedChanges();
 
   const hasRecordNumber = typeof recordNumber === "string" && recordNumber.trim() !== "";
   const cepStatusMessage = cepIntegrationActive === false && !cepLookupStatus.message
@@ -118,7 +118,7 @@ export default function PatientForm({
           <Button className="patient-create__save" type="submit" disabled={saving || busy}>
             {saving ? (editing ? "Atualizando..." : "Salvando...") : (editing ? "Atualizar" : "Salvar")}
           </Button>
-          <Button className="patient-create__cancel" type="button" variant="secondary" disabled={saving || busy} onClick={() => { clearUnsaved(); onCancel(); }}>
+          <Button className="patient-create__cancel" type="button" variant="secondary" disabled={saving || busy} onClick={() => { void confirmDiscard(onCancel); }}>
             Cancelar
           </Button>
         </div>

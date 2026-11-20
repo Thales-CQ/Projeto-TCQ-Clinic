@@ -15,7 +15,7 @@ export default function UserForm({ form, onCancel, extraActions }) {
     setSelectedProfileIds, submitAttempted, saving, user, usernameInput, confirmationInput,
     statusMessage = "",
   } = form;
-  const { markUnsaved, clearUnsaved } = useUnsavedChanges();
+  const { markUnsaved, confirmDiscard } = useUnsavedChanges();
 
   return (
     <form className="user-form" onSubmit={handleSubmit} aria-labelledby="users-title" aria-busy={locked} onChange={markUnsaved}>
@@ -90,7 +90,7 @@ export default function UserForm({ form, onCancel, extraActions }) {
         {(canSubmit || !editing) && <Button className="user-form__save" type="submit" disabled={editing ? locked : createLocked}>
           {saving ? (editing ? "Atualizando..." : "Salvando...") : (editing ? "Atualizar" : "Salvar")}
         </Button>}
-        <Button className="user-form__cancel" variant="secondary" onClick={() => { clearUnsaved(); onCancel(); }} disabled={locked}>Cancelar</Button>
+        <Button className="user-form__cancel" variant="secondary" onClick={() => { void confirmDiscard(onCancel); }} disabled={locked}>Cancelar</Button>
         {extraActions}
       </div>
     </form>

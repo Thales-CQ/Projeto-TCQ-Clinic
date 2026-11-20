@@ -12,7 +12,7 @@ export default function ProfileForm({ form, onCancel }) {
     nameInput, onPermissionIdsChange, permissionsDisabled, retryCatalog,
     saving, selectedPermissionIds, statusMessage = "",
   } = form;
-  const { markUnsaved, clearUnsaved } = useUnsavedChanges();
+  const { markUnsaved, confirmDiscard } = useUnsavedChanges();
 
   return <form className="profile-form" aria-labelledby="profiles-title" aria-busy={saving} onSubmit={handleSubmit} onChange={markUnsaved}>
     <FormField className="profile-form__field" label="Nome do perfil" htmlFor="profile-name"
@@ -42,7 +42,7 @@ export default function ProfileForm({ form, onCancel }) {
       <Button className="profile-form__save" type="submit" disabled={saving}>
         {saving ? (editing ? "Atualizando..." : "Salvando...") : (editing ? "Atualizar" : "Salvar")}
       </Button>
-      <Button className="profile-form__cancel" type="button" variant="secondary" disabled={saving} onClick={() => { clearUnsaved(); onCancel(); }}>
+      <Button className="profile-form__cancel" type="button" variant="secondary" disabled={saving} onClick={() => { void confirmDiscard(onCancel); }}>
         Cancelar
       </Button>
       {editing && <Button className={`profile-form__status-button profile-form__status-button--${isActive ? "inactive" : "active"}`}

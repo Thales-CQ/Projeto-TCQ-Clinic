@@ -44,6 +44,15 @@ export function confirmLeave() {
   });
 }
 
+// Explicit cancel buttons use the same decision: keep the form mounted when the
+// user chooses to continue, otherwise clear the guard before leaving it.
+export async function confirmDiscard(onDiscard) {
+  if (!(await confirmLeave())) return false;
+  clearUnsaved();
+  onDiscard?.();
+  return true;
+}
+
 // Navigation in this app is always a hash change. Ask before changing it so the
 // form stays mounted when the user decides to keep editing.
 export async function guardedSetHash(nextHash) {
