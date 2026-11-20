@@ -70,11 +70,15 @@ test("profile creation confirms success and only redirects when view permission 
     server: { middlewareMode: true, hmr: false },
     cacheDir: "/tmp/clinica-vite-tests",
   });
+  let toastStore;
   try {
-    const [{ default: useProfiles }, { AuthContext }] = await Promise.all([
+    const [{ default: useProfiles }, { AuthContext }, { default: Toast }, loadedToastStore] = await Promise.all([
       vite.ssrLoadModule("/src/features/profiles/hooks/useProfiles.js"),
       vite.ssrLoadModule("/src/contexts/AuthContext.js"),
+      vite.ssrLoadModule("/src/components/Toast/Toast.jsx"),
+      vite.ssrLoadModule("/src/components/Toast/toastState.js"),
     ]);
+    toastStore = loadedToastStore;
 
     for (const { permissions, expectedNavigation } of [
       { permissions: ["profiles.create", "profiles.view"], expectedNavigation: ["consultar"] },
@@ -91,16 +95,21 @@ test("profile creation confirms success and only redirects when view permission 
           handled.current = true;
           profiles.handleSaved();
         }
-        return createElement("p", { role: "status" }, profiles.message);
+        return null;
       }
-      const html = renderToStaticMarkup(createElement(AuthContext.Provider, {
+      renderToStaticMarkup(createElement(AuthContext.Provider, {
         value: { hasPermission: (code) => permissions.includes(code) },
       }, createElement(SaveHarness)));
 
+      const toast = toastStore.getToastSnapshot();
+      assert.equal(toast?.message, "Perfil cadastrado com sucesso.");
+      assert.equal(toast?.tone, "success");
+      assert.match(renderToStaticMarkup(createElement(Toast)), /Perfil cadastrado com sucesso\./);
       assert.deepEqual(navigation, expectedNavigation);
-      assert.match(html, /Perfil cadastrado com sucesso\./);
+      toastStore.dismissToast();
     }
   } finally {
+    toastStore?.dismissToast();
     await vite.close();
   }
 });

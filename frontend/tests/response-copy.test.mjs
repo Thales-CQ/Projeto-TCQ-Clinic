@@ -12,7 +12,8 @@ test("appearance copy distinguishes the local template from the account theme", 
 
 test("reopening password reset discards feedback from the previous operation", async () => {
   const hook = await source("features/users/hooks/usePasswordForm.js");
-  assert.match(hook, /function clearFeedback\(\) \{[\s\S]*?setSuccess\(""\)/);
+  assert.match(hook, /function clearFeedback\(\) \{[\s\S]*?dismissToast\(\)/);
+  assert.doesNotMatch(hook, /setSuccess\(/);
   assert.match(hook, /^  return \{\n    clearFeedback,/m);
 
   const feature = await source("features/users/UserEditFeature.jsx");

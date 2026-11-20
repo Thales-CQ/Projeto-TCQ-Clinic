@@ -492,11 +492,14 @@ test("status update failures from the user list are reported accessibly", async 
     }
     return { ok: false, status: 409, json: async () => ({ error: "Não é permitido remover o último administrador ativo." }) };
   };
+  let toastStore;
   try {
-    const [{ updateStatusFromList }, { default: UserList }] = await Promise.all([
+    const [{ updateStatusFromList }, { default: Toast }, loadedToastStore] = await Promise.all([
       vite.ssrLoadModule("/src/features/users/hooks/useUserList.js"),
-      vite.ssrLoadModule("/src/features/users/components/UserList.jsx"),
+      vite.ssrLoadModule("/src/components/Toast/Toast.jsx"),
+      vite.ssrLoadModule("/src/components/Toast/toastState.js"),
     ]);
+    toastStore = loadedToastStore;
     const user = {
       id: 7, full_name: "Ana Silva", username: "ana", email: "ana@example.com",
       is_active: true, profiles: [],
@@ -510,17 +513,14 @@ test("status update failures from the user list are reported accessibly", async 
     assert.equal(failures.length, 1);
     assert.equal(failures[0].status, 409);
 
-    const html = renderToStaticMarkup(createElement(UserList, {
-      canChangeStatus: true,
-      list: {
-        appliedSearch: "", changeStatus() {}, error: "", loading: false, onSearchChange() {},
-        search: "", searchInput: { current: null }, statusError, updating: false,
-        updatingStatusId: null, visibleUsers: [user],
-      },
-    }));
+    const hook = await readFile(new URL("../src/features/users/hooks/useUserList.js", import.meta.url), "utf8");
+    assert.match(hook, /showError\(statusError\)/, "status failures must reach the shared toast");
+    toastStore.showError(statusError);
+    const html = renderToStaticMarkup(createElement(Toast));
     assert.match(html, /role="alert"/);
     assert.match(html, /Não é permitido remover o último administrador ativo\./);
   } finally {
+    toastStore?.dismissToast();
     globalThis.fetch = originalFetch;
     await vite.close();
   }
@@ -556,12 +556,15 @@ test("user success feedback survives the post-save route change", async () => {
   assert.doesNotMatch(app, /<Users\s+key=\{destination\.routeId\}/,
     "remounting Users on route change would discard the success message");
 
+  const main = await readFile(new URL("../src/main.jsx", import.meta.url), "utf8");
+  assert.match(main, /<Toast \/>/, "feedback must be rendered outside the changing route");
+
   const feature = await readFile(new URL("../src/features/users/UsersFeature.jsx", import.meta.url), "utf8");
-  assert.match(feature, /users\.message/, "the success message must be rendered by the feature");
+  assert.doesNotMatch(feature, /users\.message/, "inline success copy was replaced by the toast");
 
   const hook = await readFile(new URL("../src/features/users/hooks/useUsers.js", import.meta.url), "utf8");
-  assert.match(hook, /setMessage\(creating \? "Usuário cadastrado com sucesso\." : "Usuário atualizado com sucesso\."\)/);
+  assert.match(hook, /showSuccess\(creating \? "Usuário cadastrado com sucesso\." : "Usuário atualizado com sucesso\."\)/);
   assert.match(hook, /addEventListener\("hashchange", handleRouteChange\)/);
-  assert.match(hook, /destination\.view !== "cadastrar"\) return;\s*setEditingId\(null\);/,
-    "entering the create view must reset stale edit and feedback state");
+  assert.match(hook, /destination\.view !== "cadastrar"\) return;[\s\S]*?dismissToast\(\)/,
+    "entering the create view must clear feedback from the previous operation");
 });
