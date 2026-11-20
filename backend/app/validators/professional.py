@@ -11,11 +11,14 @@ _REGISTRATION_PATTERN = re.compile(r"[A-Z0-9./()\-\s]+")
 
 
 def validate_registration_number(value):
+    """Registro é opcional: a exigência depende da profissão/qualificação."""
+    if value is None:
+        return None
     if not isinstance(value, str):
         raise ValueError("registration_number deve ser texto.")
     normalized = " ".join(value.split()).upper()
     if not normalized:
-        raise ValueError("registration_number é obrigatório.")
+        return None
     if len(normalized) > REGISTRATION_MAX_LENGTH:
         raise ValueError(
             f"registration_number deve ter no máximo {REGISTRATION_MAX_LENGTH} caracteres."
@@ -23,6 +26,12 @@ def validate_registration_number(value):
     if not _REGISTRATION_PATTERN.fullmatch(normalized):
         raise ValueError("registration_number contém caracteres inválidos.")
     return normalized
+
+
+def validate_profession_id(value):
+    if type(value) is not int or value < 1:
+        raise ValueError("profession_id deve ser um inteiro positivo.")
+    return value
 
 
 def validate_user_id(value):
@@ -39,13 +48,15 @@ PROFESSIONAL_VALIDATORS = {
     "phone": validate_phone,
     "email": validate_email,
     "user_id": validate_user_id,
+    "profession_id": validate_profession_id,
 }
 
 
 def validate_professional(data, *, partial=False):
     """Return (normalized fields, field errors) without modifying input.
 
-    registration_number and full_name are required unless partial=True.
+    full_name and profession_id are required unless partial=True.
+    registration_number is optional (the requirement is per profession/qualification).
     Unknown fields are omitted so callers can reject them explicitly.
     Non-dictionary input raises ValueError.
     """
@@ -54,10 +65,10 @@ def validate_professional(data, *, partial=False):
 
     normalized = {}
     errors = {}
-    if not partial and "registration_number" not in data:
-        errors["registration_number"] = "registration_number é obrigatório."
     if not partial and "full_name" not in data:
         errors["full_name"] = "full_name é obrigatório."
+    if not partial and "profession_id" not in data:
+        errors["profession_id"] = "profession_id é obrigatório."
 
     for field, validator in PROFESSIONAL_VALIDATORS.items():
         if field not in data:

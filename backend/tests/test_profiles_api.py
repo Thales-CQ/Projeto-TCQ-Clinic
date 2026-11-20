@@ -238,6 +238,12 @@ def test_catalog_contains_exact_migrated_permissions(app):
         "professionals.update", "professionals.change_status",
         "integrations.cep.view", "integrations.cep.configure",
         "integrations.cep.manage", "integrations.cep.lookup",
+        "professions.view", "professions.update",
+        "system_settings.view", "system_settings.update",
+        "specialties.view", "specialties.create",
+        "specialties.update", "specialties.change_status",
+        "reference_catalogs.view", "reference_catalogs.configure",
+        "reference_catalogs.refresh", "registrations.verify",
     }
     response = as_user(app, 1).get(BASE + "/permissions")
     assert response.status_code == 200

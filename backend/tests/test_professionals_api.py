@@ -5,7 +5,10 @@ from app import create_app
 from app.admin_profile import sync_admin_profile
 from app.config import Config
 from app.extensions import db
-from app.models import Permission, Profile, User
+from app.models import (
+    Permission, Profession, ProfessionalQualification, Profile,
+    RegistrationBody, Specialty, User,
+)
 
 
 BASE = "/api/v1/professionals"
@@ -81,9 +84,15 @@ def create_payload(**overrides):
         "full_name": "Ana Silva",
         "phone": "(11) 98888-7777",
         "email": "ana@example.com",
+        "profession_id": 2,  # Psicologia: registro não obrigatório
     }
     payload.update(overrides)
     return payload
+
+
+def ids_by_code(app, model):
+    with app.app_context():
+        return {row.code: row.id for row in model.query.all()}
 
 
 def create(app, **overrides):
@@ -170,7 +179,7 @@ def test_optional_contact_fields_can_be_omitted(app):
 
 
 @pytest.mark.parametrize("payload,field", [
-    ({"registration_number": "   "}, "registration_number"),
+    ({"registration_number": "registro#$"}, "registration_number"),
     ({"full_name": "Ana"}, "full_name"),
     ({"phone": "123"}, "phone"),
     ({"email": "invalido"}, "email"),
@@ -191,13 +200,47 @@ def test_create_requires_json_object(app, body):
     assert response.status_code == 400
 
 
-def test_duplicate_registration_is_rejected(app):
-    create(app)
-    duplicate = write(as_user(app, 1), "post", BASE, create_payload(
-        registration_number="  crm/sp  12345  "
+def test_optional_registration_when_profession_does_not_require_it(app):
+    professional = create(app, registration_number=None)
+    assert professional["registration_number"] is None
+
+
+def test_registration_required_for_medicine(app):
+    medicine_id = ids_by_code(app, Profession)["MED"]
+    response = write(as_user(app, 1), "post", BASE, create_payload(
+        profession_id=medicine_id, registration_number=None,
     ))
+    assert response.status_code == 400
+    assert response.json["code"] == "registration_required"
+
+
+def test_duplicate_registration_within_same_body_is_rejected(app):
+    profession_id = ids_by_code(app, Profession)["MED"]
+    specialty_id = _seed_specialty(app, profession_id, "Cardiologia")
+    body_id = ids_by_code(app, RegistrationBody)["CRM"]
+    payload = create_payload(
+        profession_id=profession_id, registration_number="12345",
+        qualifications=[{
+            "specialty_id": specialty_id,
+            "registration_body_id": body_id,
+            "registration_number": "12345",
+        }],
+    )
+    first = write(as_user(app, 1), "post", BASE, payload)
+    assert first.status_code == 201, first.json
+    duplicate = write(as_user(app, 1), "post", BASE, payload)
     assert duplicate.status_code == 409
-    assert "Registro profissional" in duplicate.json["error"]
+    assert duplicate.json["code"] == "duplicate_registration"
+
+
+def _seed_specialty(app, profession_id, name):
+    with app.app_context():
+        specialty = Specialty(
+            profession_id=profession_id, code=name.upper().replace(" ", "_"), name=name
+        )
+        db.session.add(specialty)
+        db.session.commit()
+        return specialty.id
 
 
 def test_duplicate_user_link_is_rejected(app):

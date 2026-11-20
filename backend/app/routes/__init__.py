@@ -5,6 +5,7 @@ from .users import users_bp
 from .profiles import profiles_bp
 from .integrations import integrations_bp
 from .professionals import professionals_bp
+from .professional_profiles import catalogs_bp
 
 
 def register_routes(app):
@@ -15,3 +16,4 @@ def register_routes(app):
     app.register_blueprint(profiles_bp, url_prefix="/api/v1/profiles")
     app.register_blueprint(integrations_bp, url_prefix="/api/v1/integrations")
     app.register_blueprint(professionals_bp, url_prefix="/api/v1/professionals")
+    app.register_blueprint(catalogs_bp, url_prefix="/api/v1")

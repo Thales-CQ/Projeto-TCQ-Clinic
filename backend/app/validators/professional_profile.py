@@ -145,7 +145,7 @@ def validate_qualification(data, partial=False):
         return value
 
     return _validate(data, partial, {
-        "professional_id": (lambda v: _positive_int(v, "professional_id", required=True), True),
+        "professional_id": (lambda v: _positive_int(v, "professional_id"), False),
         "specialty_id": (lambda v: _positive_int(v, "specialty_id", required=True), True),
         "registration_body_id": (lambda v: _positive_int(v, "registration_body_id"), False),
         "registration_number": (_registration, False),
