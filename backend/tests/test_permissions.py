@@ -14,6 +14,8 @@ EXPECTED_CODES = {
     "users.view", "users.create", "users.update", "users.change_status",
     "users.reset_password", "users.assign_profiles",
     "profiles.view", "profiles.create", "profiles.update",
+    "professionals.view", "professionals.create",
+    "professionals.update", "professionals.change_status",
     "integrations.cep.view", "integrations.cep.configure",
     "integrations.cep.manage", "integrations.cep.lookup",
 }

@@ -234,6 +234,8 @@ def test_catalog_contains_exact_migrated_permissions(app):
         "users.view", "users.create", "users.update", "users.change_status",
         "users.reset_password", "users.assign_profiles",
         "profiles.view", "profiles.create", "profiles.update",
+        "professionals.view", "professionals.create",
+        "professionals.update", "professionals.change_status",
         "integrations.cep.view", "integrations.cep.configure",
         "integrations.cep.manage", "integrations.cep.lookup",
     }
@@ -354,7 +356,7 @@ def test_nonadmin_can_grant_own_permissions_and_omit_higher_existing_permissions
     assert profile_state(app, target_id)[2] == {ids["patients.view"]}
 
 
-@pytest.mark.parametrize("removed", [None, *range(17)])
+@pytest.mark.parametrize("removed", [None, *range(21)])
 def test_administrator_cannot_lose_any_structural_permission(app, removed):
     ids = sorted(catalog_ids(app).values())
     requested = [] if removed is None else ids[:removed] + ids[removed + 1:]

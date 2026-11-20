@@ -17,7 +17,7 @@ from sqlalchemy.engine import URL
 ROOT = Path(__file__).resolve().parents[1]
 DATABASE = "clinica_validacao"
 CURRENT_USER = "clinica_teste@localhost"
-EXPECTED_REVISION = "f3a4b5c6d7e8"
+EXPECTED_REVISION = "a7b8c9d0e1f2"
 REQUIRED_COLUMNS = {
     "patients": {
         "id", "record_number", "full_name", "birth_date", "sex", "cpf", "phone",

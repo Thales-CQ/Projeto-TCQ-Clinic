@@ -13,7 +13,7 @@ from werkzeug.security import generate_password_hash
 
 DATABASE = "clinica_validacao"
 EXPECTED_USER = "clinica_teste@localhost"
-EXPECTED_REVISION = "f3a4b5c6d7e8"
+EXPECTED_REVISION = "a7b8c9d0e1f2"
 REQUIRED_PERMISSIONS = {
     "patients.view", "patients.create", "patients.update",
 }
