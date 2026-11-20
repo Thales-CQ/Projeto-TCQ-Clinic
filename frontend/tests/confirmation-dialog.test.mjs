@@ -1,0 +1,88 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { readdir } from "node:fs/promises";
+import test from "node:test";
+
+async function source(path) {
+  return readFile(new URL(`../${path}`, import.meta.url), "utf8");
+}
+
+async function allSourceFiles(directory) {
+  const entries = await readdir(new URL(`../${directory}`, import.meta.url), { recursive: true });
+  return entries.filter((entry) => /\.(jsx?|mjs)$/.test(entry));
+}
+
+test("no native confirmation dialogs remain in the application", async () => {
+  const files = await allSourceFiles("src");
+  for (const file of files) {
+    const code = await source(`src/${file}`);
+    assert.doesNotMatch(code, /window\.confirm\s*\(/, `${file} still uses window.confirm`);
+  }
+});
+
+test("status hooks request the shared in-app confirmation", async () => {
+  const paths = [
+    "src/features/patients/hooks/usePatientListStatus.js",
+    "src/features/patients/hooks/usePatientEdit.js",
+    "src/features/users/hooks/useUserList.js",
+    "src/features/users/hooks/useUserEdit.js",
+    "src/features/profiles/hooks/useProfileForm.js",
+  ];
+  for (const path of paths) {
+    const code = await source(path);
+    assert.match(code, /requestConfirmation\(\{/, `${path} must use the shared dialog`);
+    assert.match(code, /confirmLabel:/, `${path} must name the confirmed action`);
+    assert.match(code, /description:/, `${path} must explain the impact`);
+  }
+});
+
+test("confirmation dialog is modal, labelled and keyboard dismissible", async () => {
+  const code = await source("src/components/ConfirmDialog/ConfirmDialog.jsx");
+  assert.match(code, /role="dialog"/);
+  assert.match(code, /aria-modal="true"/);
+  assert.match(code, /aria-labelledby=\{titleId\}/);
+  assert.match(code, /aria-describedby=\{descriptionId\}/);
+  assert.match(code, /event\.key === "Escape"/);
+  assert.match(code, /settleConfirmation\(false\)/);
+  assert.match(code, /event\.key !== "Tab"/);
+  assert.match(code, /previouslyFocused\?\.focus\?\.\(\)/);
+});
+
+test("unsaved guard intercepts hash links before the router sees them", async () => {
+  const code = await source("src/components/ConfirmDialog/unsavedGuard.js");
+  assert.match(code, /document\.addEventListener\("click", handleClick, true\)/);
+  assert.match(code, /closest\('a\[href\^="#"]'\)/);
+  assert.match(code, /event\.preventDefault\(\)/);
+  assert.match(code, /window\.addEventListener\("beforeunload", handleBeforeUnload\)/);
+  assert.match(code, /tone: "danger"/);
+
+  const navigation = await source("src/hooks/useNavigation.js");
+  assert.match(navigation, /guardedSetHash\(destination\.href\)/);
+
+  const menu = await source("src/components/Menu/Menu.jsx");
+  assert.match(menu, /guardedSetHash\(child\.href\)/);
+});
+
+test("forms mark edits dirty and clear the guard on cancel or save", async () => {
+  const forms = [
+    "src/features/patients/components/PatientForm.jsx",
+    "src/features/users/components/UserForm.jsx",
+    "src/features/profiles/components/ProfileForm.jsx",
+  ];
+  for (const path of forms) {
+    const code = await source(path);
+    assert.match(code, /useUnsavedChanges\(\)/, `${path} must use the guard hook`);
+    assert.match(code, /onChange=\{markUnsaved\}/, `${path} must mark edits`);
+    assert.match(code, /clearUnsaved\(\); onCancel\(\)/, `${path} must clear on cancel`);
+  }
+
+  const hooks = [
+    "src/features/patients/hooks/usePatientEdit.js",
+    "src/features/users/hooks/useUserEdit.js",
+    "src/features/profiles/hooks/useProfileForm.js",
+  ];
+  for (const path of hooks) {
+    const code = await source(path);
+    assert.match(code, /clearUnsaved\(\)/, `${path} must clear after saving`);
+  }
+});
