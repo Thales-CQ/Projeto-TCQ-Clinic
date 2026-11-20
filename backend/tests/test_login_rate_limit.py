@@ -59,9 +59,16 @@ def test_failed_logins_are_limited_with_retry_after(client):
 
     blocked = attempt(client)
     assert blocked.status_code == 429
-    assert int(blocked.headers["Retry-After"]) > 0
-    assert blocked.json["error"]
+    retry_after = int(blocked.headers["Retry-After"])
+    assert retry_after > 0
+    assert f"{retry_after} segundos" in blocked.json["error"]
     assert "user" not in blocked.json
+
+
+def test_overlong_username_reports_the_real_validation_error(client):
+    response = attempt(client, username="A" * 81)
+    assert response.status_code == 400
+    assert response.json["error"] == "O nome de usuário deve ter no máximo 80 caracteres."
 
 
 def test_successful_login_clears_failure_history(app, client):

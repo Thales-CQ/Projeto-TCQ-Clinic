@@ -61,7 +61,7 @@ def resolve_profiles(ids, existing=()):
     ).scalars().all()
     by_id = {profile.id: profile for profile in profiles}
     if len(by_id) != len(ids):
-        raise UserAPIError("Perfil não encontrado.", 400)
+        raise UserAPIError("Perfil informado não encontrado.", 400)
     existing_ids = {profile.id for profile in existing}
     if any(not by_id[profile_id].is_active and profile_id not in existing_ids for profile_id in ids):
         raise UserAPIError("Não é permitido atribuir um perfil inativo.", 400)
@@ -233,7 +233,7 @@ def lock_user_writes():
     db.session.expire_all()
 
 
-def user_write(admin=False, permission=None):
+def user_write(admin=False, permission=None, entity="usuário"):
     def decorate(function):
         @wraps(function)
         def wrapped(*args, **kwargs):
@@ -253,11 +253,11 @@ def user_write(admin=False, permission=None):
                 return jsonify({"error": exc.message}), exc.status
             except IntegrityError:
                 db.session.rollback()
-                return jsonify({"error": "Conflito de integridade nos dados do usuário."}), 409
+                return jsonify({"error": f"Conflito de integridade nos dados do {entity}."}), 409
             except SQLAlchemyError:
                 db.session.rollback()
                 # Do not log database exceptions: their parameters may contain hashes.
-                return jsonify({"error": "Não foi possível salvar o usuário."}), 503
+                return jsonify({"error": f"Não foi possível salvar o {entity}."}), 503
             except Exception:
                 db.session.rollback()
                 raise

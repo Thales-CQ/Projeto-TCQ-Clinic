@@ -81,8 +81,8 @@ def login():
         return _response({"error": "Username e password devem ser textos não vazios."}, 400)
     try:
         username = normalize_username(username)
-    except ValueError:
-        return _response({"error": "Username e password devem ser textos não vazios."}, 400)
+    except ValueError as failure:
+        return _response({"error": str(failure)}, 400)
     if not password or password.isspace():
         return _response({"error": "Username e password devem ser textos não vazios."}, 400)
 
@@ -91,7 +91,7 @@ def login():
     retry_after = limiter.blocked_for(attempt_key)
     if retry_after:
         response = _response({
-            "error": "Muitas tentativas de login. Tente novamente em instantes.",
+            "error": f"Muitas tentativas de login. Tente novamente em {retry_after} segundos.",
         }, 429)
         response.headers["Retry-After"] = str(retry_after)
         return response

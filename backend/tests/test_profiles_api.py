@@ -442,12 +442,16 @@ def test_commit_failure_rolls_back_profile_and_permission_changes(app, monkeypat
         raise IntegrityError("simulated", {}, Exception("simulated"))
 
     monkeypatch.setattr(db.session, "commit", fail_commit)
-    assert write(client, "patch", f"{BASE}/{profile_id}", {
+    failed_update = write(client, "patch", f"{BASE}/{profile_id}", {
         "name": "Alterado", "is_active": False, "permission_ids": [ids["users.view"]],
-    }).status_code == 409
+    })
+    assert failed_update.status_code == 409
+    assert failed_update.json["error"] == "Conflito de integridade nos dados do perfil."
     assert profile_state(app, profile_id) == before
-    assert write(client, "post", BASE, {
+    failed_create = write(client, "post", BASE, {
         "name": "Novo", "permission_ids": [ids["users.view"]],
-    }).status_code == 409
+    })
+    assert failed_create.status_code == 409
+    assert failed_create.json["error"] == "Conflito de integridade nos dados do perfil."
     with app.app_context():
         assert Profile.query.count() == 2

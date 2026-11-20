@@ -133,7 +133,7 @@ def get_profile(profile_id):
 
 @profiles_bp.post("")
 @require_permission("profiles.create")
-@user_write(permission="profiles.create")
+@user_write(permission="profiles.create", entity="perfil")
 def create_profile(actor):
     data = validated_payload(
         PROFILE_VALIDATORS, required={"name"},
@@ -149,7 +149,7 @@ def create_profile(actor):
 
 @profiles_bp.patch("/<int:profile_id>")
 @require_permission("profiles.update")
-@user_write(permission="profiles.update")
+@user_write(permission="profiles.update", entity="perfil")
 def update_profile(actor, profile_id):
     profile = find_profile(profile_id)
     data = validated_payload(PROFILE_VALIDATORS)

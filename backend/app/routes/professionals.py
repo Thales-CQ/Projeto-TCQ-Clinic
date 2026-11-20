@@ -97,7 +97,7 @@ def _resolve_user_link(user_id, *, exclude_id=None):
         return None, None
     user = db.session.get(User, user_id)
     if user is None:
-        return None, (jsonify({"error": "Usuário não encontrado."}), 400)
+        return None, (jsonify({"error": "Usuário informado não encontrado."}), 400)
     if not user.is_active and exclude_id is None:
         return None, (jsonify({
             "error": "Não é permitido vincular um usuário inativo.",
