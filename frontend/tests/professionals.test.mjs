@@ -6,9 +6,11 @@ import { createServer } from "vite";
 
 import {
   normalizeRegistrationNumber,
+  qualificationLabel,
   userOptionLabel,
   validateProfessionalForm,
   validateProfessionalPhone,
+  validateQualification,
   validateRegistrationNumber,
 } from "../src/features/professionals/state/professionalForm.js";
 import { groupedPermissions } from "../src/features/profiles/state/permissionCatalog.js";
@@ -26,6 +28,7 @@ function response(status, body) {
 test("professional form validation mirrors the API contract", () => {
   assert.equal(normalizeRegistrationNumber("  crm/sp   12345 "), "CRM/SP 12345");
   assert.equal(validateRegistrationNumber("coren-sp 9876"), "COREN-SP 9876");
+  assert.equal(validateRegistrationNumber("", { required: false }), null);
   assert.throws(() => validateRegistrationNumber("   "), /registro profissional/);
   assert.throws(() => validateRegistrationNumber("registro#$"), /inválidos/);
   assert.throws(() => validateRegistrationNumber("x".repeat(41)), /40 caracteres/);
@@ -36,31 +39,72 @@ test("professional form validation mirrors the API contract", () => {
   assert.throws(() => validateProfessionalPhone("abc12345678"), /inválidos/);
 
   const result = validateProfessionalForm({
-    registration_number: " crm/sp 12345 ",
+    profession_id: "2",
+    registration_number: "",
     full_name: "Ana Silva",
     phone: "(11) 98888-7777",
     email: "Ana@Example.com",
     user_id: "3",
     is_active: true,
+    qualifications: [{
+      specialty_id: "7",
+      registration_body_id: "4",
+      registration_number: " crp/sp 123 ",
+      uf: " sp ",
+      issue_date: "2020-01-15",
+      valid_until: "",
+      is_primary: true,
+    }],
   }, { includeStatus: true });
   assert.deepEqual(result.errors, {});
   assert.deepEqual(result.payload, {
-    registration_number: "CRM/SP 12345",
+    profession_id: 2,
+    registration_number: null,
     full_name: "Ana Silva",
     phone: "11988887777",
     email: "ana@example.com",
     user_id: 3,
+    qualifications: [{
+      specialty_id: 7,
+      registration_body_id: 4,
+      registration_number: "CRP/SP 123",
+      uf: "SP",
+      issue_date: "2020-01-15",
+      valid_until: null,
+      is_primary: true,
+    }],
     is_active: true,
   });
 
   const invalid = validateProfessionalForm({
-    registration_number: "", full_name: "Ana", phone: "123",
+    profession_id: "", full_name: "Ana", phone: "123",
     email: "invalido", user_id: "x",
+    qualifications: [
+      { specialty_id: "7", registration_body_id: "4", registration_number: "" },
+      { specialty_id: "7", uf: "SPP" },
+    ],
   });
   assert.deepEqual(Object.keys(invalid.errors), [
-    "registration_number", "full_name", "phone", "email", "user_id",
+    "profession_id", "full_name", "phone", "email", "user_id",
+    "qualifications.0.registration_number", "qualifications.1.uf", "qualifications.1.specialty_id",
   ]);
   assert.equal(Object.hasOwn(invalid.payload, "is_active"), false);
+
+  const missingRegistration = validateProfessionalForm({
+    profession_id: "1", full_name: "Ana Silva", qualifications: [],
+  }, { registrationRequired: true });
+  assert.match(missingRegistration.errors.registration_number, /qualificação desta profissão/);
+
+  const qualification = validateQualification({
+    specialty_id: "7", registration_body_id: "", registration_number: "crm 1", uf: "rj",
+  });
+  assert.deepEqual(qualification.errors, {});
+  assert.equal(qualification.normalized.registration_number, "CRM 1");
+  assert.equal(qualification.normalized.uf, "RJ");
+  assert.equal(qualificationLabel({
+    specialty: { name: "Cardiologia" }, registration_body: { code: "CRM" },
+    registration_number: "12345",
+  }), "Cardiologia — CRM 12345");
 });
 
 test("user options avoid repeating an identical name and username", () => {
@@ -185,26 +229,45 @@ test("professional list and form use the established module structure", async ()
     assert.match(listMarkup, /class="test-table"/);
 
     const baseForm = {
-      canChangeStatus: true,
+      addQualification() {}, bodies: [{ id: 4, code: "CRP", uf: "SP" }],
+      canChangeStatus: true, canVerify: false, catalogsError: "", catalogsLoading: false,
+      catalogsRetry: 0,
       editing: false,
       emailInput: null, error: "", errorMessage: null, fieldErrors: {},
-      fullNameInput: null, handleSubmit() {}, phoneInput: null,
-      registrationInput: null, registrationMaxLength: 40, saving: false,
-      setField() {}, setUsersRetry() {}, userInput: null,
+      fullNameInput: null, handleSubmit() {}, handleVerification: async () => true,
+      phoneInput: null, professionChangeWarning: "",
+      professions: [{ id: 2, name: "Psicologia", registration_required: false }],
+      professionInput: null, registrationInput: null, registrationMaxLength: 40,
+      registrationRequired: false, removeQualification() {}, saving: false,
+      setCatalogsRetry() {}, setField() {}, setQualificationField() {},
+      setUsersRetry() {}, setVerificationErrors() {},
+      specialtyOptions: [{ id: 7, name: "Psicologia Clínica" }],
+      userInput: null,
       users: [{ id: 4, username: "ana", full_name: "Ana Souza" }],
       usersError: "", usersLoading: false,
+      verificationErrors: {}, verifyingIndex: null,
       values: {
-        registration_number: "CRM/SP 1", full_name: "Ana Souza", phone: "",
+        profession_id: "2", registration_number: "", full_name: "Ana Souza", phone: "",
         email: "", user_id: "", is_active: true,
+        qualifications: [{
+          key: "new-0", id: null, specialty: null, registration_body: null,
+          specialty_id: "", registration_body_id: "", registration_number: "",
+          uf: "", issue_date: "", valid_until: "", is_primary: false,
+          verification_status: "not_informed", verified_at: null, evidence_note: "",
+        }],
       },
     };
     const createMarkup = renderToStaticMarkup(createElement(ProfessionalForm, {
       form: baseForm, onCancel() {},
     }));
-    assert.match(createMarkup, /Registro profissional/);
+    assert.match(createMarkup, /Profissão/);
     assert.match(createMarkup, /Nome completo/);
     assert.match(createMarkup, /Vínculo com usuário/);
     assert.match(createMarkup, /Ana Souza \(ana\)/);
+    assert.match(createMarkup, /Qualificações e registros/);
+    assert.match(createMarkup, /Número do registro/);
+    assert.match(createMarkup, /Adicionar especialidade/);
+    assert.doesNotMatch(createMarkup, /Conferir registro/);
     assert.doesNotMatch(createMarkup, /name="is_active"/);
     assert.match(createMarkup, /Cadastrar profissional/);
 
@@ -219,6 +282,41 @@ test("professional list and form use the established module structure", async ()
     }));
     assert.match(shell, /<h2 id="professionals-title">Novo profissional<\/h2>/);
     assert.match(shell, /class="child"/);
+  } finally {
+    await vite.close();
+  }
+});
+
+test("a qualificação mostra pendência sem afirmar validade do registro", async () => {
+  const vite = await createServer({
+    configFile: false,
+    server: { middlewareMode: true, hmr: false },
+    cacheDir: "/tmp/clinica-vite-tests",
+  });
+  try {
+    const { default: QualificationRow } = await vite.ssrLoadModule(
+      "/src/features/professionals/components/QualificationRow.jsx",
+    );
+    const form = {
+      canVerify: true, fieldErrors: {}, registrationMaxLength: 40, saving: false,
+      setQualificationField() {}, setVerificationErrors() {}, removeQualification() {},
+      handleVerification: async () => true, verificationErrors: {}, verifyingIndex: null,
+    };
+    const row = {
+      key: "saved-3", id: 3, specialty: { name: "Cardiologia" },
+      registration_body: { code: "CRM" }, specialty_id: "7", registration_body_id: "4",
+      registration_number: "12345", uf: "SP", issue_date: "", valid_until: "",
+      is_primary: true, verification_status: "format_ok", verified_at: null, evidence_note: "",
+    };
+    const html = renderToStaticMarkup(createElement(QualificationRow, {
+      row, index: 0, form, specialties: [{ id: 7, name: "Cardiologia" }],
+      bodies: [{ id: 4, code: "CRM", uf: "SP" }], registrationRequired: true,
+    }));
+    assert.match(html, /Cardiologia — CRM 12345/);
+    assert.match(html, /Formato verificado — sem conferência externa/);
+    assert.match(html, /Conferir registro/);
+    assert.doesNotMatch(html, /registro válido/i);
+    assert.match(html, /name="qualifications\.0\.registration_number"/);
   } finally {
     await vite.close();
   }

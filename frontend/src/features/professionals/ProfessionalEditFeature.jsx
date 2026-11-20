@@ -1,3 +1,4 @@
+import { useAuth } from "../../hooks/useAuth";
 import ProfessionalForm from "./components/ProfessionalForm";
 import useProfessionalEdit from "./hooks/useProfessionalEdit";
 import useProfessionalForm from "./hooks/useProfessionalForm";
@@ -22,6 +23,10 @@ export default function ProfessionalEditFeature({ professionalId, onSaved, onCan
 }
 
 function ProfessionalFormFeature(props) {
-  const form = useProfessionalForm(props);
+  const { hasPermission } = useAuth();
+  const form = useProfessionalForm({
+    ...props,
+    canVerify: hasPermission("registrations.verify"),
+  });
   return <ProfessionalForm form={form} onCancel={props.onCancel} />;
 }

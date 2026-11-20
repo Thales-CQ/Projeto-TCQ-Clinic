@@ -4,16 +4,20 @@ import SelectField from "../../../components/SelectField/SelectField";
 import TextField from "../../../components/TextField/TextField";
 import useUnsavedChanges from "../../../hooks/useUnsavedChanges";
 import { userOptionLabel } from "../state/professionalForm";
+import QualificationRow from "./QualificationRow";
 import "../styles/ProfessionalForm.css";
 
 export default function ProfessionalForm({ form, onCancel, extraActions }) {
   const {
+    addQualification, bodies, canVerify, catalogsError, catalogsLoading,
     editing, emailInput, error, errorMessage, fieldErrors, fullNameInput, handleSubmit,
-    phoneInput, registrationInput, registrationMaxLength, saving, setField,
-    setUsersRetry, userInput, users, usersError, usersLoading, values,
+    phoneInput, professionChangeWarning, professions, professionInput, registrationInput,
+    registrationMaxLength, registrationRequired, saving, setCatalogsRetry, setField,
+    setUsersRetry, specialtyOptions, userInput, users, usersError, usersLoading, values,
   } = form;
   const { markUnsaved, confirmDiscard } = useUnsavedChanges();
-  const createBlocked = !editing && (usersLoading || Boolean(usersError));
+  const createBlocked = !editing && (usersLoading || Boolean(usersError)
+    || catalogsLoading || Boolean(catalogsError) || !values.profession_id);
 
   function handleCancel() {
     void confirmDiscard(onCancel);
@@ -25,15 +29,42 @@ export default function ProfessionalForm({ form, onCancel, extraActions }) {
       {error && <p ref={errorMessage} className="professional-form__error" role="alert" tabIndex={-1}>{error}</p>}
 
       <div className="professional-form__fields">
-        <FormField className="professional-form__field" label="Registro profissional" htmlFor="professional-registration"
-          error={fieldErrors.registration_number} errorId="professional-registration-error">
-          <TextField ref={registrationInput} id="professional-registration" name="registration_number"
-            value={values.registration_number} maxLength={registrationMaxLength}
-            onChange={(event) => setField("registration_number", event.target.value)}
-            aria-invalid={Boolean(fieldErrors.registration_number)}
-            aria-describedby={fieldErrors.registration_number ? "professional-registration-error" : undefined}
-            placeholder="CRM/SP 12345" autoComplete="off" disabled={saving} required />
+        <FormField className="professional-form__field" label="Profissão" htmlFor="professional-profession"
+          error={fieldErrors.profession_id} errorId="professional-profession-error">
+          <SelectField ref={professionInput} id="professional-profession" name="profession_id"
+            value={values.profession_id} onChange={(event) => setField("profession_id", event.target.value)}
+            disabled={saving || catalogsLoading}
+            aria-invalid={Boolean(fieldErrors.profession_id)}
+            aria-describedby={fieldErrors.profession_id ? "professional-profession-error" : undefined}
+            required>
+            <option value="">Selecione a profissão</option>
+            {professions.map((profession) => (
+              <option key={profession.id} value={profession.id}>{profession.name}</option>
+            ))}
+          </SelectField>
+          {catalogsLoading && <p className="professionals__hint" role="status">Carregando profissões...</p>}
+          {catalogsError && <p className="professional-form__user-error" role="alert">
+            Não foi possível carregar profissões e especialidades.
+            <Button variant="secondary" onClick={() => setCatalogsRetry((current) => current + 1)}>
+              Tentar novamente
+            </Button>
+          </p>}
         </FormField>
+
+        {editing && values.registration_number && (
+          <FormField className="professional-form__field" label="Registro legado" htmlFor="professional-registration"
+            error={fieldErrors.registration_number} errorId="professional-registration-error">
+            <TextField ref={registrationInput} id="professional-registration" name="registration_number"
+              value={values.registration_number} maxLength={registrationMaxLength}
+              onChange={(event) => setField("registration_number", event.target.value)}
+              aria-invalid={Boolean(fieldErrors.registration_number)}
+              aria-describedby={fieldErrors.registration_number ? "professional-registration-error" : undefined}
+              autoComplete="off" disabled={saving} />
+            <span className="professional-form__hint">
+              Registro histórico do cadastro. Informe o número atual em uma qualificação.
+            </span>
+          </FormField>
+        )}
 
         <FormField className="professional-form__field" label="Nome completo" htmlFor="professional-name"
           error={fieldErrors.full_name} errorId="professional-name-error">
@@ -82,8 +113,50 @@ export default function ProfessionalForm({ form, onCancel, extraActions }) {
             </Button>
           </p>}
         </FormField>
+      </div>
 
-        {editing && form.canChangeStatus && (
+      {professionChangeWarning && (
+        <p className="professional-form__warning" role="status">{professionChangeWarning}</p>
+      )}
+
+      <section className="professional-form__qualifications" aria-labelledby="professional-qualifications-title">
+        <header className="professional-form__qualifications-header">
+          <div>
+            <h3 id="professional-qualifications-title">Qualificações e registros</h3>
+            <p className="professional-form__hint">
+              Cada especialidade possui seu próprio conselho e número de registro.
+              {registrationRequired
+                ? " Esta profissão exige pelo menos um número de registro."
+                : " O registro é opcional nesta profissão."}
+            </p>
+          </div>
+          <Button variant="secondary" disabled={saving || catalogsLoading || !values.profession_id}
+            onClick={addQualification}>
+            Adicionar especialidade
+          </Button>
+        </header>
+
+        {fieldErrors.qualifications && (
+          <p className="professional-form__error" role="alert">{fieldErrors.qualifications}</p>
+        )}
+
+        {values.qualifications.length === 0 ? (
+          <p className="professional-form__empty" role="status">
+            Nenhuma qualificação informada.
+          </p>
+        ) : (
+          <div className="professional-form__qualification-list">
+            {values.qualifications.map((row, index) => (
+              <QualificationRow key={row.key} row={row} index={index} form={form}
+                specialties={specialtyOptions} bodies={bodies}
+                registrationRequired={registrationRequired} canVerify={canVerify} />
+            ))}
+          </div>
+        )}
+      </section>
+
+      {editing && form.canChangeStatus && (
+        <div className="professional-form__fields">
           <FormField className="professional-form__field professional-form__field--checkbox"
             label="Status" htmlFor="professional-active" labelClassName="professional-form__status-label">
             <label className="professional-form__checkbox" htmlFor="professional-active">
@@ -94,8 +167,8 @@ export default function ProfessionalForm({ form, onCancel, extraActions }) {
               Ativo
             </label>
           </FormField>
-        )}
-      </div>
+        </div>
+      )}
 
       <div className="professional-form__actions">
         {extraActions}

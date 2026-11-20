@@ -4,9 +4,12 @@ export function normalizeRegistrationNumber(value) {
   return String(value ?? "").replace(/\s+/gu, " ").trim().toLocaleUpperCase("pt-BR");
 }
 
-export function validateRegistrationNumber(value) {
+export function validateRegistrationNumber(value, { required = true } = {}) {
   const normalized = normalizeRegistrationNumber(value);
-  if (!normalized) throw new Error("Informe o registro profissional.");
+  if (!normalized) {
+    if (required) throw new Error("Informe o registro profissional.");
+    return null;
+  }
   if ([...normalized].length > REGISTRATION_MAX_LENGTH) {
     throw new Error(`O registro profissional deve ter no máximo ${REGISTRATION_MAX_LENGTH} caracteres.`);
   }
@@ -14,6 +17,67 @@ export function validateRegistrationNumber(value) {
     throw new Error("Registro profissional contém caracteres inválidos.");
   }
   return normalized;
+}
+
+export function validatePositiveId(value, label) {
+  const raw = String(value ?? "").trim();
+  if (!raw) throw new Error(`Selecione ${label}.`);
+  if (!/^\d+$/u.test(raw)) throw new Error(`Selecione ${label} válido.`);
+  const id = Number(raw);
+  if (!Number.isSafeInteger(id) || id < 1) throw new Error(`Selecione ${label} válido.`);
+  return id;
+}
+
+export function validateOptionalId(value, label) {
+  const raw = String(value ?? "").trim();
+  if (!raw) return null;
+  return validatePositiveId(raw, label);
+}
+
+export function validateOptionalDate(value, label) {
+  const raw = String(value ?? "").trim();
+  if (!raw) return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/u.test(raw) || Number.isNaN(Date.parse(`${raw}T00:00:00Z`))) {
+    throw new Error(`${label} deve estar no formato AAAA-MM-DD.`);
+  }
+  return raw;
+}
+
+export function validateOptionalUf(value) {
+  const normalized = String(value ?? "").trim().toLocaleUpperCase("pt-BR");
+  if (!normalized) return null;
+  if (!/^[A-Z]{2}$/u.test(normalized)) throw new Error("Informe uma UF com 2 letras.");
+  return normalized;
+}
+
+export function validateQualification(row) {
+  const errors = {};
+  const normalized = {};
+  const validators = [
+    ["specialty_id", (value) => validatePositiveId(value, "uma especialidade")],
+    ["registration_body_id", (value) => validateOptionalId(value, "um conselho")],
+    ["registration_number", (value) => validateRegistrationNumber(value, { required: false })],
+    ["uf", validateOptionalUf],
+    ["issue_date", (value) => validateOptionalDate(value, "Data de emissão")],
+    ["valid_until", (value) => validateOptionalDate(value, "Validade")],
+  ];
+  for (const [field, validator] of validators) {
+    try {
+      normalized[field] = validator(row?.[field]);
+    } catch (failure) {
+      errors[field] = failure.message;
+    }
+  }
+  normalized.is_primary = row?.is_primary === true;
+  return { errors, normalized };
+}
+
+export function qualificationLabel(qualification) {
+  const specialty = String(qualification?.specialty?.name ?? "").trim();
+  const number = String(qualification?.registration_number ?? "").trim();
+  const body = String(qualification?.registration_body?.code ?? "").trim();
+  return [specialty, number && `${body ? `${body} ` : ""}${number}`].filter(Boolean).join(" — ")
+    || "Qualificação";
 }
 
 export function validateProfessionalFullName(value) {
@@ -66,11 +130,14 @@ export function userOptionLabel(user) {
   return name || username || `Usuário ${user.id}`;
 }
 
-export function validateProfessionalForm(values, { includeStatus = false } = {}) {
+export function validateProfessionalForm(
+  values, { includeStatus = false, registrationRequired = false } = {},
+) {
   const payload = {};
   const errors = {};
   const validators = [
-    ["registration_number", validateRegistrationNumber],
+    ["profession_id", (value) => validatePositiveId(value, "uma profissão")],
+    ["registration_number", (value) => validateRegistrationNumber(value, { required: false })],
     ["full_name", validateProfessionalFullName],
     ["phone", validateProfessionalPhone],
     ["email", validateProfessionalEmail],
@@ -85,6 +152,38 @@ export function validateProfessionalForm(values, { includeStatus = false } = {})
     }
   }
 
+  const rows = Array.isArray(values?.qualifications) ? values.qualifications : [];
+  const qualifications = [];
+  const seenSpecialties = new Set();
+  rows.forEach((row, index) => {
+    const { errors: rowErrors, normalized } = validateQualification(row);
+    let specialtyId = null;
+    try {
+      specialtyId = validatePositiveId(row?.specialty_id, "uma especialidade");
+    } catch {
+      // O erro de specialty_id já foi registrado pelo validador da linha.
+    }
+    if (specialtyId !== null) {
+      if (seenSpecialties.has(specialtyId)) {
+        rowErrors.specialty_id = "Especialidade duplicada no mesmo profissional.";
+      }
+      seenSpecialties.add(specialtyId);
+    }
+    if (row?.registration_body_id && !normalized.registration_number) {
+      rowErrors.registration_number = "Informe o número de registro do conselho selecionado.";
+    }
+    for (const [field, message] of Object.entries(rowErrors)) {
+      errors[`qualifications.${index}.${field}`] = message;
+    }
+    qualifications.push(normalized);
+  });
+  payload.qualifications = qualifications;
+
+  if (registrationRequired && !payload.registration_number
+    && !qualifications.some((item) => item.registration_number)) {
+    errors.registration_number = "Informe um registro na qualificação desta profissão.";
+  }
+
   if (includeStatus) payload.is_active = values?.is_active === true;
   return { errors, payload };
 }
@@ -95,7 +194,9 @@ export function fieldForProfessionalFailure(failure) {
     if (field) return field;
   }
   const message = String(failure?.message ?? "");
-  if (message.includes("Registro profissional")) return "registration_number";
+  if (message.includes("qualification") || message.includes("qualificação")) return "qualifications";
+  if (message.includes("Registro profissional") || message.includes("registro")) return "registration_number";
+  if (message.includes("profissão")) return "profession_id";
   if (message.includes("Usuário")) return "user_id";
   if (message.includes("nome completo")) return "full_name";
   if (message.includes("e-mail")) return "email";
