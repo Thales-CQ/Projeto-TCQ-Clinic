@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend:
+    name: Backend (MySQL 8)
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ci-root-password
+          MYSQL_DATABASE: clinica_ci
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pci-root-password"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=15
+    env:
+      DATABASE_URL: mysql+pymysql://root:ci-root-password@127.0.0.1:3306/clinica_ci?charset=utf8mb4
+      SECRET_KEY: ci-only-secret-key
+      SESSION_COOKIE_SECURE: "false"
+      FLASK_APP: wsgi.py
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependências
+        run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
+      - name: Aplicar migrations
+        run: python -m flask db upgrade
+      - name: Verificar sequência e triggers do prontuário
+        run: |
+          python - <<'PY'
+          import os
+          from sqlalchemy import create_engine, text
+
+          engine = create_engine(os.environ["DATABASE_URL"])
+          with engine.connect() as connection:
+              tables = {row[0] for row in connection.execute(text("SHOW TABLES"))}
+              triggers = {row[0] for row in connection.execute(text("SHOW TRIGGERS"))}
+
+          assert "patient_record_number_sequence" in tables, "sequência ausente"
+          for name in (
+              "trg_patients_record_number_immutable",
+              "trg_patients_record_number_reserved",
+              "trg_patients_record_number_consume",
+          ):
+              assert name in triggers, f"trigger ausente: {name}"
+          print("schema do prontuário OK")
+          PY
+      - name: Testes
+        run: python -m pytest -q
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: node --test tests/*.test.mjs
+      - run: npm run build

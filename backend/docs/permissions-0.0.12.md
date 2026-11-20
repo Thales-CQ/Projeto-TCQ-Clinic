@@ -1,10 +1,10 @@
 # 0.0.12 — contrato inicial de permissões (Etapa 1)
 
-Este documento fixa o comportamento **futuro** da 0.0.12. Nesta etapa, a API
-continua autorizando Pacientes por sessão ativa e Usuários/Perfis por `is_admin`.
-Nenhuma das permissões abaixo é aplicada ainda. Autenticação e CSRF continuam
-obrigatórios conforme os contratos atuais; falta de sessão retorna 401 e falta
-de permissão deverá retornar 403.
+Este documento fixa o contrato da 0.0.12, já implementado. Pacientes, Usuários e
+Perfis são autorizados pelas permissões abaixo; `is_admin` não é um atalho de
+autorização. Autenticação e CSRF continuam obrigatórios: falta de sessão retorna
+401 e falta de permissão retorna 403. As seções finais registram as etapas
+posteriores que substituíram pontos deste contrato inicial.
 
 ## Catálogo inicial
 
@@ -54,13 +54,12 @@ de exclusão neste catálogo. O campo `is_active` de Perfis é tratado por
 
 ## Perfis atribuíveis e proteção estrutural
 
-Os formulários de Usuários usarão o futuro endpoint
-GET `/api/v1/users/assignable-profiles`. Ele exige usuário autenticado e
-`users.assign_profiles`, sem exigir `profiles.view`. Retorna somente perfis
-ativos que o ator pode atribuir e não é endpoint de administração de Perfis.
-O perfil Administrador só aparece quando o ator é Administrador estrutural
-ativo. A API atual oferece somente GET `/profiles`, restrito a administradores;
-o endpoint separado ainda não existe e não é implementado nesta etapa.
+Os formulários de Usuários usam GET `/api/v1/users/assignable-profiles`. Ele
+exige usuário autenticado e `users.assign_profiles`, sem exigir `profiles.view`.
+Retorna somente perfis ativos que o ator pode atribuir e não é endpoint de
+administração de Perfis. O perfil Administrador só aparece quando o ator é
+Administrador estrutural ativo. GET `/profiles` permanece como endpoint de
+administração, restrito a quem possui `profiles.view`.
 
 `users.assign_profiles` não autoriza atribuir qualquer perfil: o ator só pode
 atribuir perfis cujas permissões efetivas estejam contidas nas permissões
@@ -80,15 +79,16 @@ coerentes enquanto ambos existirem. A regra que impede remover ou inativar o
 inclusive em alterações combinadas de `is_active` e `profile_ids` e em
 requisições concorrentes.
 
-## Pontos de integração a resolver antes da implementação
+## Integração consolidada
 
-- Definir o formato de resposta do catálogo de perfis atribuíveis e como
-  exibir uma associação inativa preexistente sem oferecê-la como nova opção.
-- O formato de exposição das permissões efetivas em `/auth/me` e a invalidação
-  visual das ações após mudança externa ainda precisam ser definidos; o backend
-  deve ser a fonte definitiva da autorização.
-- A ordem de validação de CSRF, autenticação, autorização e payload deve ser
-  fixada nos testes da etapa de implementação para evitar diferenças de 401/403.
+- O catálogo de perfis atribuíveis é servido por
+  GET `/api/v1/users/assignable-profiles`; associações inativas preexistentes
+  podem ser preservadas, mas não aparecem como novas opções.
+- `/auth/me` expõe as permissões efetivas atualizadas a cada requisição; o
+  frontend usa essa lista para habilitar ações, mas o backend continua sendo a
+  fonte definitiva da autorização.
+- A ordem de validação (CSRF, autenticação, autorização e payload) está fixada
+  nos testes de API, de modo que 401 e 403 tenham significado estável.
 
 ## Etapa 3D-2 — configuração de permissões de Perfis
 
