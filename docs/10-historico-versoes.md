@@ -539,6 +539,10 @@ CONCLUÍDAS
 - Confirmação visível de cadastro e atualização para pacientes e profissionais,
   com limpeza da mensagem ao abrir um novo formulário. Usuários e perfis já
   seguiam esse padrão.
+- Confirmações de operação centralizadas em um aviso único, centralizado e
+  discreto, com ícone semântico, título, mensagem, botão de fechar e remoção
+  automática após 5 segundos. Sucesso e erro usam o mesmo padrão, enquanto
+  mensagens de validação por campo permanecem inline.
 - Ajuste de permissão no cadastro de profissionais e passe final de foco, status
   e limpeza visual sem alterar o sistema visual existente.
 
@@ -547,11 +551,14 @@ CONCLUÍDAS
 - Backend: suíte completa com `924 passed`, incluindo novos casos para mensagem
   de bloqueio por tentativas de login, usuário com nome longo e conflito de
   integridade ao salvar perfil.
-- Frontend: `132/132` testes, `npm run lint`, `npm run build` e detector
+- Frontend: `137/137` testes, `npm run lint`, `npm run build` e detector
   Impeccable sem achados.
 - Validação em navegador real dos fluxos de cadastro de paciente e colaborador:
   navegação para a consulta, ausência de diálogo de alterações não salvas e
   mensagem de sucesso exibida e limpa em um novo cadastro.
+- Validação do aviso centralizado em Chromium: mensagem de sucesso e erro,
+  botão de fechar, remoção automática após 5 segundos, centralização no desktop
+  e no mobile, temas claro e escuro e skin “Bandeja de vidro”.
 - `PRODUCT.md`, `DESIGN.md` e sidecars não foram alterados; nenhum commit foi
   enviado ao remoto.
 
@@ -562,6 +569,8 @@ CONCLUÍDAS
 - `42cf9c1` — corrige mensagens de resposta da API.
 - `a30d70d` — limpa a guarda de alterações e preserva a mensagem após salvar.
 - `146c305` — corrige mensagens enganosas de estado e status no frontend.
+- `21206a2` — centraliza confirmações de sucesso e erro em toast.
+- `5ca1abf` — atualiza os testes para o contrato do toast.
 
 ## Melhorias posteriores sem versão atribuída
 
