@@ -29,6 +29,7 @@ export const navigationItems = [
         id: "profissionais-cadastrar", routeId: "profissionais-cadastrar", pageId: "profissionais",
         label: "Cadastrar profissional", icon: "clipboardPlus", href: "#/profissionais/cadastrar", view: "cadastrar",
         permission: "professionals.create",
+        requiredPermissions: ["professionals.view", "professionals.create"],
       },
     ],
   },

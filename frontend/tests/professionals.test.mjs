@@ -126,14 +126,19 @@ test("professional routes and navigation derive from their own permissions", () 
 
   assert.equal(canAccessDestination(list, { permissions: ["professionals.create"] }), false);
   assert.equal(canAccessDestination(list, { permissions: ["professionals.view"] }), true);
-  assert.equal(canAccessDestination(create, { permissions: ["professionals.create"] }), true);
+  assert.equal(canAccessDestination(create, { permissions: ["professionals.create"] }), false);
   assert.equal(canAccessDestination(create, { permissions: ["professionals.view"] }), false);
+  assert.equal(canAccessDestination(create, {
+    permissions: ["professionals.view", "professionals.create"],
+  }), true);
 
   const visible = navigationForUser({ permissions: ["professionals.view", "professionals.create"] })
     .find((item) => item.id === "profissionais");
   assert.deepEqual(visible.children.map((item) => item.routeId), [
     "profissionais-consultar", "profissionais-cadastrar",
   ]);
+  assert.equal(navigationForUser({ permissions: ["professionals.create"] })
+    .some((item) => item.id === "profissionais"), false);
   assert.equal(navigationForUser({ permissions: ["professionals.update"] })
     .some((item) => item.id === "profissionais"), false);
 });
