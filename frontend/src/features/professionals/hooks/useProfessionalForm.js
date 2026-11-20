@@ -7,6 +7,7 @@ import {
 } from "../../../services/api";
 import {
   fieldForProfessionalFailure,
+  REGISTRATION_MAX_LENGTH,
   userOptionLabel,
   validateProfessionalForm,
 } from "../state/professionalForm";
@@ -153,11 +154,9 @@ export default function useProfessionalForm({
     linkedUser,
     phoneInput,
     registrationInput,
-    registrationMaxLength: 40,
+    registrationMaxLength: REGISTRATION_MAX_LENGTH,
     saving,
     setField,
-    setUsersError,
-    setUsersLoading,
     setUsersRetry,
     userInput,
     users,

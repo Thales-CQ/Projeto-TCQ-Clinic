@@ -5,6 +5,7 @@ import { updateProfessionalStatus } from "../../../services/api";
 export default function useProfessionalListStatus({
   onStatusUpdated = () => {},
   canChangeStatus = false,
+  onFailure,
 }) {
   const [updatingStatusId, setUpdatingStatusId] = useState(null);
   const [statusError, setStatusError] = useState("");
@@ -35,6 +36,7 @@ export default function useProfessionalListStatus({
         : `${professional.full_name} inativado com sucesso.`);
     } catch (failure) {
       setStatusError(failure.message);
+      onFailure?.(failure);
     } finally {
       setUpdatingStatusId(null);
     }

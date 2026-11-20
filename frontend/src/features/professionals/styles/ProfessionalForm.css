@@ -41,7 +41,7 @@
   font-weight: var(--font-weight-medium);
 }
 
-.professional-form__field :is(input, select) {
+.professional-form__field :is(input:not([type="checkbox"]), select) {
   width: 100%;
   min-width: 0;
   min-height: var(--input-height);
@@ -53,14 +53,14 @@
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
-.professional-form__field :is(input, select)::placeholder { color: var(--color-text-muted); }
+.professional-form__field :is(input:not([type="checkbox"]), select)::placeholder { color: var(--color-text-muted); }
 
-.professional-form__field :is(input, select):disabled {
+.professional-form__field :is(input:not([type="checkbox"]), select):disabled {
   color: var(--color-disabled-text);
   background: var(--color-disabled-background);
 }
 
-.professional-form__field :is(input, select)[aria-invalid="true"] {
+.professional-form__field :is(input:not([type="checkbox"]), select)[aria-invalid="true"] {
   border-color: var(--color-error);
 }
 

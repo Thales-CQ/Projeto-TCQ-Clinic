@@ -34,6 +34,7 @@ export default function ProfessionalsFeature({ view = "consultar", onViewChange 
       onPageChange={professionals.handlePageChange}
       onEdit={professionals.onEdit}
       onStatusUpdated={professionals.handleStatusUpdated}
+      onFailure={professionals.handleFailure}
       canEdit={professionals.canEdit}
       canChangeStatus={professionals.canChangeStatus}
     />
