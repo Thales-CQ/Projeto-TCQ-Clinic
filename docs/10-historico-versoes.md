@@ -552,6 +552,9 @@ CONCLUÍDAS
 - Ajuste das cores do aviso de alterações não salvas: “Sair sem salvar” mantém
   fundo vermelho e “Continuar editando” passa a usar a ação verde, inclusive na
   skin “Bandeja de vidro”, onde o botão de sair aparecia verde.
+- Botão **Cancelar** dos formulários com alterações pendentes passou a abrir o
+  mesmo aviso, em vez de descartar diretamente. “Continuar editando” mantém o
+  formulário e “Sair sem salvar” libera a guarda antes de voltar.
 - Estabilização do formulário de endereço: a mensagem do CEP passou a ocupar uma
   linha própria, com altura reservada, mantendo todos os inputs alinhados antes
   e depois da consulta.
@@ -563,7 +566,7 @@ CONCLUÍDAS
 - Backend: suíte completa com `924 passed`, incluindo novos casos para mensagem
   de bloqueio por tentativas de login, usuário com nome longo e conflito de
   integridade ao salvar perfil.
-- Frontend: `143/143` testes, `npm run lint`, `npm run build` e detector
+- Frontend: `144/144` testes, `npm run lint`, `npm run build` e detector
   Impeccable sem achados.
 - Validação em navegador real dos fluxos de cadastro de paciente e colaborador:
   navegação para a consulta, ausência de diálogo de alterações não salvas e
@@ -583,6 +586,9 @@ CONCLUÍDAS
 - Validação das cores do aviso de alterações em Chromium: contraste mínimo de
   4,9:1 para os dois botões em repouso e no hover, nos temas claro e escuro, com
   e sem a skin “Bandeja de vidro”.
+- Validação do cancelamento em Chromium: com um campo alterado, o botão Cancelar
+  abriu o aviso; “Continuar editando” manteve o formulário e “Sair sem salvar”
+  voltou para a consulta sem deixar a guarda ativa.
 - `PRODUCT.md`, `DESIGN.md` e sidecars não foram alterados; nenhum commit foi
   enviado ao remoto.
 
@@ -604,6 +610,8 @@ CONCLUÍDAS
 - `b38c81b` — cobre a troca de CEP e a preservação no mesmo CEP.
 - `7108ec0` — define vermelho para sair sem salvar e verde para continuar editando.
 - `1cf0b5d` — protege as cores do aviso de alterações nos testes.
+- `11014d6` — abre o aviso ao cancelar formulários com alterações pendentes.
+- `d7904a3` — cobre a confirmação no cancelamento.
 
 ## Melhorias posteriores sem versão atribuída
 
