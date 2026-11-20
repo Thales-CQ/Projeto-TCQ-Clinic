@@ -10,8 +10,10 @@ export default function MainLayout({ navigationItems = [], currentDestination, c
   const { skin } = useTheme();
   return (
     <div className="main-layout">
-      <Header user={user} onLogout={logout} operationLoading={operationLoading} />
-      <Menu items={navigationItems} currentDestination={currentDestination} />
+      <div className="main-layout__chrome">
+        <Header user={user} onLogout={logout} operationLoading={operationLoading} />
+        <Menu items={navigationItems} currentDestination={currentDestination} />
+      </div>
       {skin === "tray" && (
         <MobileNavigation
           items={navigationItems}

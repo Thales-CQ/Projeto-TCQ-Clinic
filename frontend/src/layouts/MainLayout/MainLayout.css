@@ -6,6 +6,17 @@
   min-height: 100svh;
 }
 
+/* Clássico desktop: cabeçalho e menu viajam juntos e ficam visíveis enquanto o
+   conteúdo rola. O wrapper preserva o fluxo, então não há salto de layout nem
+   compensação de altura no conteúdo; as Bandejas mantêm seus próprios trilhos. */
+@media (min-width: 761px) {
+  :root[data-skin="classic"] .main-layout__chrome {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+}
+
 .main-layout__content {
   flex: 1;
   width: 100%;
