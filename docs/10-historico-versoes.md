@@ -536,6 +536,9 @@ CONCLUÍDAS
 - Correção do diálogo “Descartar alterações não salvas?” após salvar pacientes e
   colaboradores, e preservação da mensagem de sucesso do cadastro de usuário
   durante a troca de rota.
+- Confirmação visível de cadastro e atualização para pacientes e profissionais,
+  com limpeza da mensagem ao abrir um novo formulário. Usuários e perfis já
+  seguiam esse padrão.
 - Ajuste de permissão no cadastro de profissionais e passe final de foco, status
   e limpeza visual sem alterar o sistema visual existente.
 
