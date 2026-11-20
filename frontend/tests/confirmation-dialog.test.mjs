@@ -48,6 +48,19 @@ test("confirmation dialog is modal, labelled and keyboard dismissible", async ()
   assert.match(code, /previouslyFocused\?\.focus\?\.\(\)/);
 });
 
+test("discard confirmation uses a red leave action and a green keep-editing action", async () => {
+  const css = await source("src/components/ConfirmDialog/ConfirmDialog.css");
+  assert.match(css, /\.confirm-dialog\[data-tone="danger"\] \.button\.confirm-dialog__confirm\s*\{[^}]*background: var\(--color-danger\)/);
+  assert.match(css, /\.confirm-dialog\[data-tone="danger"\] \.button\.confirm-dialog__confirm:hover:not\(:disabled\)[^}]*background: var\(--color-action-danger-hover\)/);
+  assert.match(css, /\.confirm-dialog\[data-tone="danger"\] \.button\.confirm-dialog__cancel\s*\{[^}]*background: var\(--color-action-confirm\)/);
+  assert.match(css, /\.confirm-dialog\[data-tone="danger"\] \.button\.confirm-dialog__cancel:hover:not\(:disabled\)[^}]*color: var\(--color-on-action-confirm\)/);
+
+  const guard = await source("src/components/ConfirmDialog/unsavedGuard.js");
+  assert.match(guard, /confirmLabel: "Sair sem salvar"/);
+  assert.match(guard, /cancelLabel: "Continuar editando"/);
+  assert.match(guard, /tone: "danger"/);
+});
+
 test("unsaved guard intercepts hash links before the router sees them", async () => {
   const code = await source("src/components/ConfirmDialog/unsavedGuard.js");
   assert.match(code, /document\.addEventListener\("click", handleClick, true\)/);
