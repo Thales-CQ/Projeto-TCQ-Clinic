@@ -11,6 +11,9 @@ import Users from "./features/users/UsersFeature.jsx";
 import Profiles from "./features/profiles/ProfilesFeature.jsx";
 import Professionals from "./features/professionals/ProfessionalsFeature.jsx";
 import IntegrationFeature from "./features/settings/IntegrationFeature.jsx";
+import SpecialtiesFeature from "./features/professionalSettings/SpecialtiesFeature.jsx";
+import ProfessionalSettingsFeature from "./features/professionalSettings/ProfessionalSettingsFeature.jsx";
+import ReferenceCatalogsFeature from "./features/professionalSettings/ReferenceCatalogsFeature.jsx";
 import Appearance from "./pages/Appearance/Appearance.jsx";
 import ChangePassword from "./pages/ChangePassword/ChangePassword";
 import MyAccount from "./pages/MyAccount/MyAccount";
@@ -70,6 +73,12 @@ export default function App() {
           view={destination.view}
           onViewChange={(view) => navigate(`profissionais-${view}`)}
         />
+      ) : destination.id === "especialidades" ? (
+        <SpecialtiesFeature />
+      ) : destination.id === "profissoes" ? (
+        <ProfessionalSettingsFeature />
+      ) : destination.id === "catalogos" ? (
+        <ReferenceCatalogsFeature />
       ) : destination.id === "integracao" ? (
         <IntegrationFeature
           key={administratorAccessPending ? "activation-pending" : "available"}

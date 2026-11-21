@@ -386,15 +386,23 @@ test("main navigation exposes active modules and keeps operations in submenus", 
   const patients = navigationItems.find((item) => item.id === "pacientes");
   assert.deepEqual(patients.children.map((item) => item.label), ["Consultar pacientes", "Cadastrar paciente"]);
   assert.deepEqual(patients.children.map((item) => item.href), ["#/pacientes/consultar", "#/pacientes/cadastrar"]);
+  const professionals = navigationItems.find((item) => item.id === "profissionais");
+  assert.deepEqual(professionals.children.map((item) => item.label), [
+    "Consultar profissionais", "Cadastrar profissional", "Especialidades",
+  ]);
+  assert.deepEqual(professionals.children.map((item) => item.href), [
+    "#/profissionais/consultar", "#/profissionais/cadastrar", "#/profissionais/especialidades",
+  ]);
   const settings = navigationItems.find((item) => item.id === "configuracoes");
   assert.deepEqual(settings.children.map((item) => item.label), [
     "Aparência", "Consultar colaboradores", "Cadastrar colaborador",
     "Consultar perfis", "Cadastrar perfil", "Integração",
+    "Profissões e registros", "Catálogos de referência",
   ]);
   assert.deepEqual(settings.children.map((item) => item.href), [
     "#/configuracoes/aparencia", "#/usuarios/consultar", "#/usuarios/cadastrar",
     "#/perfis/consultar", "#/perfis/cadastrar",
-    "#/configuracoes/integracao",
+    "#/configuracoes/integracao", "#/configuracoes/profissoes", "#/configuracoes/catalogos",
   ]);
   const submenuIcons = navigationItems.flatMap((item) => item.children ?? []).map((item) => item.icon);
   assert.ok(submenuIcons.every(Boolean));

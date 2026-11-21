@@ -31,6 +31,11 @@ export const navigationItems = [
         permission: "professionals.create",
         requiredPermissions: ["professionals.view", "professionals.create"],
       },
+      {
+        id: "especialidades", routeId: "especialidades", pageId: "especialidades",
+        label: "Especialidades", icon: "specialty", href: "#/profissionais/especialidades", view: "consultar",
+        permission: "specialties.view",
+      },
     ],
   },
   {
@@ -66,6 +71,16 @@ export const navigationItems = [
         id: "integracao", routeId: "integracao-cep", pageId: "integracao",
         label: "Integração", icon: "plug", href: "#/configuracoes/integracao",
         permission: "integrations.cep.view",
+      },
+      {
+        id: "profissoes", routeId: "profissoes", pageId: "profissoes",
+        label: "Profissões e registros", icon: "badge", href: "#/configuracoes/profissoes", view: "configurar",
+        permission: "professions.view",
+      },
+      {
+        id: "catalogos", routeId: "catalogos", pageId: "catalogos",
+        label: "Catálogos de referência", icon: "catalog", href: "#/configuracoes/catalogos", view: "consultar",
+        permission: "reference_catalogs.view",
       },
     ],
   },
@@ -113,6 +128,9 @@ const PERMISSION_PREFIXES = Object.freeze({
   usuarios: "users",
   perfis: "profiles",
   profissionais: "professionals",
+  especialidades: "specialties",
+  profissoes: "professions",
+  catalogos: "reference_catalogs",
 });
 
 export function resolveDestination(hash) {
