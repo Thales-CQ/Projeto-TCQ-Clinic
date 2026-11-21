@@ -145,10 +145,17 @@
 
 ## Versão 0.0.14
 
-- Cadastro de especialidades
-- Ativação e inativação de especialidades
-- Vínculo entre profissionais e especialidades
-- Validação de duplicidade
+- [x] Modelo de perfil profissional por profissão, conselho e especialidade
+- [x] Profissões iniciais e conselhos correspondentes, com exigência de registro configurável
+- [x] Cadastro de especialidades por profissão, com ativação e inativação
+- [x] Qualificações por profissional com especialidade, conselho, número, UF, emissão, validade e principal
+- [x] Validação de duplicidade de especialidade e de registro profissional
+- [x] Conferência manual de registro com estados explícitos e registro de autor, data e evidência
+- [x] Catálogos de referência offline para CID-10 (DATASUS) e SIGTAP
+- [x] Configuração de catálogos com simulação, divergências e importação somente aditiva
+- [x] Configurações globais de exigência de registro e validade de snapshot
+- [x] APIs, permissões, migration e interface administrativa correspondentes
+- [x] Estrutura de especialidade e qualificação para consumo futuro por agenda e relatórios
 
 ### Dependências
 
@@ -157,9 +164,23 @@
 
 ### Critérios de conclusão
 
-- Especialidades duplicadas são rejeitadas.
-- Vínculos inválidos não são permitidos.
-- Especialidades inativas não aparecem para novos fluxos clínicos.
+- [x] Especialidades duplicadas por profissão são rejeitadas.
+- [x] Um profissional não pode ter duas qualificações para a mesma especialidade.
+- [x] Vínculos inválidos não são permitidos.
+- [x] Especialidades inativas não aparecem para novos vínculos, mas os vínculos existentes são preservados.
+- [x] Medicina sempre exige registro; as demais profissões respeitam a configuração.
+- [x] Formato de registro conferido automaticamente nunca é apresentado como registro válido.
+- [x] A atualização de catálogos não sobrescreve itens existentes e informa divergências para revisão.
+- [x] Testes cobrem regras, APIs, permissões, navegação e interface.
+
+### Regras de especialidades e registro
+
+- A especialidade pertence à profissão: `Cardiologia` (CRM) e `Psicologia Clínica` (CRP) são entidades distintas.
+- O número de registro pertence à qualificação profissional↔especialidade, não ao cadastro genérico do profissional.
+- O campo legado `registration_number` do profissional é apenas histórico/de exibição; a fonte autoritativa é a qualificação.
+- Estados de verificação: `not_required`, `not_informed`, `pending`, `format_ok`, `manually_verified`, `divergent` e `inactive`.
+- Somente `manually_verified` representa conferência humana, com evidência obrigatória e identificação do conferente.
+- A versão prepara os dados para snapshots de agenda e relatórios; os módulos de agenda, atendimento e relatórios permanecem fora desta versão.
 
 ## Versão 0.0.15
 

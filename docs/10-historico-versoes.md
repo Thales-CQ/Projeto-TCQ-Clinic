@@ -635,6 +635,67 @@ CONCLUÍDAS
 - `8a865a8` — mantém header e menu fixos no desktop clássico.
 - `cb317f4` — cobre a faixa fixa do desktop clássico.
 
+## Versão 0.0.14
+
+### Status
+
+CONCLUÍDA
+
+### Objetivo
+
+Estruturar o perfil profissional por profissão e especialidade, com registro por
+qualificação, catálogos de referência offline e base para agenda e relatórios.
+
+### Principais alterações
+
+- Migration `c2d3e4f5a6b7_add_professional_profiles.py` com profissões iniciais,
+  conselhos, catálogos CID-10 (DATASUS) e SIGTAP, configurações do sistema e 12
+  novas permissões. O campo legado `registration_number` de profissionais passou
+  a ser opcional e `profession_id` foi adicionado.
+- Modelos `Profession`, `RegistrationBody`, `Specialty`,
+  `ProfessionalQualification`, `ReferenceCatalog`, `ReferenceCatalogItem` e
+  `SystemSettings`. A especialidade pertence à profissão, e o registro pertence
+  à qualificação profissional↔especialidade.
+- Unicidade de especialidade por profissão e de qualificação por
+  profissional+especialidade, com checagem adicional de duplicidade de
+  conselho+número na API.
+- API de profissionais reescrita para profissão, exigência de registro e
+  qualificações inline. Rotas adicionadas para profissões, conselhos,
+  especialidades, especialidades atribuíveis, verificação de qualificação,
+  catálogos de referência e configurações do sistema.
+- Verificação manual restrita a `registrations.verify`, com estados
+  `not_required`, `not_informed`, `pending`, `format_ok`, `manually_verified`,
+  `divergent` e `inactive`. `manually_verified` exige evidência e registra
+  autor e data; `format_ok` nunca é apresentado como validade confirmada.
+- Serviço de catálogos com origem local ou JSON inline, `dry_run` por padrão,
+  mesclagem `add_missing` e relatório de adições, divergências e entradas
+  inválidas, sem sobrescrever itens existentes.
+- Frontend com catálogo de permissões e clientes de API, formulário de
+  profissional com profissão, qualificações e conferência manual, além das
+  páginas de especialidades, profissões, configurações e catálogos de
+  referência. Rotas protegidas pelas respectivas permissões.
+- Cadeia de migrações validada em `upgrade → downgrade → upgrade`, com dados
+  semeados e sem erros.
+
+### Evidências e cobertura de testes
+
+- Backend: `.venv/bin/python -m pytest -q` → `934 passed`, incluindo testes de
+  validação, API, permissões, perfis e cadeia de migrações.
+- Frontend: `node --test tests/*.test.mjs` → `151/151`; `npm run lint` e
+  `npm run build` sem falhas; detector Impeccable sem achados.
+- Catálogos: simulação e aplicação exercitadas com origem local e inline,
+  preservando itens existentes e reportando divergências sem gravação indevida.
+- `PRODUCT.md`, `DESIGN.md` e sidecars não foram alterados; nenhum commit foi
+  enviado ao remoto.
+
+### Commits correspondentes
+
+- `3cf718c` — fundação do perfil profissional, catálogos e registro.
+- `bbe7c8e` — API de perfis profissionais, especialidades e catálogos.
+- `10af2d7` — permissões e serviços do perfil profissional no frontend.
+- `1261b39` — perfil profissional com qualificações e registro no frontend.
+- `9519abb` — administração de especialidades e catálogos no frontend.
+
 ## Melhorias posteriores sem versão atribuída
 
 - `339df5d` — moderniza o Login e atualiza a identidade para TCQ Clinic.
