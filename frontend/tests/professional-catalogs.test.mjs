@@ -2,6 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { groupedPermissions } from "../src/features/profiles/state/permissionCatalog.js";
+import {
+  CATALOG_SOURCE_OPTIONS,
+  labelForCatalogType,
+} from "../src/features/professionalSettings/catalogOptions.js";
 
 function response(status, body) {
   return { ok: status >= 200 && status < 300, status, json: async () => body };
@@ -40,6 +44,17 @@ test("permission catalog exposes the professional profile permission groups", ()
   ]);
 });
 
+test("catalog source options include the configured HTTPS API and specialty label", () => {
+  assert.deepEqual(CATALOG_SOURCE_OPTIONS, [
+    { value: "local", label: "Snapshot local" },
+    { value: "remote", label: "API configurada (HTTPS)" },
+    { value: "inline", label: "JSON informado abaixo" },
+  ]);
+  assert.equal(labelForCatalogType("specialties"), "Especialidades");
+  assert.equal(labelForCatalogType("diagnoses"), "Diagnósticos (CID-10)");
+  assert.equal(labelForCatalogType("procedures"), "Procedimentos (SIGTAP)");
+});
+
 test("professional catalog API uses the expected routes, filters and CSRF writes", async () => {
   const api = await import("../src/services/api.js?professional-catalogs-contract");
   const calls = [];
@@ -68,6 +83,7 @@ test("professional catalog API uses the expected routes, filters and CSRF writes
     await api.getReferenceCatalogs();
     await api.configureReferenceCatalog(5, { active: false });
     await api.refreshReferenceCatalog(5, { source: "local", dry_run: true });
+    await api.refreshReferenceCatalog(5, { source: "remote", dry_run: true });
     await api.getReferenceCatalogItems(5, { page: 2, perPage: 50 });
     await api.getSystemSettings();
     await api.updateSystemSettings({ require_registration_master: true });
@@ -101,6 +117,7 @@ test("professional catalog API uses the expected routes, filters and CSRF writes
     }, "catalog-csrf"],
     ["/api/v1/reference-catalogs/5/configuration", "PUT", { active: false }, "catalog-csrf"],
     ["/api/v1/reference-catalogs/5/refresh", "POST", { source: "local", dry_run: true }, "catalog-csrf"],
+    ["/api/v1/reference-catalogs/5/refresh", "POST", { source: "remote", dry_run: true }, "catalog-csrf"],
     ["/api/v1/system-settings", "PUT", { require_registration_master: true }, "catalog-csrf"],
   ]);
 });

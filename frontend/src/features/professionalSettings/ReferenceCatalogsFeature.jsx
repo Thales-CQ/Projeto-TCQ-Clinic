@@ -11,6 +11,7 @@ import {
   getReferenceCatalogs,
   refreshReferenceCatalog,
 } from "../../services/api";
+import { CATALOG_SOURCE_OPTIONS, labelForCatalogType } from "./catalogOptions";
 import "./styles/ProfessionalSettings.css";
 
 function configFrom(catalog) {
@@ -20,12 +21,6 @@ function configFrom(catalog) {
     active: catalog.active !== false,
     field_map_text: JSON.stringify(catalog.field_map ?? {}, null, 2),
   };
-}
-
-function labelForType(type) {
-  if (type === "diagnoses") return "Diagnósticos (CID-10)";
-  if (type === "procedures") return "Procedimentos (SIGTAP)";
-  return type;
 }
 
 export default function ReferenceCatalogsFeature() {
@@ -206,8 +201,8 @@ export default function ReferenceCatalogsFeature() {
         <div>
           <h2 id="catalogs-title">Catálogos de referência</h2>
           <p className="settings-page__lead">
-            Catálogos offline usados por diagnósticos e procedimentos. A atualização somente adiciona
-            registros ausentes: divergências são exibidas para revisão, nunca sobrescritas.
+            Catálogos usados por diagnósticos, procedimentos e especialidades. A atualização somente
+            adiciona registros ausentes: divergências são exibidas para revisão, nunca sobrescritas.
           </p>
         </div>
       </header>
@@ -233,7 +228,7 @@ export default function ReferenceCatalogsFeature() {
                   <button type="button" className="catalog-list__item"
                     aria-current={catalog.id === selectedId ? "true" : undefined}
                     onClick={() => void selectCatalog(catalog.id)}>
-                    <span>{labelForType(catalog.type)}</span>
+                    <span>{labelForCatalogType(catalog.type)}</span>
                     <span className="catalog-list__meta">
                       {catalog.item_count} {catalog.item_count === 1 ? "item" : "itens"}
                       {catalog.active ? "" : " · inativo"}
@@ -275,7 +270,7 @@ export default function ReferenceCatalogsFeature() {
                 {configError && <p className="settings-card__error" role="alert">{configError}</p>}
                 <div className="settings-form__grid">
                   <label className="settings-field settings-field--wide">
-                    <span>URL de origem (referência documental)</span>
+                    <span>URL de origem (API HTTPS permitida)</span>
                     <TextField value={config.source_url} disabled={!canConfigure || savingConfig}
                       onChange={(event) => updateConfig("source_url", event.target.value)} />
                   </label>
@@ -324,17 +319,24 @@ export default function ReferenceCatalogsFeature() {
                   </header>
                   <p className="settings-field__hint">
                     A simulação mostra o que seria adicionado e não grava nada. Divergências e registros
-                    inválidos são listados para revisão manual.
+                    inválidos são listados para revisão manual. A origem remota usa a URL HTTPS
+                    configurada acima e permite somente os hosts autorizados pelo sistema.
                   </p>
                   <div className="settings-form__grid">
                     <label className="settings-field">
                       <span>Origem dos registros</span>
                       <SelectField value={source} disabled={refreshing}
                         onChange={(event) => setSource(event.target.value)}>
-                        <option value="local">Snapshot local</option>
-                        <option value="inline">JSON informado abaixo</option>
+                        {CATALOG_SOURCE_OPTIONS.map((option) => (
+                          <option key={option.value} value={option.value}>{option.label}</option>
+                        ))}
                       </SelectField>
                     </label>
+                    {source === "remote" && (
+                      <p className="settings-field__hint settings-field--wide">
+                        URL configurada: {config.source_url || "nenhuma. Salve uma URL HTTPS antes de continuar."}
+                      </p>
+                    )}
                     <label className="settings-checkbox settings-checkbox--field">
                       <input type="checkbox" checked={dryRun} disabled={refreshing}
                         onChange={(event) => setDryRun(event.target.checked)} />
@@ -410,6 +412,9 @@ export default function ReferenceCatalogsFeature() {
                         <li key={item.source_key}>
                           <code>{item.source_key}</code>
                           <span>{item.payload.description ?? item.payload.name ?? "—"}</span>
+                          {selected.type === "specialties" && item.payload.profession_code && (
+                            <span>profissão: {item.payload.profession_code}</span>
+                          )}
                         </li>
                       ))}
                     </ul>
