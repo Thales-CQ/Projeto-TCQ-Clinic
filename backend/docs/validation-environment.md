@@ -10,8 +10,10 @@ esperado.
 
 O MySQL de validação foi identificado como 8.0.46. A base tinha 39 pacientes antes
 do E2E; o paciente sintético `PR-000040` foi criado depois e permanece em validação.
-A revisão `f3a4b5c6d7e8` foi aplicada em `clinica_validacao`; o runner aprovou a
-pós-verificação com 40 prontuários únicos e preservação de IDs e valores originais.
+A cadeia de migrações foi aplicada até a revisão `e5f6a7b8c9d0` (auditoria básica);
+a revisão antiga `f3a4b5c6d7e8` já havia sido aplicada em 2026-10-16. O runner
+aprovou a pós-verificação com 40 prontuários únicos e preservação de IDs e valores
+originais.
 O usuário também confirmou HTTP 200 no health check do Flask (5001) e pelo proxy
 Vite (5174). Durante a aplicação, `log_bin=1` e
 `log_bin_trust_function_creators=1`; o valor original observado antes da janela era
@@ -47,10 +49,11 @@ há outras criações de funções ou triggers no servidor.
 
    O runner pede a senha sem colocá-la na linha de comando, exige confirmação
    literal `MIGRAR clinica_validacao`, verifica o destino e interrompe antes de
-   DDL se o erro 1419 for previsível. `upgrade head` aplica as revisões pendentes,
-   incluindo `f3a4b5c6d7e8`, que alinha `patient_record_number_registry.record_number`
-   à collation de `patients.record_number`. Essa revisão já foi aplicada na
-   validação em 2026-10-16. O runner compara todos os pacientes
+   DDL se o erro 1419 for previsível. `upgrade head` aplica as revisões pendentes
+   até `e5f6a7b8c9d0`, que cria `audit_events`; a revisão `f3a4b5c6d7e8`, que
+   alinha `patient_record_number_registry.record_number` à collation de
+   `patients.record_number`, já foi aplicada na validação em 2026-10-16. O
+   runner compara todos os pacientes
    presentes, usuários e associações usuário–perfil/perfil–permissão com o
    baseline capturado; não exige que a validação continue com exatamente 39
    pacientes após os testes E2E.
@@ -68,7 +71,7 @@ há outras criações de funções ou triggers no servidor.
 
 ## Inicializar o backend
 
-Depois de `f3a4b5c6d7e8` estar aplicada e as verificações do runner passarem:
+Depois de `e5f6a7b8c9d0` estar aplicada e as verificações do runner passarem:
 
 ```bash
 cd /home/administrator/clinica/backend

@@ -13,38 +13,57 @@ branch_labels = None
 depends_on = None
 
 
+EXPECTED_COLUMNS = {
+    "id", "actor_user_id", "action", "entity_type", "entity_id", "result",
+    "details", "occurred_at",
+}
+
 INDEXES = (
     ("ix_audit_events_actor_user_id", ["actor_user_id"]),
     ("ix_audit_events_action", ["action"]),
     ("ix_audit_events_entity", ["entity_type", "entity_id"]),
+    ("ix_audit_events_occurred_at", ["occurred_at"]),
 )
-
-
-def _index_exists(connection, name):
-    return name in {
-        index["name"] for index in sa.inspect(connection).get_indexes("audit_events")
-    }
 
 
 def upgrade():
     # DDL do MySQL não é transacional: uma falha pode deixar parte aplicada.
-    op.create_table(
-        "audit_events",
-        sa.Column("id", sa.Integer(), primary_key=True),
-        sa.Column("actor_user_id", sa.Integer(), sa.ForeignKey("users.id"), nullable=True),
-        sa.Column("action", sa.String(length=80), nullable=False),
-        sa.Column("entity_type", sa.String(length=60), nullable=False),
-        sa.Column("entity_id", sa.String(length=60), nullable=True),
-        sa.Column("result", sa.String(length=20), nullable=False),
-        sa.Column("details", sa.JSON(), nullable=True),
-        sa.Column("occurred_at", sa.DateTime(timezone=True), nullable=False,
-                  server_default=sa.func.current_timestamp()),
-        if_not_exists=True,
-    )
     connection = op.get_bind()
-    for name, columns in INDEXES + (("ix_audit_events_occurred_at", ["occurred_at"]),):
-        if not _index_exists(connection, name):
-            op.create_index(name, "audit_events", columns)
+    inspector = sa.inspect(connection)
+
+    if "audit_events" not in inspector.get_table_names():
+        op.create_table(
+            "audit_events",
+            sa.Column("id", sa.Integer(), primary_key=True),
+            sa.Column("actor_user_id", sa.Integer(),
+                      sa.ForeignKey("users.id", ondelete="SET NULL"), nullable=True),
+            sa.Column("action", sa.String(length=80), nullable=False),
+            sa.Column("entity_type", sa.String(length=60), nullable=False),
+            sa.Column("entity_id", sa.String(length=60), nullable=True),
+            sa.Column("result", sa.String(length=20), nullable=False),
+            sa.Column("details", sa.JSON(), nullable=True),
+            sa.Column("occurred_at", sa.DateTime(timezone=True), nullable=False,
+                      server_default=sa.func.current_timestamp()),
+        )
+        inspector = sa.inspect(connection)
+    else:
+        existing = {column["name"] for column in inspector.get_columns("audit_events")}
+        missing = EXPECTED_COLUMNS - existing
+        if missing:
+            raise RuntimeError(
+                "Estado parcial de audit_events; colunas ausentes: "
+                + ", ".join(sorted(missing))
+            )
+
+    indexes = inspector.get_indexes("audit_events")
+    existing_names = {index["name"] for index in indexes}
+    covered_columns = {tuple(index["column_names"]) for index in indexes}
+    for name, columns in INDEXES:
+        # No MySQL a foreign key já cria índice em actor_user_id; recriá-lo
+        # apenas desperdiça espaço e tempo de escrita.
+        if name in existing_names or tuple(columns) in covered_columns:
+            continue
+        op.create_index(name, "audit_events", columns)
 
 
 def downgrade():

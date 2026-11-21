@@ -17,7 +17,7 @@ from sqlalchemy.engine import URL
 ROOT = Path(__file__).resolve().parents[1]
 DATABASE = "clinica_validacao"
 CURRENT_USER = "clinica_teste@localhost"
-EXPECTED_REVISION = "a7b8c9d0e1f2"
+EXPECTED_REVISION = "e5f6a7b8c9d0"
 REQUIRED_COLUMNS = {
     "patients": {
         "id", "record_number", "full_name", "birth_date", "sex", "cpf", "phone",
@@ -38,6 +38,10 @@ REQUIRED_COLUMNS = {
     },
     "patient_record_number_sequence": {"id", "current_value"},
     "patient_record_number_registry": {"record_number", "patient_id", "is_consumed"},
+    "audit_events": {
+        "id", "actor_user_id", "action", "entity_type", "entity_id", "result",
+        "details", "occurred_at",
+    },
     "alembic_version": {"version_num"},
 }
 REQUIRED_TRIGGERS = {
