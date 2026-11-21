@@ -1,4 +1,5 @@
 from .user import User
+from .audit_event import AuditEvent
 from .profile import Profile
 from .permission import Permission
 from .patient import Patient
