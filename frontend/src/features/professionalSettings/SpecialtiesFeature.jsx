@@ -47,12 +47,15 @@ export default function SpecialtiesFeature() {
   const [editingId, setEditingId] = useState(null);
   const [fieldErrors, setFieldErrors] = useState(emptyErrors());
   const [formError, setFormError] = useState("");
+  const [statusErrors, setStatusErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const [updatingId, setUpdatingId] = useState(null);
+  const [retry, setRetry] = useState(0);
 
   async function load() {
     setLoading(true);
     setLoadError("");
+    setStatusErrors({});
     try {
       const [specialtyData, professionData] = await Promise.all([
         getSpecialties(),
@@ -70,7 +73,7 @@ export default function SpecialtiesFeature() {
 
   useEffect(() => {
     Promise.resolve().then(() => void load());
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [retry]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const professionOptions = useMemo(() => {
     const options = new Map();
@@ -157,6 +160,7 @@ export default function SpecialtiesFeature() {
 
   async function handleStatus(specialty) {
     if (updatingId !== null) return;
+    setStatusErrors((current) => ({ ...current, [specialty.id]: undefined }));
     setUpdatingId(specialty.id);
     try {
       const result = await updateSpecialtyStatus(specialty.id, !specialty.active);
@@ -167,6 +171,7 @@ export default function SpecialtiesFeature() {
         ? "Especialidade inativada. Ela não aparecerá em novos vínculos."
         : "Especialidade reativada.");
     } catch (failure) {
+      setStatusErrors((current) => ({ ...current, [specialty.id]: failure.message }));
       showError(failure.message);
     } finally {
       setUpdatingId(null);
@@ -188,7 +193,12 @@ export default function SpecialtiesFeature() {
         )}
       </header>
 
-      {loadError && <p className="settings-card__error" role="alert">{loadError}</p>}
+      {loadError && <p className="settings-card__error" role="alert">
+        {loadError}
+        <Button variant="secondary" onClick={() => setRetry((current) => current + 1)}>
+          Tentar novamente
+        </Button>
+      </p>}
 
       {(canCreate || canEdit) && (editingId !== null || draft.profession_id || draft.code || draft.name) && (
         <form className="settings-card settings-form" onSubmit={handleSubmit}
@@ -296,6 +306,11 @@ export default function SpecialtiesFeature() {
                             </Button>
                           )}
                         </div>
+                        {statusErrors[specialty.id] && (
+                          <span className="settings-row-error" role="alert">
+                            {statusErrors[specialty.id]}
+                          </span>
+                        )}
                       </td>
                     )}
                   </tr>

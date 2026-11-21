@@ -37,7 +37,9 @@ export default function ReferenceCatalogsFeature() {
   const [selectedId, setSelectedId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
+  const [retry, setRetry] = useState(0);
   const [configOverrides, setConfigOverrides] = useState({});
+  const [configError, setConfigError] = useState("");
   const [configErrors, setConfigErrors] = useState({});
   const [savingConfig, setSavingConfig] = useState(false);
   const [source, setSource] = useState("local");
@@ -49,6 +51,8 @@ export default function ReferenceCatalogsFeature() {
   const [refreshing, setRefreshing] = useState(false);
   const [items, setItems] = useState([]);
   const [itemsTotal, setItemsTotal] = useState(0);
+  const [itemsError, setItemsError] = useState("");
+  const [itemsRetry, setItemsRetry] = useState(0);
   const [page, setPage] = useState(1);
   const [perPage] = useState(20);
   const [itemsLoading, setItemsLoading] = useState(true);
@@ -62,6 +66,7 @@ export default function ReferenceCatalogsFeature() {
   async function loadCatalogs() {
     setLoading(true);
     setLoadError("");
+    setConfigError("");
     try {
       const data = await getReferenceCatalogs();
       const list = data.reference_catalogs ?? [];
@@ -79,7 +84,7 @@ export default function ReferenceCatalogsFeature() {
 
   useEffect(() => {
     Promise.resolve().then(() => void loadCatalogs());
-  }, []);
+  }, [retry]);
 
   useEffect(() => {
     if (selectedId === null) return undefined;
@@ -87,13 +92,14 @@ export default function ReferenceCatalogsFeature() {
     getReferenceCatalogItems(selectedId, { page, perPage }).then(
       (data) => {
         if (!active) return;
+        setItemsError("");
         setItems(data.items ?? []);
         setItemsTotal(data.total ?? 0);
       },
-      (failure) => { if (active) showError(failure.message); },
+      (failure) => { if (active) setItemsError(failure.message); },
     ).finally(() => { if (active) setItemsLoading(false); });
     return () => { active = false; };
-  }, [selectedId, page, perPage]);
+  }, [selectedId, page, perPage, itemsRetry]);
 
   async function selectCatalog(nextId) {
     const proceed = await confirmDiscard(() => {});
@@ -105,6 +111,8 @@ export default function ReferenceCatalogsFeature() {
     setReport(null);
     setRefreshResult(null);
     setRefreshError("");
+    setConfigError("");
+    setItemsError("");
     setSource("local");
     setRecordsText("[]");
     setDryRun(true);
@@ -116,11 +124,13 @@ export default function ReferenceCatalogsFeature() {
       [selectedId]: { ...(current[selectedId] ?? {}), [field]: value },
     }));
     setConfigErrors((current) => ({ ...current, [field]: undefined }));
+    setConfigError("");
     markUnsaved();
   }
 
   async function handleConfigSubmit(event) {
     event.preventDefault();
+    setConfigError("");
     if (!config || selectedId === null) return;
     const errors = {};
     let fieldMap = null;
@@ -151,6 +161,8 @@ export default function ReferenceCatalogsFeature() {
       clearUnsaved();
       showSuccess("Configuração do catálogo salva.");
     } catch (failure) {
+      if (failure.errors) setConfigErrors(failure.errors);
+      setConfigError(failure.message);
       showError(failure.message);
     } finally {
       setSavingConfig(false);
@@ -171,6 +183,7 @@ export default function ReferenceCatalogsFeature() {
       else {
         setRefreshResult(result.result);
         setItemsLoading(true);
+        setItemsRetry((current) => current + 1);
         await loadCatalogs();
       }
       showSuccess(dryRun
@@ -199,7 +212,12 @@ export default function ReferenceCatalogsFeature() {
         </div>
       </header>
 
-      {loadError && <p className="settings-card__error" role="alert">{loadError}</p>}
+      {loadError && <p className="settings-card__error" role="alert">
+        {loadError}
+        <Button variant="secondary" onClick={() => setRetry((current) => current + 1)}>
+          Tentar novamente
+        </Button>
+      </p>}
       {loading && <p className="settings-card__empty" role="status">Carregando catálogos...</p>}
       {!loading && catalogs.length === 0 && (
         <p className="settings-card__empty" role="status">Nenhum catálogo cadastrado.</p>
@@ -254,6 +272,7 @@ export default function ReferenceCatalogsFeature() {
                   <h3 id="catalog-config-title">Configuração</h3>
                   {!canConfigure && <span className="settings-badge">Somente leitura</span>}
                 </header>
+                {configError && <p className="settings-card__error" role="alert">{configError}</p>}
                 <div className="settings-form__grid">
                   <label className="settings-field settings-field--wide">
                     <span>URL de origem (referência documental)</span>
@@ -369,6 +388,15 @@ export default function ReferenceCatalogsFeature() {
                   <h3 id="catalog-items-title">Itens importados</h3>
                   <span className="settings-field__hint">{itemsTotal} itens</span>
                 </header>
+                {itemsError && <p className="settings-card__error" role="alert">
+                  {itemsError}
+                  <Button variant="secondary" onClick={() => {
+                    setItemsLoading(true);
+                    setItemsRetry((current) => current + 1);
+                  }}>
+                    Tentar novamente
+                  </Button>
+                </p>}
                 {itemsLoading ? (
                   <p className="settings-card__empty" role="status">Carregando itens...</p>
                 ) : items.length === 0 ? (
@@ -388,12 +416,20 @@ export default function ReferenceCatalogsFeature() {
                     {totalPages > 1 && (
                       <nav className="settings-pagination" aria-label="Paginação de itens do catálogo">
                         <Button variant="secondary" disabled={page <= 1 || itemsLoading}
-                          onClick={() => { setItemsLoading(true); setPage((current) => current - 1); }}>
+                          onClick={() => {
+                            setItemsError("");
+                            setItemsLoading(true);
+                            setPage((current) => current - 1);
+                          }}>
                           Anterior
                         </Button>
                         <span role="status">Página {page} de {totalPages}</span>
                         <Button variant="secondary" disabled={page >= totalPages || itemsLoading}
-                          onClick={() => { setItemsLoading(true); setPage((current) => current + 1); }}>
+                          onClick={() => {
+                            setItemsError("");
+                            setItemsLoading(true);
+                            setPage((current) => current + 1);
+                          }}>
                           Próxima
                         </Button>
                       </nav>

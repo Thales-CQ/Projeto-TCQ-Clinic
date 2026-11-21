@@ -76,6 +76,7 @@ export const navigationItems = [
         id: "profissoes", routeId: "profissoes", pageId: "profissoes",
         label: "Profissões e registros", icon: "badge", href: "#/configuracoes/profissoes", view: "configurar",
         permission: "professions.view",
+        requiredPermissionSets: [["professions.view"], ["system_settings.view"]],
       },
       {
         id: "catalogos", routeId: "catalogos", pageId: "catalogos",
@@ -159,7 +160,9 @@ export function navigationForUser(user) {
         const hasAuthorizedChild = children.some((child) => !child.disabled);
         return hasAuthorizedChild ? [{ ...item, children }] : [];
       }
-      if (item.requiredPermissionSets && !hasPermissionSet(item.requiredPermissionSets)) return [];
+      if (item.requiredPermissionSets) {
+        return hasPermissionSet(item.requiredPermissionSets) ? [item] : [];
+      }
       if (item.requiredPermissions && !item.requiredPermissions.every(can)) return [];
       if (!item.permission || can(item.permission)) return [item];
       // Keep the activation route discoverable to a structural administrator

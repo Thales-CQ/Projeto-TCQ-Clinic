@@ -10,6 +10,7 @@ import "./styles/ProfessionalSettings.css";
 export default function ProfessionalSettingsFeature() {
   const { hasPermission } = useAuth();
   const { clearUnsaved, markUnsaved } = useUnsavedChanges();
+  const canViewProfessions = hasPermission("professions.view");
   const canUpdateProfessions = hasPermission("professions.update");
   const canViewSettings = hasPermission("system_settings.view");
   const canUpdateSettings = hasPermission("system_settings.update");
@@ -20,20 +21,29 @@ export default function ProfessionalSettingsFeature() {
     snapshot_max_age_days: 90,
   });
   const [settingsError, setSettingsError] = useState("");
+  const [settingsFormError, setSettingsFormError] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
+  const [professionErrors, setProfessionErrors] = useState({});
   const [loading, setLoading] = useState(true);
+  const [retry, setRetry] = useState(0);
   const [savingSettings, setSavingSettings] = useState(false);
   const [updatingId, setUpdatingId] = useState(null);
 
   useEffect(() => {
     let active = true;
-    Promise.all([
-      getProfessions(),
-      canViewSettings ? getSystemSettings() : Promise.resolve(null),
-    ]).then(
-      ([professionData, settingsData]) => {
+    async function load() {
+      if (!active) return;
+      setSettingsError("");
+      setLoading(true);
+      try {
+        const [professionData, settingsData] = await Promise.all([
+          canViewProfessions ? getProfessions() : Promise.resolve(null),
+          canViewSettings ? getSystemSettings() : Promise.resolve(null),
+        ]);
         if (!active) return;
-        setProfessions(professionData.professions ?? []);
+        setProfessionErrors({});
+        setSettingsFormError("");
+        setProfessions(professionData?.professions ?? []);
         if (settingsData?.settings) {
           setSettings(settingsData.settings);
           setSettingsDraft({
@@ -41,18 +51,21 @@ export default function ProfessionalSettingsFeature() {
             snapshot_max_age_days: settingsData.settings.snapshot_max_age_days,
           });
         }
-      },
-      (failure) => {
+      } catch (failure) {
         if (!active) return;
         setSettingsError(failure.message);
         showError(failure.message);
-      },
-    ).finally(() => { if (active) setLoading(false); });
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    Promise.resolve().then(() => { void load(); });
     return () => { active = false; };
-  }, [canViewSettings]);
+  }, [canViewProfessions, canViewSettings, retry]);
 
   async function handleProfessionToggle(profession, nextValue) {
     if (updatingId !== null) return;
+    setProfessionErrors((current) => ({ ...current, [profession.id]: undefined }));
     setUpdatingId(profession.id);
     setProfessions((current) => current.map((item) => (
       item.id === profession.id ? { ...item, registration_required: nextValue } : item
@@ -67,7 +80,7 @@ export default function ProfessionalSettingsFeature() {
       setProfessions((current) => current.map((item) => (
         item.id === profession.id ? { ...item, registration_required: profession.registration_required } : item
       )));
-      showError(failure.message);
+      setProfessionErrors((current) => ({ ...current, [profession.id]: failure.message }));
     } finally {
       setUpdatingId(null);
     }
@@ -76,11 +89,13 @@ export default function ProfessionalSettingsFeature() {
   function updateSettingsDraft(field, value) {
     setSettingsDraft((current) => ({ ...current, [field]: value }));
     setFieldErrors((current) => ({ ...current, [field]: undefined }));
+    setSettingsFormError("");
     markUnsaved();
   }
 
   async function handleSettingsSubmit(event) {
     event.preventDefault();
+    setSettingsFormError("");
     const errors = {};
     const days = Number(settingsDraft.snapshot_max_age_days);
     if (!Number.isInteger(days) || days < 1 || days > 3650) {
@@ -103,6 +118,8 @@ export default function ProfessionalSettingsFeature() {
       clearUnsaved();
       showSuccess("Configurações do sistema salvas.");
     } catch (failure) {
+      if (failure.errors) setFieldErrors(failure.errors);
+      setSettingsFormError(failure.message);
       showError(failure.message);
     } finally {
       setSavingSettings(false);
@@ -120,9 +137,15 @@ export default function ProfessionalSettingsFeature() {
         </div>
       </header>
 
-      {settingsError && <p className="settings-card__error" role="alert">{settingsError}</p>}
+      {settingsError && <p className="settings-card__error" role="alert">
+        {settingsError}
+        <Button variant="secondary" disabled={loading}
+          onClick={() => setRetry((current) => current + 1)}>
+          Tentar novamente
+        </Button>
+      </p>}
 
-      <section className="settings-card" aria-labelledby="professions-list-title">
+      {canViewProfessions && <section className="settings-card" aria-labelledby="professions-list-title">
         <header className="settings-card__header">
           <h3 id="professions-list-title">Profissões</h3>
           {!canUpdateProfessions && <span className="settings-badge">Somente leitura</span>}
@@ -169,6 +192,11 @@ export default function ProfessionalSettingsFeature() {
                       {profession.locked && (
                         <span className="settings-field__hint">Medicina sempre exige registro.</span>
                       )}
+                      {professionErrors[profession.id] && (
+                        <span className="settings-row-error" role="alert">
+                          {professionErrors[profession.id]}
+                        </span>
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -176,7 +204,13 @@ export default function ProfessionalSettingsFeature() {
             </table>
           </div>
         )}
-      </section>
+      </section>}
+
+      {!canViewProfessions && canViewSettings && (
+        <p className="settings-page__notice" role="status">
+          Você possui acesso somente às configurações do sistema.
+        </p>
+      )}
 
       {canViewSettings && (
         <form className="settings-card settings-form" onSubmit={handleSettingsSubmit}
@@ -185,6 +219,7 @@ export default function ProfessionalSettingsFeature() {
             <h3 id="system-settings-title">Configurações gerais</h3>
             {!canUpdateSettings && <span className="settings-badge">Somente leitura</span>}
           </header>
+          {settingsFormError && <p className="settings-card__error" role="alert">{settingsFormError}</p>}
           {settings?.updated_at && (
             <p className="settings-field__hint">
               Atualizado em {new Date(settings.updated_at).toLocaleString("pt-BR")}.
@@ -199,10 +234,11 @@ export default function ProfessionalSettingsFeature() {
                   onChange={(event) => updateSettingsDraft(
                     "require_registration_master", event.target.checked,
                   )} />
-                <span>Bloquear cadastros sem registro quando a profissão exigir</span>
+                <span>Exigir registro em todas as profissões</span>
               </label>
               <span className="settings-field__hint">
-                A exigência por profissão continua registrada mesmo com este bloqueio desativado.
+                Quando ativada, todo cadastro precisa de registro em uma qualificação. A exigência
+                específica de cada profissão continua valendo com este bloqueio desativado.
               </span>
             </label>
             <label className="settings-field">

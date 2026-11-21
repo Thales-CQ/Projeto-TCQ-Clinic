@@ -1,6 +1,6 @@
 .settings-page {
   display: grid;
-  gap: var(--space-5);
+  gap: var(--space-6);
   width: 100%;
   min-width: 0;
 }
@@ -21,7 +21,7 @@
   max-width: 68ch;
   margin: 0;
   color: var(--color-text-muted);
-  font-size: var(--font-size-body);
+  font-size: var(--font-size-base);
   overflow-wrap: anywhere;
 }
 
@@ -124,7 +124,10 @@
   overflow-wrap: anywhere;
 }
 
-.settings-field__error {
+.settings-field__error,
+.settings-row-error {
+  display: block;
+  margin-top: var(--space-1);
   color: var(--color-error);
   font-size: var(--font-size-meta);
   overflow-wrap: anywhere;
@@ -185,7 +188,7 @@
   max-width: 100%;
   min-height: var(--control-height);
   cursor: pointer;
-  font-size: var(--font-size-body);
+  font-size: var(--font-size-base);
 }
 
 .settings-checkbox input {
@@ -235,6 +238,7 @@
   width: 100%;
   min-width: 0;
   overflow-x: auto;
+  scrollbar-gutter: stable;
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-control);
 }
@@ -246,6 +250,7 @@
 
 .settings-table {
   width: 100%;
+  min-width: 44rem;
   border-collapse: collapse;
   color: var(--color-text);
   background: var(--color-surface);

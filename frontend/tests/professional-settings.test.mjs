@@ -25,6 +25,14 @@ test("catalog and registration routes derive from their own permissions", () => 
     assert.equal(canAccessDestination(destination, { permissions: [permission] }), true, hash);
   }
 
+  const settingsDestination = resolveDestination("#/configuracoes/profissoes");
+  assert.equal(canAccessDestination(settingsDestination, { permissions: ["system_settings.view"] }), true);
+  assert.deepEqual(
+    navigationForUser({ permissions: ["system_settings.view"] })
+      .find((item) => item.id === "configuracoes").children.map((item) => item.routeId),
+    ["aparencia", "profissoes"],
+  );
+
   const user = {
     permissions: ["specialties.view", "professions.view", "reference_catalogs.view"],
   };
@@ -60,7 +68,7 @@ test("catalog administration pages keep the established module structure", async
     const value = {
       user: { id: 1, permissions: [] },
       permissions: [],
-      hasPermission: () => false,
+      hasPermission: (code) => code === "professions.view" || code === "system_settings.view",
       isAuthenticated: true,
       initialLoading: false,
       initialCheckFailed: false,
@@ -79,6 +87,13 @@ test("catalog administration pages keep the established module structure", async
     assert.match(professions, /<h2 id="professions-title">Profissões e registros<\/h2>/);
     assert.match(professions, /Medicina sempre exige registro/);
     assert.match(professions, /Carregando profissões/);
+
+    const settingsOnly = renderToStaticMarkup(createElement(AuthContext.Provider, {
+      value: { ...value, hasPermission: (code) => code === "system_settings.view" },
+    }, createElement(ProfessionalSettingsFeature)));
+    assert.match(settingsOnly, /Você possui acesso somente às configurações do sistema/);
+    assert.doesNotMatch(settingsOnly, /Carregando profissões/);
+    assert.match(settingsOnly, /Configurações gerais/);
 
     const catalogs = render(ReferenceCatalogsFeature);
     assert.match(catalogs, /<h2 id="catalogs-title">Catálogos de referência<\/h2>/);
