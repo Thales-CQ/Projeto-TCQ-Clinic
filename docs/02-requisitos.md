@@ -27,6 +27,13 @@
 - Catálogos offline de CID-10 e SIGTAP com atualização aditiva e simulação.
 - Configurações de exigência de registro e validade de snapshot.
 
+## Funcionalidades implementadas — 0.0.15
+
+- Auditoria básica das escritas sensíveis, com autor, ação, entidade, data/hora
+  e resultado persistidos.
+- Eventos gravados no backend sem rotas de leitura ou alteração; a consulta
+  administrativa com filtros permanece planejada para 0.0.21.
+
 ## Funcionalidades futuras
 
 - Funcionários;
@@ -41,7 +48,7 @@
 - Adendos;
 - Relatórios;
 - PDF;
-- Auditoria;
+- Consulta administrativa de auditoria;
 - Financeiro;
 - Backup;
 - Instalador.

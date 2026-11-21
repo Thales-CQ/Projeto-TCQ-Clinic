@@ -56,3 +56,7 @@ Toda operação protegida deverá ser validada pelo backend.
 - A esteira de CI aplica as migrations em MySQL 8 e roda a suíte backend;
   o procedimento de validação local está em
   `backend/docs/validation-environment.md`.
+- Desde a 0.0.15, toda escrita sensível registra um evento em `audit_events`
+  com autor, ação, entidade, data/hora e resultado. Os detalhes guardam apenas
+  nomes de campos, nunca valores de senhas, credenciais ou evidências. Não
+  existe rota para consultar ou alterar eventos nesta versão.

@@ -748,6 +748,58 @@ CONCLUÍDA
 - `PRODUCT.md`, `DESIGN.md` e sidecars mantidos sem alteração; nenhum commit
   enviado ao remoto.
 
+## Versão 0.0.15
+
+### Status
+
+CONCLUÍDA
+
+### Objetivo
+
+Registrar auditoria básica das ações sensíveis, com autoria, ação, entidade,
+data/hora e resultado persistidos sem expor a manipulação dos eventos.
+
+### Principais alterações
+
+- Migration `e5f6a7b8c9d0_add_audit_events.py` cria `audit_events` com autor
+  opcional, ação, tipo e identificador da entidade, resultado, detalhes e
+  data/hora em UTC. A criação é idempotente e o downgrade remove a tabela na
+  ordem correta no MySQL, sem deixar índice órfão da chave estrangeira.
+- Modelo `AuditEvent` e serviço `app/audit.py` com o decorator `audit_action`,
+  que resolve o usuário autenticado, observa o status da resposta e grava o
+  evento em conexão própria. A auditoria não participa do commit ou rollback da
+  operação de negócio, e uma falha ao registrá-la não altera a resposta.
+- 24 escritas sensíveis passaram a gerar eventos: usuários, perfis, pacientes,
+  profissionais, profissões, especialidades, verificação manual de registro,
+  catálogos de referência, configurações do sistema, integração de CEP,
+  preferências de tema e alteração da própria senha.
+- Os detalhes registram método, caminho, status e nomes dos campos enviados.
+  Valores de senhas, credenciais, tokens, CPF e evidência de verificação nunca
+  entram no evento.
+- Não há rota de leitura ou escrita para auditoria e nem novo código de
+  permissão. A consulta administrativa e os filtros continuam previstos para
+  0.0.21.
+
+### Evidências e cobertura de testes
+
+- Backend: `.venv/bin/python -m pytest -q` → `967 passed`.
+- `tests/test_audit_events.py` cobre autoria, ação, entidade, data/hora e
+  resultado; falha sem alteração de dados; identificador de entidade criada;
+  ausência de segredos; usuário sem permissão; inexistência de API de auditoria
+  e ciclo `upgrade → downgrade → upgrade` da migration.
+- Ciclo manual no MySQL:
+  `flask db current → downgrade c2d3e4f5a6b7 → upgrade → current`, terminando no
+  head `e5f6a7b8c9d0`.
+- Frontend sem alterações nesta versão: `node --test tests/*.test.mjs` →
+  `151/151`; `npm run lint`, `npm run build` e detector Impeccable sem achados.
+- `PRODUCT.md`, `DESIGN.md` e sidecars não foram alterados; nenhum commit foi
+  enviado ao remoto.
+
+### Commits correspondentes
+
+- `8871ce5` — modelo e migration de eventos de auditoria.
+- `bc4fa95` — registro das escritas sensíveis e testes de auditoria.
+
 ## Melhorias posteriores sem versão atribuída
 
 - `339df5d` — moderniza o Login e atualiza a identidade para TCQ Clinic.

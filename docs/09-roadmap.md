@@ -191,9 +191,9 @@
 
 ## Versão 0.0.15
 
-- Auditoria básica de ações sensíveis
-- Registro de autoria, ação, entidade, data/hora e resultado
-- Persistência protegida dos eventos
+- [x] Auditoria básica de ações sensíveis
+- [x] Registro de autoria, ação, entidade, data/hora e resultado
+- [x] Persistência protegida dos eventos
 
 ### Dependências
 
@@ -202,10 +202,14 @@
 
 ### Critérios de conclusão
 
-- Ações administrativas e alterações de dados geram eventos básicos.
-- Cada evento identifica autor, ação, entidade, data/hora e resultado.
-- Usuários comuns não podem alterar os eventos.
-- Testes confirmam autoria e persistência.
+- [x] Ações administrativas e alterações de dados geram eventos básicos.
+- [x] Cada evento identifica autor, ação, entidade, data/hora e resultado.
+- [x] Usuários comuns não podem alterar os eventos.
+- [x] Testes confirmam autoria e persistência.
+
+A consulta administrativa e os filtros de auditoria permanecem em 0.0.21.
+Nesta versão os eventos são gravados pelo backend, sem rotas de leitura ou
+escrita expostas e sem nova permissão no catálogo.
 
 ## Versão 0.0.16
 
