@@ -258,7 +258,7 @@ def test_address_migration_resumes_after_some_columns_exist(monkeypatch, tmp_pat
             upgrade()
             columns = {column["name"] for column in inspect(db.engine).get_columns("patients")}
             assert {"postal_code", "address", "address_number", "city", "state"} <= columns
-            assert db.session.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == "e5f6a7b8c9d0"
+            assert db.session.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == "a1b2c3d4e5f6"
     finally:
         with legacy_app.app_context():
             db.session.remove()

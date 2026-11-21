@@ -1,7 +1,10 @@
+import json
+
 import pytest
 from flask_migrate import upgrade
 
 from app import create_app
+from app.reference_catalog_remote import RemoteCatalogError
 from app.admin_profile import sync_admin_profile
 from app.config import Config
 from app.extensions import db
@@ -293,6 +296,134 @@ def test_local_snapshot_refresh_is_additive(app):
     })
     assert again.json["result"]["added_count"] == 0
     assert again.json["result"]["unchanged_count"] == 5
+
+
+def test_specialty_catalog_seed_and_additive_import(app):
+    with app.app_context():
+        catalog = ReferenceCatalog.query.filter_by(type="specialties").one()
+        catalog_id = catalog.id
+        assert catalog.name == "Especialidades (CBO/RNDS)"
+        assert catalog.identity_key == "code"
+        assert catalog.merge_strategy == "add_missing"
+        assert catalog.field_map["records_path"] == "concept"
+        assert ReferenceCatalogItem.query.filter_by(catalog_id=catalog_id).count() == 138
+        assert Specialty.query.filter_by(catalog_id=catalog_id).count() == 138
+
+    new_record = {
+        "code": "225999",
+        "name": "MEDICO TESTE IMPORTADO",
+        "profession_code": "MED",
+        "source": "CBO/RNDS (Ministério da Saúde)",
+    }
+    dry = write(app, "post", f"/api/v1/reference-catalogs/{catalog_id}/refresh", {
+        "source": "inline", "dry_run": True, "records": [new_record],
+    })
+    assert dry.status_code == 200, dry.json
+    assert dry.json["report"]["added_count"] == 1, dry.json
+    with app.app_context():
+        assert Specialty.query.filter_by(code="225999").count() == 0
+
+    applied = write(app, "post", f"/api/v1/reference-catalogs/{catalog_id}/refresh", {
+        "source": "inline", "dry_run": False, "records": [new_record],
+    })
+    assert applied.status_code == 200, applied.json
+    assert applied.json["result"]["added_count"] == 1
+    with app.app_context():
+        specialty = Specialty.query.filter_by(code="225999").one()
+        assert specialty.profession.code == "MED"
+        assert specialty.catalog_id == catalog_id
+        assert specialty.source_code == "225999"
+        assert specialty.active is True
+        assert ReferenceCatalogItem.query.filter_by(
+            catalog_id=catalog_id, source_key="225999"
+        ).one().payload == new_record
+
+    again = write(app, "post", f"/api/v1/reference-catalogs/{catalog_id}/refresh", {
+        "source": "inline", "dry_run": False, "records": [new_record],
+    })
+    assert again.json["result"]["added_count"] == 0
+    assert again.json["result"]["unchanged_count"] == 1
+
+    conflicting = dict(new_record, name="MEDICO NOME ALTERADO")
+    conflict = write(app, "post", f"/api/v1/reference-catalogs/{catalog_id}/refresh", {
+        "source": "inline", "dry_run": False, "records": [conflicting],
+    })
+    assert conflict.json["result"]["conflict_count"] == 1
+    with app.app_context():
+        assert Specialty.query.filter_by(code="225999").one().name == "MEDICO TESTE IMPORTADO"
+
+
+def test_remote_refresh_uses_configured_url_and_writes_snapshot(
+    app, monkeypatch, tmp_path
+):
+    from app import reference_catalog_service as catalog_service
+
+    monkeypatch.setattr(catalog_service, "SNAPSHOT_ROOT", tmp_path)
+    url = "https://fhir.saude.gov.br/ria/CodeSystem-BRCBO.json"
+    calls = []
+    fhir_payload = {
+        "resourceType": "CodeSystem",
+        "concept": [
+            {"code": "225998", "display": "MÉDICO CARDIOLOGISTA IMPORTADO"},
+        ],
+    }
+
+    def fake_fetch(value):
+        calls.append(value)
+        return fhir_payload, value
+
+    monkeypatch.setattr(
+        "app.routes.professional_profiles.fetch_remote_json", fake_fetch
+    )
+    with app.app_context():
+        catalog_id = ReferenceCatalog.query.filter_by(type="specialties").one().id
+
+    dry = write(app, "post", f"/api/v1/reference-catalogs/{catalog_id}/refresh", {
+        "source": "remote", "dry_run": True,
+    })
+    assert dry.status_code == 200, dry.json
+    assert calls == [url]
+    assert dry.json["provenance"] == {"source": "remote", "url": url}
+    assert dry.json["report"]["added_count"] == 1
+    assert list(tmp_path.glob("*.json")) == []
+
+    applied = write(app, "post", f"/api/v1/reference-catalogs/{catalog_id}/refresh", {
+        "source": "remote", "dry_run": False,
+    })
+    assert applied.status_code == 200, applied.json
+    snapshot = tmp_path / "especialidades-cbo-rnds.json"
+    assert snapshot.exists()
+    stored = json.loads(snapshot.read_text(encoding="utf-8"))
+    assert stored["records"] == [{
+        "code": "225998",
+        "name": "MEDICO CARDIOLOGISTA IMPORTADO",
+        "profession_code": "MED",
+        "source": "CBO/RNDS (Ministério da Saúde)",
+    }]
+    assert applied.json["provenance"]["file"] == "especialidades-cbo-rnds.json"
+    with app.app_context():
+        assert Specialty.query.filter_by(code="225998").one().name == (
+            "MEDICO CARDIOLOGISTA IMPORTADO"
+        )
+
+
+def test_remote_refresh_reports_config_error(app, monkeypatch):
+    def reject(value):
+        raise RemoteCatalogError(
+            "remote_invalid_url", "URL HTTPS fora da lista de destinos permitidos.", 400
+        )
+
+    monkeypatch.setattr(
+        "app.routes.professional_profiles.fetch_remote_json", reject
+    )
+    with app.app_context():
+        catalog_id = ReferenceCatalog.query.filter_by(type="specialties").one().id
+
+    response = write(app, "post", f"/api/v1/reference-catalogs/{catalog_id}/refresh", {
+        "source": "remote", "dry_run": True,
+    })
+    assert response.status_code == 400
+    assert response.json["code"] == "remote_invalid_url"
 
 
 def test_catalog_configuration_validates_identity_key_and_field_map(app):

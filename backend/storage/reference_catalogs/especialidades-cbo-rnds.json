@@ -1,0 +1,836 @@
+{
+  "schema_version": 1,
+  "source": "CBO/RNDS - Ministério da Saúde (https://fhir.saude.gov.br/ria/CodeSystem-BRCBO.json)",
+  "fetched_at": "2026-11-21T00:35:00Z",
+  "records": [
+    {
+      "code": "223505",
+      "name": "ENFERMEIRO",
+      "profession_code": "ENF",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223510",
+      "name": "ENFERMEIRO AUDITOR",
+      "profession_code": "ENF",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223515",
+      "name": "ENFERMEIRO DE BORDO",
+      "profession_code": "ENF",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223520",
+      "name": "ENFERMEIRO DE CENTRO CIRURGICO",
+      "profession_code": "ENF",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223525",
+      "name": "ENFERMEIRO DE TERAPIA INTENSIVA",
+      "profession_code": "ENF",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223530",
+      "name": "ENFERMEIRO DO TRABALHO",
+      "profession_code": "ENF",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223535",
+      "name": "ENFERMEIRO NEFROLOGISTA",
+      "profession_code": "ENF",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223540",
+      "name": "ENFERMEIRO NEONATOLOGISTA",
+      "profession_code": "ENF",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223545",
+      "name": "ENFERMEIRO OBSTETRICO",
+      "profession_code": "ENF",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223550",
+      "name": "ENFERMEIRO PSIQUIATRICO",
+      "profession_code": "ENF",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223555",
+      "name": "ENFERMEIRO PUERICULTOR E PEDIATRICO",
+      "profession_code": "ENF",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223560",
+      "name": "ENFERMEIRO SANITARISTA",
+      "profession_code": "ENF",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223565",
+      "name": "ENFERMEIRO DA ESTRATEGIA DE SAUDE DA FAMILIA",
+      "profession_code": "ENF",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "2235C3",
+      "name": "ENFERMEIRO ESTOMATERAPEUTA",
+      "profession_code": "ENF",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223405",
+      "name": "FARMACEUTICO",
+      "profession_code": "FAR",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223415",
+      "name": "FARMACEUTICO ANALISTA CLINICO",
+      "profession_code": "FAR",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223420",
+      "name": "FARMACEUTICO DE ALIMENTOS",
+      "profession_code": "FAR",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223425",
+      "name": "FARMACEUTICO PRATICAS INTEGRATIVAS E COMPLEMENTARES",
+      "profession_code": "FAR",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223430",
+      "name": "FARMACEUTICO EM SAUDE PUBLICA",
+      "profession_code": "FAR",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223435",
+      "name": "FARMACEUTICO INDUSTRIAL",
+      "profession_code": "FAR",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223440",
+      "name": "FARMACEUTICO TOXICOLOGISTA",
+      "profession_code": "FAR",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223445",
+      "name": "FARMACEUTICO HOSPITALAR E CLINICO",
+      "profession_code": "FAR",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223605",
+      "name": "FISIOTERAPEUTA GERAL",
+      "profession_code": "FIS",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223625",
+      "name": "FISIOTERAPEUTA RESPIRATORIA",
+      "profession_code": "FIS",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223630",
+      "name": "FISIOTERAPEUTA NEUROFUNCIONAL",
+      "profession_code": "FIS",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223635",
+      "name": "FISIOTERAPEUTA TRAUMATOORTOPEDICA FUNCIONAL",
+      "profession_code": "FIS",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223640",
+      "name": "FISIOTERAPEUTA OSTEOPATA",
+      "profession_code": "FIS",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223645",
+      "name": "FISIOTERAPEUTA QUIROPRAXISTA",
+      "profession_code": "FIS",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223650",
+      "name": "FISIOTERAPEUTA ACUPUNTURISTA",
+      "profession_code": "FIS",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223655",
+      "name": "FISIOTERAPEUTA ESPORTIVO",
+      "profession_code": "FIS",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223660",
+      "name": "FISIOTERAPEUTA DO TRABALHO",
+      "profession_code": "FIS",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223119",
+      "name": "MEDICO EM ELETROENCEFALOGRAFIA",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223150",
+      "name": "MEDICO PERITO",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "2231A1",
+      "name": "MEDICO BRONCOESOFALOGISTA",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "2231A2",
+      "name": "MEDICO HANSENOLOGISTA",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "2231F8",
+      "name": "MEDICO EM MEDICINA PREVENTIVA E SOCIAL",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "2231F9",
+      "name": "MEDICO RESIDENTE",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "2231G1",
+      "name": "MEDICO CARDIOLOGISTA INTERVENCIONISTA",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225103",
+      "name": "MEDICO INFECTOLOGISTA",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225105",
+      "name": "MEDICO ACUPUNTURISTA",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225106",
+      "name": "MEDICO LEGISTA",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225109",
+      "name": "MEDICO NEFROLOGISTA",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225110",
+      "name": "MEDICO ALERGISTA E IMUNOLOGISTA",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225112",
+      "name": "MEDICO NEUROLOGISTA",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225115",
+      "name": "MEDICO ANGIOLOGISTA",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225118",
+      "name": "MEDICO NUTROLOGISTA",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225120",
+      "name": "MEDICO CARDIOLOGISTA",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225121",
+      "name": "MEDICO ONCOLOGISTA CLINICO",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225122",
+      "name": "MEDICO CANCEROLOGISTA PEDIATRICO",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225124",
+      "name": "MEDICO PEDIATRA",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225125",
+      "name": "MEDICO CLINICO",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225127",
+      "name": "MEDICO PNEUMOLOGISTA",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225130",
+      "name": "MEDICO DE FAMILIA E COMUNIDADE",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225133",
+      "name": "MEDICO PSIQUIATRA",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225135",
+      "name": "MEDICO DERMATOLOGISTA",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225136",
+      "name": "MEDICO REUMATOLOGISTA",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225139",
+      "name": "MEDICO SANITARISTA",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225140",
+      "name": "MEDICO DO TRABALHO",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225142",
+      "name": "MEDICO DA ESTRATEGIA DE SAUDE DA FAMILIA",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225145",
+      "name": "MEDICO EM MEDICINA DE TRAFEGO",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225148",
+      "name": "MEDICO ANATOMOPATOLOGISTA",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225150",
+      "name": "MEDICO EM MEDICINA INTENSIVA",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225151",
+      "name": "MEDICO ANESTESIOLOGISTA",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225154",
+      "name": "MEDICO ANTROPOSOFICO",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225155",
+      "name": "MEDICO ENDOCRINOLOGISTA E METABOLOGISTA",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225160",
+      "name": "MEDICO FISIATRA",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225165",
+      "name": "MEDICO GASTROENTEROLOGISTA",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225170",
+      "name": "MEDICO GENERALISTA",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225175",
+      "name": "MEDICO GENETICISTA",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225180",
+      "name": "MEDICO GERIATRA",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225185",
+      "name": "MEDICO HEMATOLOGISTA",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225195",
+      "name": "MEDICO HOMEOPATA",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225203",
+      "name": "MEDICO EM CIRURGIA VASCULAR",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225210",
+      "name": "MEDICO CIRURGIAO CARDIOVASCULAR",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225215",
+      "name": "MEDICO CIRURGIAO DE CABECA E PESCOCO",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225220",
+      "name": "MEDICO CIRURGIAO DO APARELHO DIGESTIVO",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225225",
+      "name": "MEDICO CIRURGIAO GERAL",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225230",
+      "name": "MEDICO CIRURGIAO PEDIATRICO",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225235",
+      "name": "MEDICO CIRURGIAO PLASTICO",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225240",
+      "name": "MEDICO CIRURGIAO TORACICO",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225245",
+      "name": "MEDICO FONIATRA",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225250",
+      "name": "MEDICO GINECOLOGISTA E OBSTETRA",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225255",
+      "name": "MEDICO MASTOLOGISTA",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225260",
+      "name": "MEDICO NEUROCIRURGIAO",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225265",
+      "name": "MEDICO OFTALMOLOGISTA",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225270",
+      "name": "MEDICO ORTOPEDISTA E TRAUMATOLOGISTA",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225275",
+      "name": "MEDICO OTORRINOLARINGOLOGISTA",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225280",
+      "name": "MEDICO COLOPROCTOLOGISTA",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225285",
+      "name": "MEDICO UROLOGISTA",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225290",
+      "name": "MEDICO CANCEROLOGISTA CIRURGICO",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225295",
+      "name": "MEDICO CIRURGIAO DA MAO",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225305",
+      "name": "MEDICO CITOPATOLOGISTA",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225310",
+      "name": "MEDICO EM ENDOSCOPIA",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225315",
+      "name": "MEDICO EM MEDICINA NUCLEAR",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225320",
+      "name": "MEDICO EM RADIOLOGIA E DIAGNOSTICO POR IMAGEM",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225325",
+      "name": "MEDICO PATOLOGISTA",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225330",
+      "name": "MEDICO RADIOTERAPEUTA",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225335",
+      "name": "MEDICO PATOLOGISTA CLINICO MEDICINA LABORATORIAL",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225340",
+      "name": "MEDICO HEMOTERAPEUTA",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225345",
+      "name": "MEDICO HIPERBARISTA",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225350",
+      "name": "MEDICO NEUROFISIOLOGISTA CLINICO",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "225355",
+      "name": "MEDICO RADIOLOGISTA INTERVENCIONISTA",
+      "profession_code": "MED",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223705",
+      "name": "DIETISTA",
+      "profession_code": "NUT",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223710",
+      "name": "NUTRICIONISTA",
+      "profession_code": "NUT",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223204",
+      "name": "CIRURGIAO DENTISTA AUDITOR",
+      "profession_code": "ODO",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223208",
+      "name": "CIRURGIAO DENTISTA CLINICO GERAL",
+      "profession_code": "ODO",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223212",
+      "name": "CIRURGIAO DENTISTA ENDODONTISTA",
+      "profession_code": "ODO",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223216",
+      "name": "CIRURGIAO DENTISTA EPIDEMIOLOGISTA",
+      "profession_code": "ODO",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223220",
+      "name": "CIRURGIAO DENTISTA ESTOMATOLOGISTA",
+      "profession_code": "ODO",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223224",
+      "name": "CIRURGIAO DENTISTA IMPLANTODONTISTA",
+      "profession_code": "ODO",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223228",
+      "name": "CIRURGIAO DENTISTA ODONTOGERIATRA",
+      "profession_code": "ODO",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223232",
+      "name": "CIRURGIAO DENTISTA ODONTOLOGISTA LEGAL",
+      "profession_code": "ODO",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223236",
+      "name": "CIRURGIAO DENTISTA ODONTOPEDIATRA",
+      "profession_code": "ODO",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223240",
+      "name": "CIRURGIAO DENTISTA ORTOPEDISTA E ORTODONTISTA",
+      "profession_code": "ODO",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223244",
+      "name": "CIRURGIAO DENTISTA PATOLOGISTA BUCAL",
+      "profession_code": "ODO",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223248",
+      "name": "CIRURGIAO DENTISTA PERIODONTISTA",
+      "profession_code": "ODO",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223252",
+      "name": "CIRURGIAO DENTISTA PROTESIOLOGO BUCOMAXILOFACIAL",
+      "profession_code": "ODO",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223256",
+      "name": "CIRURGIAO DENTISTA PROTESISTA",
+      "profession_code": "ODO",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223260",
+      "name": "CIRURGIAO DENTISTA RADIOLOGISTA",
+      "profession_code": "ODO",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223264",
+      "name": "CIRURGIAO DENTISTA REABILITADOR ORAL",
+      "profession_code": "ODO",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223268",
+      "name": "CIRURGIAO DENTISTA TRAUMATOLOGISTA BUCOMAXILOFACIAL",
+      "profession_code": "ODO",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223272",
+      "name": "CIRURGIAO DENTISTA DE SAUDE COLETIVA",
+      "profession_code": "ODO",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223276",
+      "name": "CIRURGIAO DENTISTA ODONTOLOGIA DO TRABALHO",
+      "profession_code": "ODO",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223280",
+      "name": "CIRURGIAO DENTISTA DENTISTICA",
+      "profession_code": "ODO",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223284",
+      "name": "CIRURGIAO DENTISTA DISFUNCAO TEMPOROMANDIBULAR E DOR OROFACIAL",
+      "profession_code": "ODO",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223288",
+      "name": "CIRURGIAO DENTISTA ODONTOLOGIA PARA PACIENTES COM NECESSIDADES ESPECIAIS",
+      "profession_code": "ODO",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "223293",
+      "name": "CIRURGIAO DENTISTA DA ESTRATEGIA DE SAUDE DA FAMILIA",
+      "profession_code": "ODO",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "251505",
+      "name": "PSICOLOGO EDUCACIONAL",
+      "profession_code": "PSI",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "251510",
+      "name": "PSICOLOGO CLINICO",
+      "profession_code": "PSI",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "251515",
+      "name": "PSICOLOGO DO ESPORTE",
+      "profession_code": "PSI",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "251520",
+      "name": "PSICOLOGO HOSPITALAR",
+      "profession_code": "PSI",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "251525",
+      "name": "PSICOLOGO JURIDICO",
+      "profession_code": "PSI",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "251530",
+      "name": "PSICOLOGO SOCIAL",
+      "profession_code": "PSI",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "251535",
+      "name": "PSICOLOGO DO TRANSITO",
+      "profession_code": "PSI",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "251540",
+      "name": "PSICOLOGO DO TRABALHO",
+      "profession_code": "PSI",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "251545",
+      "name": "NEUROPSICOLOGO",
+      "profession_code": "PSI",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "251550",
+      "name": "PSICANALISTA",
+      "profession_code": "PSI",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    },
+    {
+      "code": "251555",
+      "name": "PSICOLOGO ACUPUNTURISTA",
+      "profession_code": "PSI",
+      "source": "CBO/RNDS (Ministério da Saúde)"
+    }
+  ],
+  "sha256": "68f01b10a3d6b59839d4d08233d4ba207ffab3e5c35a3af57ff5fdff2a23968c"
+}

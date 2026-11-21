@@ -45,6 +45,19 @@ class Config:
         if key.strip()
     )
     CEP_PROVIDER_TIMEOUT_SECONDS = 3
+    REFERENCE_CATALOG_ALLOWED_HOSTS = tuple(
+        host.strip().lower()
+        for host in os.getenv(
+            "REFERENCE_CATALOG_ALLOWED_HOSTS", "fhir.saude.gov.br"
+        ).split(",")
+        if host.strip()
+    )
+    REFERENCE_CATALOG_TIMEOUT_SECONDS = _int_from_env(
+        "REFERENCE_CATALOG_TIMEOUT_SECONDS", 10
+    )
+    REFERENCE_CATALOG_MAX_RESPONSE_BYTES = _int_from_env(
+        "REFERENCE_CATALOG_MAX_RESPONSE_BYTES", 5 * 1024 * 1024
+    )
     VALIDATION_MODE = VALIDATION_MODE
     VALIDATION_DATABASE_GUARD = VALIDATION_MODE
     VALIDATION_EXPECTED_DATABASE = os.getenv(

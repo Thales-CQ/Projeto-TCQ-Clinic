@@ -28,6 +28,17 @@ def app(monkeypatch, tmp_path):
 def test_professional_profiles_downgrade_normalizes_legacy_registration(app):
     with app.app_context():
         connection = db.engine.connect()
+        specialty_catalog = connection.execute(sa.text(
+            "SELECT name, source_url FROM reference_catalogs WHERE type = 'specialties'"
+        )).one()
+        assert specialty_catalog[0] == "Especialidades (CBO/RNDS)"
+        assert specialty_catalog[1] == "https://fhir.saude.gov.br/ria/CodeSystem-BRCBO.json"
+        assert connection.execute(sa.text(
+            "SELECT COUNT(*) FROM specialties WHERE catalog_id IS NOT NULL"
+        )).scalar_one() == 138
+        connection.close()
+
+        connection = db.engine.connect()
         connection.execute(sa.text("""
             INSERT INTO professionals
                 (id, registration_number, full_name, is_active, created_at, updated_at)
@@ -80,4 +91,10 @@ def test_professional_profiles_downgrade_normalizes_legacy_registration(app):
         assert "profession_id" in {
             column["name"] for column in sa.inspect(connection).get_columns("professionals")
         }
+        assert connection.execute(sa.text(
+            "SELECT COUNT(*) FROM reference_catalogs WHERE type = 'specialties'"
+        )).scalar_one() == 1
+        assert connection.execute(sa.text(
+            "SELECT COUNT(*) FROM specialties WHERE catalog_id IS NOT NULL"
+        )).scalar_one() == 138
         connection.close()

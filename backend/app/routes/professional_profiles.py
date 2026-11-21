@@ -18,11 +18,18 @@ from app.models import (
     SystemSettings,
 )
 from app.permission_security import require_permission
+from app.reference_catalog_remote import RemoteCatalogError, fetch_remote_json
 from app.reference_catalog_service import (
     SnapshotError,
-    apply_merge,
+    apply_for_catalog,
+    build_snapshot,
+    commit_snapshot,
+    discard_snapshot,
+    extract_records,
     load_snapshot,
-    plan_merge,
+    plan_for_catalog,
+    prepare_records,
+    stage_snapshot,
     summarize_report,
 )
 from app.security import protect_csrf, resolve_active_user
@@ -442,6 +449,7 @@ def refresh_reference_catalog(catalog_id):
 
     source = data.get("source", "local")
     filename = None
+    staged = None
     if source == "local":
         try:
             payload, filename = load_snapshot(
@@ -456,10 +464,25 @@ def refresh_reference_catalog(catalog_id):
         if not isinstance(records, list):
             return jsonify({"error": "records deve ser uma lista."}), 400
         provenance = {"source": "inline"}
+    elif source == "remote":
+        try:
+            raw_payload, url = fetch_remote_json(catalog.source_url)
+            records = extract_records(catalog, raw_payload)
+        except RemoteCatalogError as exc:
+            return jsonify({"error": exc.message, "code": exc.code}), exc.status
+        except SnapshotError as exc:
+            return jsonify({
+                "error": str(exc), "code": "remote_invalid_response"
+            }), 502
+        provenance = {"source": "remote", "url": url}
     else:
-        return jsonify({"error": "source deve ser local ou inline."}), 400
+        return jsonify({"error": "source deve ser local, inline ou remote."}), 400
 
-    report = plan_merge(catalog, records)
+    try:
+        records, normalization_invalid = prepare_records(catalog, records)
+    except SnapshotError as exc:
+        return jsonify({"error": str(exc), "code": "invalid_records"}), 400
+    report = plan_for_catalog(catalog, records, invalid=normalization_invalid)
     if dry_run:
         return jsonify({
             "dry_run": True,
@@ -467,8 +490,39 @@ def refresh_reference_catalog(catalog_id):
             "provenance": provenance,
         })
 
-    result = apply_merge(catalog, report)
-    db.session.commit()
+    if source == "remote":
+        source_label = provenance["url"]
+        try:
+            staged = stage_snapshot(catalog, build_snapshot(records, source_label))
+        except (OSError, ValueError):
+            current_app.logger.exception(
+                "Falha ao preparar snapshot do catálogo %s", catalog.id
+            )
+            return jsonify({
+                "error": "Não foi possível preparar o snapshot local.",
+                "code": "snapshot_write_error",
+            }), 500
+
+    try:
+        result = apply_for_catalog(catalog, report)
+        db.session.commit()
+    except Exception:
+        discard_snapshot(staged)
+        raise
+
+    if staged is not None:
+        try:
+            filename = commit_snapshot(staged, catalog)
+        except OSError:
+            current_app.logger.critical(
+                "Falha ao gravar snapshot do catálogo %s após importação", catalog.id
+            )
+            return jsonify({
+                "error": "Dados importados, mas o snapshot local não pôde ser gravado.",
+                "code": "snapshot_write_error",
+            }), 500
+        provenance["file"] = filename
+
     return jsonify({
         "dry_run": False,
         "result": result,
