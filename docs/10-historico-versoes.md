@@ -768,25 +768,32 @@ data/hora e resultado persistidos sem expor a manipulação dos eventos.
 - Modelo `AuditEvent` e serviço `app/audit.py` com o decorator `audit_action`,
   que resolve o usuário autenticado, observa o status da resposta e grava o
   evento em conexão própria. A auditoria não participa do commit ou rollback da
-  operação de negócio, e uma falha ao registrá-la não altera a resposta.
+  operação de negócio, registra também falhas retornadas e exceções tratadas
+  pelo Flask, e uma falha ao gravá-la nunca altera a resposta.
 - 24 escritas sensíveis passaram a gerar eventos: usuários, perfis, pacientes,
   profissionais, profissões, especialidades, verificação manual de registro,
   catálogos de referência, configurações do sistema, integração de CEP,
   preferências de tema e alteração da própria senha.
-- Os detalhes registram método, caminho, status e nomes dos campos enviados.
-  Valores de senhas, credenciais, tokens, CPF e evidência de verificação nunca
-  entram no evento.
+- Os detalhes registram método, caminho, status e nomes de campos simples.
+  A redação normaliza acento, caixa e pontuação, cobre aliases de segredos e
+  valores de senhas, credenciais, tokens, CPF e evidência de verificação nunca
+  entram no evento. Query string, headers e corpos não JSON não são registrados.
 - Não há rota de leitura ou escrita para auditoria e nem novo código de
   permissão. A consulta administrativa e os filtros continuam previstos para
   0.0.21.
 
 ### Evidências e cobertura de testes
 
-- Backend: `.venv/bin/python -m pytest -q` → `967 passed`.
+- Backend: `.venv/bin/python -m pytest -q` → `974 passed` após a revisão de
+  segurança, incluindo os 15 testes de `tests/test_audit_events.py`.
 - `tests/test_audit_events.py` cobre autoria, ação, entidade, data/hora e
   resultado; falha sem alteração de dados; identificador de entidade criada;
-  ausência de segredos; usuário sem permissão; inexistência de API de auditoria
-  e ciclo `upgrade → downgrade → upgrade` da migration.
+  ausência de segredos; usuário sem permissão; inexistência de API de auditoria;
+  criação falha sem reaproveitar o id do autor; exceção tratada como 500;
+  falha de gravação da auditoria (SQL e guard de banco) sem mudar a resposta;
+  redação normalizada de chaves sensíveis; query string/headers ausentes;
+  status de tuplas com cabeçalhos e redirecionamentos; e o ciclo
+  `upgrade → downgrade → upgrade` da migration com índices e chave estrangeira.
 - Ciclo manual no MySQL:
   `flask db current → downgrade c2d3e4f5a6b7 → upgrade → current`, terminando no
   head `e5f6a7b8c9d0`.
@@ -799,11 +806,48 @@ data/hora e resultado persistidos sem expor a manipulação dos eventos.
 
 - `8871ce5` — modelo e migration de eventos de auditoria.
 - `bc4fa95` — registro das escritas sensíveis e testes de auditoria.
+- `0e932c3` — revisão de segurança e confiabilidade do registro de eventos.
 
-## Melhorias posteriores sem versão atribuída
+## Revisão de segurança da 0.0.15
+
+### Status
+
+CONCLUÍDA
+
+### Abrangência
+
+- O decorator `audit_action` passou a registrar falhas retornadas como tupla e
+  exceções `HTTPException`/genéricas convertidas pelo Flask em 4xx/5xx, mantendo
+  o identificador conhecido no momento da falha. A gravação usa transação
+  própria e continua sem participar do commit ou rollback da operação de negócio.
+- O identificador automático deixou de cair no id do autor quando uma criação
+  falha; nesses casos o evento fica sem `entity_id`. O valor é limitado ao
+  tamanho da coluna e há suporte explícito a `actor`, `global` e funções.
+- A redação de nomes de campos normaliza acento, caixa e pontuação, amplia a
+  lista de aliases sensíveis e aceita somente identificadores simples, com
+  limite de quantidade. Nenhum valor de payload é gravado.
+- Falhas ao gravar o evento — inclusive recusa do guard de banco de validação —
+  são registradas em log e não transformam uma operação concluída em 500.
+- O status considera somente 2xx como sucesso e aceita tuplas de dois ou três
+  elementos, além de respostas `Response`.
+- Modelo e migration passaram a declarar os mesmos índices, `ondelete="SET NULL"`
+  na autoria e verificação de colunas ausentes em caso de DDL parcial. No MySQL,
+  o índice da chave estrangeira não é duplicado.
+- Os scripts de validação e o procedimento documentado passaram a exigir o head
+  `e5f6a7b8c9d0` e a tabela `audit_events`, em vez das revisões antigas
+  `a7b8c9d0e1f2`/`f3a4b5c6d7e8`.
+
+### Evidências e cobertura de testes
+
+- Backend: `.venv/bin/python -m pytest -q` → `974 passed`.
+- Frontend sem alterações: `node --test tests/*.test.mjs` → `151/151`,
+  `npm run lint` e `npm run build` sem falhas.
+- `git diff --check` sem achados. Nenhum commit foi enviado ao remoto.
+
+## Melhorias sem versão atribuída
 
 - `339df5d` — moderniza o Login e atualiza a identidade para TCQ Clinic.
 - `d1365a1` — melhora a navegação mobile do Menu.
 
-Esses commits são registrados como melhorias posteriores e não recebem número
+Esses commits são anteriores às versões 0.0.14 e 0.0.15 e não recebem número
 de versão neste histórico.

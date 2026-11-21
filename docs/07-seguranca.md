@@ -57,6 +57,10 @@ Toda operação protegida deverá ser validada pelo backend.
   o procedimento de validação local está em
   `backend/docs/validation-environment.md`.
 - Desde a 0.0.15, toda escrita sensível registra um evento em `audit_events`
-  com autor, ação, entidade, data/hora e resultado. Os detalhes guardam apenas
-  nomes de campos, nunca valores de senhas, credenciais ou evidências. Não
-  existe rota para consultar ou alterar eventos nesta versão.
+  com autor, ação, entidade, data/hora e resultado, inclusive quando a view
+  retorna erro ou levanta exceção tratada como 4xx/5xx. Os detalhes guardam
+  apenas nomes de campos simples, com redação normalizada de aliases sensíveis;
+  valores de senhas, credenciais, tokens, CPF e evidências, query string e
+  headers nunca entram no evento. Falhas na gravação do evento são registradas
+  em log e não alteram a resposta da operação. Não existe rota para consultar
+  ou alterar eventos nesta versão.
