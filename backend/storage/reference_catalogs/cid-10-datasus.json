@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "source": "CID-10 DATASUS (amostra offline)",
+  "fetched_at": "2026-11-20T00:00:00Z",
+  "records": [
+    {"code": "A00", "description": "Cólera"},
+    {"code": "A09", "description": "Diarréia e gastroenterite de origem infecciosa presumível"},
+    {"code": "I10", "description": "Hipertensão essencial (primária)"},
+    {"code": "E11", "description": "Diabetes mellitus tipo 2"},
+    {"code": "J06", "description": "Infecções agudas das vias aéreas superiores de sítio não especificado"}
+  ],
+  "sha256": "b6213ac774ce5c267f2b428ded7a07e1f822e34cbd3f10a19069b88138b92499"
+}

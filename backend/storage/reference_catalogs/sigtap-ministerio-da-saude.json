@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "SIGTAP Ministério da Saúde (amostra offline)",
+  "fetched_at": "2026-11-20T00:00:00Z",
+  "records": [
+    {"code": "0301010030", "description": "Consulta ambulatorial médica"},
+    {"code": "0301010041", "description": "Consulta ambulatorial em especialidade"},
+    {"code": "0400100025", "description": "Exame de sangue - hemograma completo"},
+    {"code": "0201010031", "description": "Atendimento de urgência em pronto-socorro"}
+  ],
+  "sha256": "db3ad74b655380a7fd82fa1d4de8b626a7bea4b1989733448eb7f383dbb9bc6c"
+}
