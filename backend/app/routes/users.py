@@ -1,5 +1,6 @@
 from flask import Blueprint, jsonify, request
 
+from app.audit import audit_action
 from app.extensions import db
 from app.admin_profile import sync_admin_profile
 from app.models import User
@@ -69,6 +70,7 @@ def get_user(user_id):
 
 
 @users_bp.post("")
+@audit_action("users.create", "user")
 @require_permission("users.create")
 @user_write(permission="users.create")
 def create_user(actor):
@@ -93,6 +95,7 @@ def create_user(actor):
 
 
 @users_bp.patch("/<int:user_id>")
+@audit_action("users.update", "user")
 @user_write()
 def update_user(actor, user_id):
     user = find_user(user_id)
@@ -141,6 +144,7 @@ def update_user(actor, user_id):
 
 
 @users_bp.patch("/<int:user_id>/status")
+@audit_action("users.change_status", "user")
 @require_permission("users.change_status")
 @user_write(permission="users.change_status")
 def update_status(actor, user_id):
@@ -152,6 +156,7 @@ def update_status(actor, user_id):
 
 
 @users_bp.patch("/<int:user_id>/password")
+@audit_action("users.reset_password", "user")
 @require_permission("users.reset_password")
 @user_write(permission="users.reset_password")
 def reset_password(actor, user_id):

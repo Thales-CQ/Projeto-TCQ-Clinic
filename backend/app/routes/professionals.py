@@ -5,6 +5,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import selectinload
 
+from app.audit import audit_action
 from app.extensions import db
 from app.models import (
     Profession,
@@ -466,6 +467,7 @@ def get_professional(professional_id):
 
 
 @professionals_bp.patch("/<int:professional_id>/status")
+@audit_action("professionals.change_status", "professional")
 @require_permission("professionals.change_status")
 def update_professional_status(professional_id):
     professional = db.session.get(Professional, professional_id)
@@ -489,6 +491,7 @@ def update_professional_status(professional_id):
 
 
 @professionals_bp.patch("/<int:professional_id>")
+@audit_action("professionals.update", "professional")
 @require_permission("professionals.update")
 def update_professional(professional_id):
     professional = db.session.get(Professional, professional_id)
@@ -633,6 +636,7 @@ def list_professionals():
 
 
 @professionals_bp.post("")
+@audit_action("professionals.create", "professional")
 @require_permission("professionals.create")
 def create_professional():
     data, error = _json_object()

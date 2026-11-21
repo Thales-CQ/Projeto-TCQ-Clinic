@@ -6,6 +6,7 @@ from flask import Blueprint, current_app, jsonify, request
 from sqlalchemy import asc
 from sqlalchemy.exc import SQLAlchemyError
 
+from app.audit import audit_action
 from app.extensions import db
 from app.models import (
     Profession,
@@ -115,6 +116,7 @@ def list_professions():
 
 
 @catalogs_bp.patch("/professions/<int:profession_id>")
+@audit_action("professions.update", "profession")
 @require_permission("professions.update")
 def update_profession(profession_id):
     profession = db.session.get(Profession, profession_id)
@@ -226,6 +228,7 @@ def _duplicated_specialty(profession_id, code, exclude_id=None):
 
 
 @catalogs_bp.post("/specialties")
+@audit_action("specialties.create", "specialty")
 @require_permission("specialties.create")
 def create_specialty():
     data, error = _json_object()
@@ -247,6 +250,7 @@ def create_specialty():
 
 
 @catalogs_bp.patch("/specialties/<int:specialty_id>")
+@audit_action("specialties.update", "specialty")
 @require_permission("specialties.update")
 def update_specialty(specialty_id):
     specialty = db.session.get(Specialty, specialty_id)
@@ -281,6 +285,7 @@ def update_specialty(specialty_id):
 
 
 @catalogs_bp.patch("/specialties/<int:specialty_id>/status")
+@audit_action("specialties.change_status", "specialty")
 @require_permission("specialties.change_status")
 def update_specialty_status(specialty_id):
     specialty = db.session.get(Specialty, specialty_id)
@@ -299,6 +304,7 @@ def update_specialty_status(specialty_id):
 # --- Verificação manual de registro ----------------------------------------
 
 @catalogs_bp.post("/qualifications/<int:qualification_id>/verify")
+@audit_action("registrations.verify", "qualification")
 @require_permission("registrations.verify")
 def verify_qualification(qualification_id):
     qualification = db.session.get(ProfessionalQualification, qualification_id)
@@ -365,6 +371,7 @@ def list_reference_catalogs():
 
 
 @catalogs_bp.put("/reference-catalogs/<int:catalog_id>/configuration")
+@audit_action("reference_catalogs.configure", "reference_catalog")
 @require_permission("reference_catalogs.configure")
 def configure_reference_catalog(catalog_id):
     catalog = db.session.get(ReferenceCatalog, catalog_id)
@@ -420,6 +427,7 @@ def configure_reference_catalog(catalog_id):
 
 
 @catalogs_bp.post("/reference-catalogs/<int:catalog_id>/refresh")
+@audit_action("reference_catalogs.refresh", "reference_catalog")
 @require_permission("reference_catalogs.refresh")
 def refresh_reference_catalog(catalog_id):
     catalog = db.session.get(ReferenceCatalog, catalog_id)
@@ -522,6 +530,7 @@ def get_system_settings():
 
 
 @catalogs_bp.put("/system-settings")
+@audit_action("system_settings.update", "system_settings", entity_id="global")
 @require_permission("system_settings.update")
 def update_system_settings():
     data, error = _json_object()

@@ -4,6 +4,7 @@ from flask import Blueprint, current_app, jsonify, request
 from sqlalchemy import extract, or_
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
+from app.audit import audit_action
 from app.extensions import db
 from app.models import Patient
 from app.patient_search import normalize_patient_search, normalized_patient_column
@@ -96,6 +97,7 @@ def get_patient(patient_id):
 
 
 @patients_bp.patch("/<int:patient_id>/status")
+@audit_action("patients.change_status", "patient")
 @require_permission("patients.change_status")
 def update_patient_status(patient_id):
     patient = db.session.get(Patient, patient_id)
@@ -122,6 +124,7 @@ def update_patient_status(patient_id):
 
 
 @patients_bp.patch("/<int:patient_id>")
+@audit_action("patients.update", "patient")
 @require_permission("patients.update")
 def update_patient(patient_id):
     patient = db.session.get(Patient, patient_id)
@@ -224,6 +227,7 @@ def list_patients():
 
 
 @patients_bp.post("")
+@audit_action("patients.create", "patient")
 @require_permission("patients.create")
 def create_patient():
     if not request.is_json:

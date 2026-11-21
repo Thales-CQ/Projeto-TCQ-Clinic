@@ -3,6 +3,7 @@ import secrets
 from flask import Blueprint, current_app, jsonify, request, session
 from werkzeug.security import check_password_hash, generate_password_hash
 
+from app.audit import audit_action
 from app.extensions import db
 from app.login_rate_limit import login_attempt_key
 from app.models import User
@@ -134,6 +135,7 @@ def get_preferences():
 
 
 @auth_bp.patch("/me/preferences")
+@audit_action("auth.update_preferences", "user", entity_id="actor")
 def update_preferences():
     user = resolve_active_user()
     if user is None:
@@ -164,6 +166,7 @@ def current_password_text(value):
 
 
 @auth_bp.patch("/me/password")
+@audit_action("auth.change_own_password", "user", entity_id="actor")
 @user_write()
 def change_own_password(actor):
     data = validated_payload(

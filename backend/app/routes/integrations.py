@@ -2,6 +2,7 @@
 
 from flask import Blueprint, jsonify, request
 
+from app.audit import audit_action
 from app.cep_integration import (
     CepLookupError,
     get_integration,
@@ -31,6 +32,7 @@ def get_cep_configuration():
 
 
 @integrations_bp.put("/cep/configuration")
+@audit_action("integrations.cep.configure", "cep_integration", entity_id="global")
 @require_permission("integrations.cep.configure")
 def put_cep_configuration():
     data = request.get_json(silent=True) if request.is_json else None
@@ -42,6 +44,7 @@ def put_cep_configuration():
 
 
 @integrations_bp.put("/cep/credential")
+@audit_action("integrations.cep.manage", "cep_integration", entity_id="global")
 @require_permission("integrations.cep.manage")
 def put_cep_credential():
     data = request.get_json(silent=True) if request.is_json else None

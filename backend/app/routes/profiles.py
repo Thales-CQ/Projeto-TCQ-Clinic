@@ -7,6 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm.attributes import set_committed_value
 
 from app.admin_profile import ADMIN_PROFILE_NAME
+from app.audit import audit_action
 from app.extensions import db
 from app.models import Permission, Profile
 from app.models.profile import profile_permissions
@@ -132,6 +133,7 @@ def get_profile(profile_id):
 
 
 @profiles_bp.post("")
+@audit_action("profiles.create", "profile")
 @require_permission("profiles.create")
 @user_write(permission="profiles.create", entity="perfil")
 def create_profile(actor):
@@ -148,6 +150,7 @@ def create_profile(actor):
 
 
 @profiles_bp.patch("/<int:profile_id>")
+@audit_action("profiles.update", "profile")
 @require_permission("profiles.update")
 @user_write(permission="profiles.update", entity="perfil")
 def update_profile(actor, profile_id):
