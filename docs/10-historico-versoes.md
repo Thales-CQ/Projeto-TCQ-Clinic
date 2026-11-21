@@ -846,6 +846,47 @@ CONCLUÍDA
   falsas falhas quando a coleta e a execução atravessam a meia-noite.
 - `git diff --check` sem achados. Nenhum commit foi enviado ao remoto.
 
+## Importação de especialidades (pós-0.0.15)
+
+### Status
+
+CONCLUÍDA SEM AVANÇO DE VERSÃO
+
+### Objetivo
+
+Permitir a atualização manual e somente aditiva de especialidades a partir de
+uma fonte pública oficial, sem Webservice pago do CFM e sem expor novas rotas de
+auditoria.
+
+### Principais alterações
+
+- Migration `a1b2c3d4e5f6_add_specialty_catalog.py` sucede `e5f6a7b8c9d0`, cria
+  o catálogo `Especialidades (CBO/RNDS)` e semeia 138 especialidades das sete
+  profissões a partir do snapshot versionado. O downgrade remove apenas os dados
+  introduzidos por essa revisão.
+- `app/reference_catalog_remote.py` consulta a API configurada somente por HTTPS,
+  com allowlist de hosts, resolução para IP público, proibição de
+  redirecionamento, tempo limite e limite de tamanho da resposta.
+- O refresh passou a aceitar `source="remote"` com `dry_run` habilitado por
+  padrão. A simulação não grava nada; a aplicação grava o snapshot local e cria
+  apenas especialidades ausentes, preservando divergências e registros manuais.
+- Registros importados ficam identificáveis por `catalog_id` e `source_code`.
+- Configurações `REFERENCE_CATALOG_ALLOWED_HOSTS`,
+  `REFERENCE_CATALOG_TIMEOUT_SECONDS` e `REFERENCE_CATALOG_MAX_RESPONSE_BYTES`
+  passaram a controlar o acesso remoto. Nenhuma permissão nova foi criada.
+- Scripts e documentação do ambiente de validação passaram a exigir o head
+  `a1b2c3d4e5f6`.
+
+### Evidências e cobertura de testes
+
+- Backend: `.venv/bin/python -m pytest -q` → `991 passed`.
+- Frontend: `node --test tests/*.test.mjs` → `152/152`; `npm run lint`,
+  `npm run build` e detector Impeccable sem achados.
+- Testes cobrem seed e downgrade da migration, origem remota com simulação e
+  aplicação, rejeição de URL insegura, SSRF por DNS privado, redirecionamento,
+  normalização FHIR/CBO, conflitos, aditividade e contratos do frontend.
+- `git diff --check` sem achados. Nenhum commit foi enviado ao remoto.
+
 ## Melhorias sem versão atribuída
 
 - `339df5d` — moderniza o Login e atualiza a identidade para TCQ Clinic.

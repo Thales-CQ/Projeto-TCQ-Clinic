@@ -34,6 +34,17 @@
 - Eventos gravados no backend sem rotas de leitura ou alteração; a consulta
   administrativa com filtros permanece planejada para 0.0.21.
 
+## Funcionalidades adicionadas após 0.0.15
+
+- Importação de especialidades do CodeSystem oficial CBO/RNDS do Ministério da
+  Saúde, com 138 ocupações das sete profissões cadastradas.
+- Snapshot JSON local e atualização manual, primeiro em simulação e depois com
+  aplicação somente aditiva: registros manuais nunca são sobrescritos.
+- Origem remota restrita a HTTPS, hosts autorizados, endereços públicos, sem
+  redirecionamentos, com tempo limite e limite de tamanho da resposta.
+- Especialidades importadas identificadas por catálogo e código de origem;
+  nenhuma consulta de auditoria ou Webservice pago do CFM foi introduzida.
+
 ## Funcionalidades futuras
 
 - Funcionários;

@@ -211,6 +211,18 @@ A consulta administrativa e os filtros de auditoria permanecem em 0.0.21.
 Nesta versão os eventos são gravados pelo backend, sem rotas de leitura ou
 escrita expostas e sem nova permissão no catálogo.
 
+## Ajuste pós-0.0.15 — importação de especialidades
+
+- [x] Catálogo `specialties` semeado a partir do CodeSystem CBO/RNDS oficial
+- [x] Snapshot local com 138 especialidades e validade configurável
+- [x] Origem remota via API configurada, com allowlist de hosts e HTTPS
+- [x] Simulação, conflitos e aplicação somente aditiva
+- [x] Materialização de especialidades com `catalog_id` e `source_code`
+- [x] Testes de API, migration, normalização e cliente HTTP seguro
+
+Este ajuste não altera o número da versão: a 0.0.15 permanece como linha de base
+estável e a agenda da 0.0.16 continua destinada à agenda clínica.
+
 ## Versão 0.0.16
 
 - Agenda básica
