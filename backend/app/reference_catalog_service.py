@@ -6,6 +6,9 @@ Nenhuma operação grava banco quando ``dry_run`` é verdadeiro.
 
 import hashlib
 import json
+import re
+import unicodedata
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from app.extensions import db
@@ -21,11 +24,27 @@ class SnapshotError(ValueError):
 
 
 def snapshot_path(catalog):
-    slug = catalog.name.strip().lower().replace(" ", "-").replace("/", "-")
+    name = unicodedata.normalize("NFKD", catalog.name.strip())
+    name = "".join(char for char in name if not unicodedata.combining(char))
+    slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
     return SNAPSHOT_ROOT / f"{slug}.json"
 
 
-def load_snapshot(catalog):
+def _fetched_at(value):
+    if not isinstance(value, str):
+        raise SnapshotError("fetched_at deve ser uma data ISO 8601.")
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        raise SnapshotError("fetched_at deve ser uma data ISO 8601 válida.") from None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    if parsed > datetime.now(timezone.utc) + timedelta(minutes=5):
+        raise SnapshotError("fetched_at não pode estar no futuro.")
+    return parsed
+
+
+def load_snapshot(catalog, *, max_age_days=None):
     """Lê e valida o snapshot JSON associado ao catálogo."""
     path = snapshot_path(catalog)
     if not path.exists():
@@ -40,6 +59,13 @@ def load_snapshot(catalog):
         )
     if not isinstance(payload["records"], list):
         raise SnapshotError("records deve ser uma lista.")
+    fetched_at = _fetched_at(payload["fetched_at"])
+    if max_age_days is not None:
+        age = datetime.now(timezone.utc) - fetched_at
+        if age > timedelta(days=max_age_days):
+            raise SnapshotError(
+                f"Snapshot com mais de {max_age_days} dias; atualize o arquivo antes de importar."
+            )
     declared = payload.get("sha256")
     if declared:
         digest = _records_digest(payload["records"])

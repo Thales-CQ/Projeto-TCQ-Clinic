@@ -1,3 +1,5 @@
+import uuid
+
 import pytest
 from flask_migrate import upgrade
 
@@ -7,7 +9,7 @@ from app.config import Config
 from app.extensions import db
 from app.models import (
     Permission, Profession, ProfessionalQualification, Profile,
-    RegistrationBody, Specialty, User,
+    RegistrationBody, Specialty, SystemSettings, User,
 )
 
 
@@ -365,3 +367,199 @@ def test_assignable_users_excludes_linked_and_inactive_users(app):
     assert "COMMON" in usernames
     assert "VINCULADO" not in usernames
     assert "INATIVO" not in usernames
+
+
+def _qualification_payload(app, profession_code="PSI", number="12345", **overrides):
+    profession_id = ids_by_code(app, Profession)[profession_code]
+    suffix = uuid.uuid4().hex[:8]
+    specialty_id = _seed_specialty(
+        app, profession_id, f"Especialidade {profession_code} {suffix}"
+    )
+    payload = {"specialty_id": specialty_id, "registration_number": number}
+    payload.update(overrides)
+    return payload
+
+
+def test_verification_state_cannot_be_set_by_professional_payload(app):
+    payload = create_payload(qualifications=[_qualification_payload(app,
+        verification_status="manually_verified", evidence_note="forjado",
+    )])
+    response = write(as_user(app, 1), "post", BASE, payload)
+    assert response.status_code == 400
+    assert "verification_status" in str(response.json)
+    with app.app_context():
+        assert ProfessionalQualification.query.filter_by(
+            verification_status="manually_verified"
+        ).count() == 0
+
+
+def _editable_qualification(qualification):
+    return {
+        field: qualification.get(field)
+        for field in (
+            "specialty_id", "registration_body_id", "registration_number", "uf",
+            "issue_date", "valid_until", "is_primary",
+        )
+    }
+
+
+def test_updating_qualifications_preserves_ids_and_verification(app):
+    qualification = _qualification_payload(app)
+    professional = create(app, qualifications=[qualification])
+    qualification_id = professional["qualifications"][0]["id"]
+
+    verified = write(as_user(app, 1), "post",
+                     f"/api/v1/qualifications/{qualification_id}/verify", {
+        "verification_status": "manually_verified",
+        "evidence_note": "Conferido no site do conselho.",
+    })
+    assert verified.status_code == 200, verified.json
+
+    updated = write(as_user(app, 1), "patch", BASE + f"/{professional['id']}", {
+        "full_name": "Ana Paula Silva",
+        "qualifications": [_editable_qualification(professional["qualifications"][0])],
+    })
+    assert updated.status_code == 200, updated.json
+    item = updated.json["professional"]["qualifications"][0]
+    assert item["id"] == qualification_id
+    assert item["verification_status"] == "manually_verified"
+
+
+def test_changing_registration_number_invalidates_manual_verification(app):
+    professional = create(app, qualifications=[_qualification_payload(app)])
+    item = professional["qualifications"][0]
+    qualification_id = item["id"]
+
+    verified = write(as_user(app, 1), "post",
+                     f"/api/v1/qualifications/{qualification_id}/verify", {
+        "verification_status": "manually_verified",
+        "evidence_note": "Conferido no site do conselho.",
+    })
+    assert verified.status_code == 200, verified.json
+
+    editable = _editable_qualification(item)
+    editable["registration_number"] = "99999"
+    updated = write(as_user(app, 1), "patch", BASE + f"/{professional['id']}", {
+        "qualifications": [editable],
+    })
+    assert updated.status_code == 200, updated.json
+    result = updated.json["professional"]["qualifications"][0]
+    assert result["id"] == qualification_id
+    assert result["registration_number"] == "99999"
+    assert result["verification_status"] != "manually_verified"
+    assert result["verified_at"] is None
+    with app.app_context():
+        qualification = db.session.get(ProfessionalQualification, qualification_id)
+        assert qualification.verified_by_user_id is None
+        assert qualification.evidence_note in (None, "")
+
+
+def test_inactive_specialty_link_is_preserved_on_update(app):
+    qualification = _qualification_payload(app, number=None)
+    professional = create(app, qualifications=[qualification])
+    specialty_id = professional["qualifications"][0]["specialty_id"]
+
+    status = write(as_user(app, 1), "patch", f"/api/v1/specialties/{specialty_id}/status",
+                   {"active": False})
+    assert status.status_code == 200
+
+    updated = write(as_user(app, 1), "patch", BASE + f"/{professional['id']}", {
+        "full_name": "Ana Maria Silva",
+        "qualifications": [_editable_qualification(professional["qualifications"][0])],
+    })
+    assert updated.status_code == 200, updated.json
+
+    other_specialty = _seed_specialty(app, ids_by_code(app, Profession)["PSI"], "Outra Inativa")
+    write(as_user(app, 1), "patch", f"/api/v1/specialties/{other_specialty}/status",
+          {"active": False})
+    new_link = write(as_user(app, 1), "patch", BASE + f"/{professional['id']}", {
+        "qualifications": [{"specialty_id": other_specialty, "registration_number": "999"}],
+    })
+    assert new_link.status_code == 400
+
+
+def test_registration_requirement_uses_qualifications_not_legacy_field(app):
+    medicine_id = ids_by_code(app, Profession)["MED"]
+    legacy_only = write(as_user(app, 1), "post", BASE, create_payload(
+        profession_id=medicine_id, registration_number="CRM/SP 11111",
+    ))
+    assert legacy_only.status_code == 400
+    assert legacy_only.json["code"] == "registration_required"
+
+    with_qualification = write(as_user(app, 1), "post", BASE, create_payload(
+        profession_id=medicine_id, registration_number=None,
+        qualifications=[_qualification_payload(app, "MED", "12345")],
+    ))
+    assert with_qualification.status_code == 201, with_qualification.json
+
+
+def test_master_setting_requires_registration_for_other_professions(app):
+    with app.app_context():
+        settings = SystemSettings.query.one()
+        settings.require_registration_master = True
+        db.session.commit()
+
+    denied = write(as_user(app, 1), "post", BASE, create_payload(registration_number=None))
+    assert denied.status_code == 400
+    assert denied.json["code"] == "registration_required"
+
+
+def test_profession_change_revalidates_registration(app):
+    professional = create(app, registration_number=None)
+    medicine_id = ids_by_code(app, Profession)["MED"]
+    denied = write(as_user(app, 1), "patch", BASE + f"/{professional['id']}", {
+        "profession_id": medicine_id,
+    })
+    assert denied.status_code == 400
+    assert denied.json["code"] == "registration_required"
+
+    allowed = write(as_user(app, 1), "patch", BASE + f"/{professional['id']}", {
+        "profession_id": medicine_id,
+        "qualifications": [_qualification_payload(app, "MED", "54321")],
+    })
+    assert allowed.status_code == 200, allowed.json
+
+
+def test_qualification_rejects_impossible_date(app):
+    payload = create_payload(qualifications=[_qualification_payload(
+        app, issue_date="2026-02-30",
+    )])
+    response = write(as_user(app, 1), "post", BASE, payload)
+    assert response.status_code == 400
+    assert "qualifications.0.issue_date" in response.json["errors"]
+
+
+def test_qualification_rejects_impossible_date_range(app):
+    payload = create_payload(qualifications=[_qualification_payload(
+        app, issue_date="2026-05-10", valid_until="2026-05-01",
+    )])
+    response = write(as_user(app, 1), "post", BASE, payload)
+    assert response.status_code == 400
+    assert "qualifications.0.valid_until" in response.json["errors"]
+
+
+def test_only_one_primary_qualification(app):
+    first = _qualification_payload(app, "PSI", "1111", is_primary=True)
+    second = _qualification_payload(app, "PSI", "2222", is_primary=True)
+    response = write(as_user(app, 1), "post", BASE, create_payload(
+        qualifications=[first, second],
+    ))
+    assert response.status_code == 400
+    assert "is_primary" in str(response.json)
+
+
+def test_duplicate_registration_without_body_is_rejected(app):
+    payload = create_payload(qualifications=[_qualification_payload(app, "PSI", "7777")])
+    assert write(as_user(app, 1), "post", BASE, payload).status_code == 201
+    duplicate = write(as_user(app, 1), "post", BASE, create_payload(
+        qualifications=[_qualification_payload(app, "PSI", "7777")],
+    ))
+    assert duplicate.status_code == 409
+    assert duplicate.json["code"] == "duplicate_registration"
+
+
+def test_search_matches_qualification_registration_number(app):
+    create(app, registration_number=None,
+           qualifications=[_qualification_payload(app, "PSI", " Abel-123 ")])
+    response = as_user(app, 1).get(BASE + "?search=abel")
+    assert response.json["total"] == 1

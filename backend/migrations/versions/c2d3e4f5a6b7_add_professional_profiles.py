@@ -65,8 +65,24 @@ def _tables(connection):
     return set(sa.inspect(connection).get_table_names())
 
 
+def _create_table(*args, **kwargs):
+    """DDL do MySQL não é transacional: uma falha pode deixar parte aplicada."""
+    kwargs.setdefault("if_not_exists", True)
+    op.create_table(*args, **kwargs)
+
+
+def _create_index(name, table_name, columns, **kwargs):
+    # `if_not_exists` do Alembic gera CREATE INDEX IF NOT EXISTS, inválido no MySQL.
+    existing = {
+        index["name"]
+        for index in sa.inspect(op.get_bind()).get_indexes(table_name)
+    }
+    if name not in existing:
+        op.create_index(name, table_name, columns, **kwargs)
+
+
 def _create_tables():
-    op.create_table(
+    _create_table(
         "professions",
         sa.Column("id", sa.Integer(), primary_key=True),
         sa.Column("name", sa.String(length=120), nullable=False),
@@ -79,10 +95,10 @@ def _create_tables():
         sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False,
                   server_default=sa.func.current_timestamp()),
     )
-    op.create_index("ix_professions_name", "professions", ["name"], unique=True)
-    op.create_index("ix_professions_code", "professions", ["code"], unique=True)
+    _create_index("ix_professions_name", "professions", ["name"], unique=True)
+    _create_index("ix_professions_code", "professions", ["code"], unique=True)
 
-    op.create_table(
+    _create_table(
         "registration_bodies",
         sa.Column("id", sa.Integer(), primary_key=True),
         sa.Column("profession_id", sa.Integer(),
@@ -95,10 +111,10 @@ def _create_tables():
         sa.Column("official_url", sa.String(length=500), nullable=True),
         sa.Column("active", sa.Boolean(), nullable=False, server_default=sa.true()),
     )
-    op.create_index("ix_registration_bodies_profession_id", "registration_bodies", ["profession_id"])
-    op.create_index("ix_registration_bodies_code", "registration_bodies", ["code"])
+    _create_index("ix_registration_bodies_profession_id", "registration_bodies", ["profession_id"])
+    _create_index("ix_registration_bodies_code", "registration_bodies", ["code"])
 
-    op.create_table(
+    _create_table(
         "reference_catalogs",
         sa.Column("id", sa.Integer(), primary_key=True),
         sa.Column("type", sa.String(length=40), nullable=False),
@@ -115,10 +131,10 @@ def _create_tables():
         sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False,
                   server_default=sa.func.current_timestamp()),
     )
-    op.create_index("ix_reference_catalogs_type", "reference_catalogs", ["type"])
-    op.create_index("ix_reference_catalogs_name", "reference_catalogs", ["name"], unique=True)
+    _create_index("ix_reference_catalogs_type", "reference_catalogs", ["type"])
+    _create_index("ix_reference_catalogs_name", "reference_catalogs", ["name"], unique=True)
 
-    op.create_table(
+    _create_table(
         "reference_catalog_items",
         sa.Column("id", sa.Integer(), primary_key=True),
         sa.Column("catalog_id", sa.Integer(),
@@ -130,9 +146,9 @@ def _create_tables():
                   server_default=sa.func.current_timestamp()),
         sa.UniqueConstraint("catalog_id", "source_key", name="uq_reference_catalog_items_key"),
     )
-    op.create_index("ix_reference_catalog_items_catalog_id", "reference_catalog_items", ["catalog_id"])
+    _create_index("ix_reference_catalog_items_catalog_id", "reference_catalog_items", ["catalog_id"])
 
-    op.create_table(
+    _create_table(
         "specialties",
         sa.Column("id", sa.Integer(), primary_key=True),
         sa.Column("profession_id", sa.Integer(), sa.ForeignKey("professions.id"), nullable=False),
@@ -148,10 +164,10 @@ def _create_tables():
                   server_default=sa.func.current_timestamp()),
         sa.UniqueConstraint("profession_id", "code", name="uq_specialties_profession_code"),
     )
-    op.create_index("ix_specialties_profession_id", "specialties", ["profession_id"])
-    op.create_index("ix_specialties_name", "specialties", ["name"])
+    _create_index("ix_specialties_profession_id", "specialties", ["profession_id"])
+    _create_index("ix_specialties_name", "specialties", ["name"])
 
-    op.create_table(
+    _create_table(
         "professional_qualifications",
         sa.Column("id", sa.Integer(), primary_key=True),
         sa.Column("professional_id", sa.Integer(),
@@ -183,9 +199,9 @@ def _create_tables():
         ("ix_professional_qualifications_registration_body_id", ["registration_body_id"]),
         ("ix_professional_qualifications_verification_status", ["verification_status"]),
     ):
-        op.create_index(name, "professional_qualifications", cols)
+        _create_index(name, "professional_qualifications", cols)
 
-    op.create_table(
+    _create_table(
         "system_settings",
         sa.Column("id", sa.Integer(), primary_key=True),
         sa.Column("require_registration_master", sa.Boolean(), nullable=False,
@@ -268,27 +284,73 @@ def _seed(connection):
 
 def upgrade():
     connection = op.get_bind()
-    existing = _tables(connection)
-
-    if "professions" not in existing:
-        _create_tables()
+    # Cada DDL é condicional para que um deploy interrompido possa ser retomado.
+    _create_tables()
 
     # professionals.registration_number deixa de ser obrigatório e globalmente único.
-    columns = {c["name"] for c in sa.inspect(connection).get_columns("professionals")}
-    indexes = {i["name"]: i for i in sa.inspect(connection).get_indexes("professionals")}
-    with op.batch_alter_table("professionals", schema=None) as batch_op:
-        if "ix_professionals_registration_number" in indexes:
-            batch_op.drop_index("ix_professionals_registration_number")
-        if "profession_id" not in columns:
-            batch_op.add_column(sa.Column("profession_id", sa.Integer(), nullable=True))
-            batch_op.create_foreign_key(
-                "fk_professionals_profession_id", "professions",
-                ["profession_id"], ["id"],
-            )
-        batch_op.alter_column(
-            "registration_number", existing_type=sa.String(length=40), nullable=True
+    # No SQLite o UNIQUE da versão anterior vira um índice automático que o
+    # Alembic não consegue remover por nome; copy_from recria a tabela sem ele.
+    inspector = sa.inspect(connection)
+    columns = {c["name"] for c in inspector.get_columns("professionals")}
+    indexes = {i["name"]: i for i in inspector.get_indexes("professionals")}
+    if connection.dialect.name == "sqlite":
+        copy_table = sa.Table(
+            "professionals", sa.MetaData(),
+            sa.Column("id", sa.Integer(), primary_key=True),
+            sa.Column("registration_number", sa.String(length=40), nullable=True),
+            sa.Column("full_name", sa.String(length=120), nullable=False),
+            sa.Column("phone", sa.String(length=20), nullable=True),
+            sa.Column("email", sa.String(length=254), nullable=True),
+            sa.Column(
+                "user_id", sa.Integer(), sa.ForeignKey("users.id"),
+                nullable=True,
+            ),
+            sa.Column("is_active", sa.Boolean(), nullable=False,
+                      server_default=sa.true()),
+            sa.Column("created_at", sa.DateTime(timezone=True), nullable=False,
+                      server_default=sa.func.current_timestamp()),
+            sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False,
+                      server_default=sa.func.current_timestamp()),
+            sa.Index("ix_professionals_user_id", "user_id", unique=True),
         )
-    op.create_index(
+        with op.batch_alter_table(
+            "professionals", schema=None, copy_from=copy_table, recreate="always",
+        ) as batch_op:
+            if "profession_id" not in columns:
+                batch_op.add_column(sa.Column("profession_id", sa.Integer(), nullable=True))
+                batch_op.create_foreign_key(
+                    "fk_professionals_profession_id", "professions",
+                    ["profession_id"], ["id"],
+                )
+    else:
+        # No MySQL o mesmo UNIQUE aparece como índice e como constraint: remover
+        # pelos dois nomes geraria um DROP duplicado. Cada objeto é removido uma vez.
+        registration_indexes = [
+            name for name, index in indexes.items()
+            if index.get("column_names") == ["registration_number"]
+        ]
+        unique_constraints = [
+            constraint["name"]
+            for constraint in inspector.get_unique_constraints("professionals")
+            if constraint.get("column_names") == ["registration_number"]
+            and constraint.get("name")
+            and constraint["name"] not in registration_indexes
+        ]
+        with op.batch_alter_table("professionals", schema=None) as batch_op:
+            for name in dict.fromkeys(registration_indexes):
+                batch_op.drop_index(name)
+            for name in dict.fromkeys(unique_constraints):
+                batch_op.drop_constraint(name, type_="unique")
+            if "profession_id" not in columns:
+                batch_op.add_column(sa.Column("profession_id", sa.Integer(), nullable=True))
+                batch_op.create_foreign_key(
+                    "fk_professionals_profession_id", "professions",
+                    ["profession_id"], ["id"],
+                )
+            batch_op.alter_column(
+                "registration_number", existing_type=sa.String(length=40), nullable=True
+            )
+    _create_index(
         "ix_professionals_registration_number", "professionals",
         ["registration_number"], unique=False,
     )
@@ -311,22 +373,49 @@ def downgrade():
             "DELETE FROM permissions WHERE id IN :ids"
         ).bindparams(sa.bindparam("ids", expanding=True)), {"ids": ids})
 
-    op.drop_index("ix_professionals_registration_number", table_name="professionals")
+    existing = _tables(connection)
+
+    # O schema anterior exigia registro único e não nulo. A versão nova permite
+    # nulos e repetições, então o downgrade precisa normalizar antes de voltar.
+    rows = connection.execute(sa.text(
+        "SELECT id, registration_number FROM professionals ORDER BY id"
+    )).all()
+    used = set()
+    for professional_id, registration_number in rows:
+        base = registration_number or f"SEM REGISTRO {professional_id}"
+        candidate = base[:40]
+        suffix = 0
+        while candidate in used:
+            suffix += 1
+            marker = f"-{suffix}"
+            candidate = f"{base[:40 - len(marker)]}{marker}"
+        used.add(candidate)
+        if candidate != registration_number:
+            connection.execute(sa.text(
+                "UPDATE professionals SET registration_number = :value WHERE id = :id"
+            ), {"value": candidate, "id": professional_id})
+
+    indexes = {i["name"] for i in sa.inspect(connection).get_indexes("professionals")}
+    if "ix_professionals_registration_number" in indexes:
+        op.drop_index("ix_professionals_registration_number", table_name="professionals")
+    foreign_keys = {fk["name"] for fk in sa.inspect(connection).get_foreign_keys("professionals")}
     with op.batch_alter_table("professionals", schema=None) as batch_op:
         batch_op.alter_column(
             "registration_number", existing_type=sa.String(length=40), nullable=False
         )
-        batch_op.drop_constraint("fk_professionals_profession_id", type_="foreignkey")
-        batch_op.drop_column("profession_id")
-    op.create_index(
+        if "fk_professionals_profession_id" in foreign_keys:
+            batch_op.drop_constraint("fk_professionals_profession_id", type_="foreignkey")
+        if "profession_id" in {c["name"] for c in sa.inspect(connection).get_columns("professionals")}:
+            batch_op.drop_column("profession_id")
+    _create_index(
         "ix_professionals_registration_number", "professionals",
         ["registration_number"], unique=True,
     )
 
-    op.drop_table("system_settings")
-    op.drop_table("professional_qualifications")
-    op.drop_table("specialties")
-    op.drop_table("reference_catalog_items")
-    op.drop_table("reference_catalogs")
-    op.drop_table("registration_bodies")
-    op.drop_table("professions")
+    for table in (
+        "system_settings", "professional_qualifications", "specialties",
+        "reference_catalog_items", "reference_catalogs", "registration_bodies",
+        "professions",
+    ):
+        if table in existing:
+            op.drop_table(table)

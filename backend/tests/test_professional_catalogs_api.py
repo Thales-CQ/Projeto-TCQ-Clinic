@@ -31,6 +31,9 @@ def app(monkeypatch, tmp_path):
     app.config["TESTING"] = True
     with app.app_context():
         upgrade()
+        # Os snapshots versionados são amostras com data fixa; a política de
+        # validade é exercitada em test_reference_catalog_service.py.
+        SystemSettings.query.one().snapshot_max_age_days = 36500
         admin = User(username="admin", is_admin=True)
         admin.set_password("test-password-123")
         db.session.add(admin)
@@ -62,6 +65,18 @@ def get(app, path, user_id=1):
     with cl.session_transaction() as session:
         session["user_id"] = user_id
     return cl.get(path)
+
+
+def grant(app, user_id, *codes_to_grant):
+    with app.app_context():
+        user = db.session.get(User, user_id)
+        profile = Profile(name=f"Permissões catálogos {user_id}")
+        db.session.add(profile)
+        profile.permissions = Permission.query.filter(
+            Permission.code.in_(codes_to_grant)
+        ).all()
+        user.profiles.append(profile)
+        db.session.commit()
 
 
 def codes(app):
@@ -146,6 +161,7 @@ def _seed_qualification(app, status="pending"):
         qualification = ProfessionalQualification(
             professional=professional,
             specialty=specialty,
+            registration_number="12345",
             verification_status=status,
         )
         db.session.add(qualification)
@@ -167,6 +183,8 @@ def test_manual_verification_requires_evidence(app):
     })
     assert ok.status_code == 200
     assert ok.json["verification_status"] == "manually_verified"
+    assert ok.json["verified_at"]
+    assert ok.json["evidence_note"] == "Conferido no site do conselho em 20/11/2026."
     with app.app_context():
         qualification = db.session.get(ProfessionalQualification, qualification_id)
         assert qualification.verified_by_user_id == 1
@@ -225,3 +243,107 @@ def test_system_settings_get_and_update(app):
     assert updated.json["settings"]["require_registration_master"] is True
     with app.app_context():
         assert SystemSettings.query.one().snapshot_max_age_days == 30
+
+
+def test_system_settings_get_falls_back_without_stored_row(app):
+    with app.app_context():
+        SystemSettings.query.delete()
+        db.session.commit()
+
+    response = get(app, "/api/v1/system-settings")
+    assert response.status_code == 200
+    assert response.json["settings"]["require_registration_master"] is False
+    assert response.json["settings"]["snapshot_max_age_days"] == 90
+    assert response.json["settings"]["updated_at"] is None
+
+
+def test_verification_rejects_invalid_status_and_non_string(app):
+    qualification_id = _seed_qualification(app)
+    invalid = write(app, "post", f"/api/v1/qualifications/{qualification_id}/verify", {
+        "verification_status": ["manually_verified"],
+    })
+    assert invalid.status_code == 400
+    assert "verification_status" in invalid.json["errors"]
+
+    forbidden = write(app, "post", f"/api/v1/qualifications/{qualification_id}/verify", {
+        "verification_status": "format_ok",
+    })
+    assert forbidden.status_code == 400
+
+
+def test_local_snapshot_refresh_is_additive(app):
+    with app.app_context():
+        catalog_id = ReferenceCatalog.query.filter_by(type="diagnoses").one().id
+
+    dry = write(app, "post", f"/api/v1/reference-catalogs/{catalog_id}/refresh", {
+        "source": "local", "dry_run": True,
+    })
+    assert dry.status_code == 200, dry.json
+    assert dry.json["report"]["added_count"] == 5
+    assert dry.json["provenance"]["file"] == "cid-10-datasus.json"
+
+    applied = write(app, "post", f"/api/v1/reference-catalogs/{catalog_id}/refresh", {
+        "source": "local", "dry_run": False,
+    })
+    assert applied.status_code == 200
+    assert applied.json["result"]["added_count"] == 5
+
+    again = write(app, "post", f"/api/v1/reference-catalogs/{catalog_id}/refresh", {
+        "source": "local", "dry_run": False,
+    })
+    assert again.json["result"]["added_count"] == 0
+    assert again.json["result"]["unchanged_count"] == 5
+
+
+def test_catalog_configuration_validates_identity_key_and_field_map(app):
+    with app.app_context():
+        catalog_id = ReferenceCatalog.query.filter_by(type="diagnoses").one().id
+
+    empty_key = write(app, "put", f"/api/v1/reference-catalogs/{catalog_id}/configuration",
+                      {"identity_key": "  "})
+    assert empty_key.status_code == 400
+    assert "identity_key" in empty_key.json["errors"]
+
+    bad_map = write(app, "put", f"/api/v1/reference-catalogs/{catalog_id}/configuration",
+                    {"field_map": {"code": 123}})
+    assert bad_map.status_code == 400
+    assert "field_map" in bad_map.json["errors"]
+
+    null_active = write(app, "put", f"/api/v1/reference-catalogs/{catalog_id}/configuration",
+                        {"active": None})
+    assert null_active.status_code == 400
+    assert "active" in null_active.json["errors"]
+
+
+def test_specialty_profession_change_blocked_when_linked(app):
+    qualification_id = _seed_qualification(app)
+    with app.app_context():
+        specialty_id = db.session.get(ProfessionalQualification, qualification_id).specialty_id
+    response = write(app, "patch", f"/api/v1/specialties/{specialty_id}", {
+        "profession_id": codes(app)["MED"],
+    })
+    assert response.status_code == 409
+    assert response.json["code"] == "specialty_in_use"
+
+
+def test_unauthenticated_write_returns_401_before_csrf(app):
+    response = client(app).put("/api/v1/system-settings", json={
+        "require_registration_master": True,
+    })
+    assert response.status_code == 401
+
+
+def test_catalog_permissions_are_enforced(app):
+    with app.app_context():
+        user = User(username="catalogo", is_admin=False)
+        user.set_password("test-password-123")
+        db.session.add(user)
+        db.session.commit()
+        user_id = user.id
+    grant(app, user_id, "reference_catalogs.view")
+
+    assert get(app, "/api/v1/reference-catalogs", user_id).status_code == 200
+    denied = write(app, "put", "/api/v1/system-settings", {
+        "require_registration_master": True,
+    }, user_id=user_id)
+    assert denied.status_code == 403

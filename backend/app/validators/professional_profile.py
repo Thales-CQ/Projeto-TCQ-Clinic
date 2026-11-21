@@ -139,12 +139,12 @@ def validate_specialty(data, partial=False):
 
 
 def validate_qualification(data, partial=False):
-    def verification(value):
-        if value not in VERIFICATION_STATUSES:
-            raise ValueError("verification_status inválido.")
-        return value
+    """Campos editáveis da qualificação.
 
-    return _validate(data, partial, {
+    Estado de verificação, autor, evidência e chave de catálogo são controlados
+    pelo servidor e nunca aceitos no payload de cadastro/edição de profissional.
+    """
+    normalized, errors = _validate(data, partial, {
         "professional_id": (lambda v: _positive_int(v, "professional_id"), False),
         "specialty_id": (lambda v: _positive_int(v, "specialty_id", required=True), True),
         "registration_body_id": (lambda v: _positive_int(v, "registration_body_id"), False),
@@ -153,9 +153,26 @@ def validate_qualification(data, partial=False):
         "issue_date": (lambda v: _date(v, "issue_date"), False),
         "valid_until": (lambda v: _date(v, "valid_until"), False),
         "is_primary": (lambda v: _bool(v, "is_primary"), False),
-        "verification_status": (verification, False),
+    })
+    issue = normalized.get("issue_date")
+    valid_until = normalized.get("valid_until")
+    if issue and valid_until and valid_until < issue:
+        errors["valid_until"] = "A validade não pode ser anterior à data de emissão."
+    return normalized, errors
+
+
+def validate_verification(data):
+    """Payload da conferência manual de registro."""
+    def status(value):
+        if not isinstance(value, str) or value not in {
+            "manually_verified", "divergent", "inactive", "pending",
+        }:
+            raise ValueError("verification_status inválido.")
+        return value
+
+    return _validate(data, False, {
+        "verification_status": (status, True),
         "evidence_note": (lambda v: _text(v, "evidence_note", 500), False),
-        "catalog_key": (lambda v: _text(v, "catalog_key", 120), False),
     })
 
 

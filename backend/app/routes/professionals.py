@@ -1,3 +1,5 @@
+import re
+
 from flask import Blueprint, current_app, jsonify, request
 from sqlalchemy import or_, select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
@@ -10,6 +12,7 @@ from app.models import (
     ProfessionalQualification,
     RegistrationBody,
     Specialty,
+    SystemSettings,
     User,
 )
 from app.patient_search import normalize_patient_search, normalized_patient_column
@@ -20,7 +23,6 @@ from app.validators.professional_profile import validate_qualification
 
 
 professionals_bp = Blueprint("professionals", __name__)
-professionals_bp.before_request(protect_csrf)
 
 
 @professionals_bp.errorhandler(SQLAlchemyError)
@@ -38,6 +40,10 @@ def require_authentication():
     if resolve_active_user() is None:
         return jsonify({"error": "Não autenticado."}), 401
     return None
+
+
+# Registrado depois da autenticação: sessão inválida responde 401 antes do CSRF.
+professionals_bp.before_request(protect_csrf)
 
 
 @professionals_bp.after_request
@@ -123,16 +129,62 @@ def _reject_unknown_fields(data, allowed):
     return None
 
 
-def _resolve_profession(profession_id):
+QUALIFICATION_WRITE_FIELDS = frozenset({
+    "specialty_id", "registration_body_id", "registration_number", "uf",
+    "issue_date", "valid_until", "is_primary",
+})
+
+
+def _current_settings():
+    return SystemSettings.query.order_by(SystemSettings.id).first() or SystemSettings(
+        require_registration_master=False, snapshot_max_age_days=90,
+    )
+
+
+def _registration_required(profession, settings=None):
+    settings = settings if settings is not None else _current_settings()
+    return bool(profession.registration_required or settings.require_registration_master)
+
+
+VERIFICATION_RESET_FIELDS = frozenset({
+    "registration_body_id", "registration_number", "uf", "issue_date", "valid_until",
+})
+
+
+def _reset_verification(qualification, status):
+    """Remove a conferência manual quando o registro conferido deixa de existir."""
+    qualification.verification_status = status
+    qualification.verified_by_user_id = None
+    qualification.verified_at = None
+    qualification.evidence_note = None
+
+
+def _initial_verification_status(body, number, required):
+    """Classifica o formato sem nunca afirmar validade conferida externamente."""
+    if not number:
+        return "not_informed" if required else "not_required"
+    if body is not None and body.number_pattern:
+        try:
+            if re.fullmatch(body.number_pattern, number):
+                return "format_ok"
+        except re.error:
+            current_app.logger.warning("Padrão de registro inválido: %s", body.number_pattern)
+    return "pending"
+
+
+def _resolve_profession(profession_id, *, allow_inactive=False):
     profession = db.session.get(Profession, profession_id)
     if profession is None:
         return None, (jsonify({"error": "Profissão informada não encontrada."}), 400)
-    if not profession.active:
+    if not profession.active and not allow_inactive:
         return None, (jsonify({"error": "Não é permitido vincular profissão inativa."}), 400)
     return profession, None
 
 
-def _resolve_qualifications(raw, profession, exclude_professional_id=None):
+def _resolve_qualifications(
+    raw, profession, *, exclude_professional_id=None, existing_specialty_ids=None,
+    settings=None,
+):
     """Valida o bloco de qualificações e resolve especialidade/conselho."""
     if raw is None:
         return [], None
@@ -142,9 +194,27 @@ def _resolve_qualifications(raw, profession, exclude_professional_id=None):
             "errors": {"qualifications": "qualifications deve ser uma lista."},
         }), 400)
 
+    settings = settings if settings is not None else _current_settings()
+    required = _registration_required(profession, settings)
+    existing_specialty_ids = existing_specialty_ids or set()
     resolved = []
     seen_specialties = set()
+    seen_registrations = set()
+    primary_count = 0
+
     for index, item in enumerate(raw):
+        if not isinstance(item, dict):
+            return None, (jsonify({
+                "error": "Dados inválidos.",
+                "errors": {f"qualifications.{index}": "Informe um objeto."},
+            }), 400)
+        unknown = sorted(set(item) - QUALIFICATION_WRITE_FIELDS)
+        if unknown:
+            return None, (jsonify({
+                "error": "Campos não permitidos.",
+                "fields": [f"qualifications.{index}.{field}" for field in unknown],
+            }), 400)
+
         normalized, errors = validate_qualification(item)
         prefixed = {f"qualifications.{index}.{field}": message
                     for field, message in errors.items()}
@@ -179,7 +249,7 @@ def _resolve_qualifications(raw, profession, exclude_professional_id=None):
                         "A especialidade não pertence à profissão informada."
                 },
             }), 400)
-        if not specialty.active:
+        if not specialty.active and specialty_id not in existing_specialty_ids:
             return None, (jsonify({
                 "error": "Dados inválidos.",
                 "errors": {
@@ -202,59 +272,150 @@ def _resolve_qualifications(raw, profession, exclude_professional_id=None):
                 }), 400)
 
         number = normalized.get("registration_number")
-        if body_id is not None and number:
-            duplicate = db.session.execute(
-                select(ProfessionalQualification).where(
-                    ProfessionalQualification.registration_body_id == body_id,
-                    ProfessionalQualification.registration_number == number,
+        uf = normalized.get("uf")
+        if number:
+            identity = (body_id, number, uf)
+            if identity in seen_registrations:
+                return None, (jsonify({
+                    "error": "Registro duplicado no mesmo profissional.",
+                    "code": "duplicate_registration",
+                }), 409)
+            seen_registrations.add(identity)
+            duplicate_query = ProfessionalQualification.query.where(
+                ProfessionalQualification.registration_number == number,
+            )
+            if body_id is None:
+                duplicate_query = duplicate_query.where(
+                    ProfessionalQualification.registration_body_id.is_(None)
                 )
-            ).scalars().first()
-            if duplicate is not None and duplicate.professional_id != exclude_professional_id:
+            else:
+                duplicate_query = duplicate_query.where(
+                    ProfessionalQualification.registration_body_id == body_id
+                )
+            if uf:
+                duplicate_query = duplicate_query.where(ProfessionalQualification.uf == uf)
+            if exclude_professional_id is not None:
+                duplicate_query = duplicate_query.where(
+                    ProfessionalQualification.professional_id != exclude_professional_id
+                )
+            if duplicate_query.first() is not None:
                 return None, (jsonify({
                     "error": "Registro já cadastrado para este conselho.",
                     "code": "duplicate_registration",
                 }), 409)
 
-        resolved.append((normalized, specialty, body))
+        if normalized.get("is_primary"):
+            primary_count += 1
+            if primary_count > 1:
+                return None, (jsonify({
+                    "error": "Dados inválidos.",
+                    "errors": {
+                        f"qualifications.{index}.is_primary":
+                            "Informe apenas uma qualificação principal."
+                    },
+                }), 400)
+
+        resolved.append({
+            "normalized": normalized,
+            "specialty": specialty,
+            "body": body,
+            "verification_status": _initial_verification_status(body, number, required),
+        })
     return resolved, None
 
 
-def _check_registration_requirement(profession, registration_number, qualifications):
-    has_registration = bool(registration_number) or any(
-        item[0].get("registration_number") for item in qualifications
+def _resolved_existing(professional, profession, settings):
+    """Qualificações já vinculadas, usadas quando o payload não as reenvia."""
+    resolved = []
+    for qualification in professional.qualifications:
+        specialty = qualification.specialty
+        if specialty is None or specialty.profession_id != profession.id:
+            return None, (jsonify({
+                "error": "As qualificações atuais não pertencem à profissão informada. "
+                         "Atualize as qualificações para trocar de profissão.",
+                "code": "qualification_profession_mismatch",
+            }), 400)
+        normalized = {
+            "registration_number": qualification.registration_number,
+            "uf": qualification.uf,
+            "issue_date": qualification.issue_date,
+            "valid_until": qualification.valid_until,
+            "is_primary": qualification.is_primary,
+        }
+        resolved.append({
+            "normalized": normalized,
+            "specialty": specialty,
+            "body": qualification.registration_body,
+            "verification_status": qualification.verification_status,
+        })
+    return resolved, None
+
+
+def _check_registration_requirement(profession, qualifications, settings=None):
+    required = _registration_required(profession, settings)
+    has_registration = any(
+        item["normalized"].get("registration_number") for item in qualifications
     )
-    if profession.registration_required and not has_registration:
+    if required and not has_registration:
         return jsonify({
             "error": "Registro profissional é obrigatório para esta profissão.",
             "code": "registration_required",
-            "fields": ["registration_number"],
+            "errors": {
+                "qualifications": "Informe o número de registro em pelo menos uma qualificação."
+            },
+            "fields": ["qualifications"],
         }), 400
     return None
 
 
 def _apply_qualifications(professional, resolved, existing=None):
-    """Substitui as qualificações preservando a verificação já registrada."""
+    """Atualiza as qualificações no lugar, preservando ID e verificação."""
     previous = {
         item.specialty_id: item for item in (existing or professional.qualifications)
     }
-    professional.qualifications.clear()
-    for normalized, specialty, body in resolved:
-        qualification = ProfessionalQualification(
-            specialty=specialty,
-            registration_body=body,
-            professional=professional,
-        )
+    desired = set()
+    for entry in resolved:
+        specialty = entry["specialty"]
+        desired.add(specialty.id)
         old = previous.get(specialty.id)
-        for field, value in normalized.items():
-            if field in {"specialty_id", "registration_body_id"}:
-                continue
-            setattr(qualification, field, value)
+        old_values = None
         if old is not None:
-            qualification.verification_status = old.verification_status
-            qualification.verified_by_user_id = old.verified_by_user_id
-            qualification.verified_at = old.verified_at
-            qualification.evidence_note = old.evidence_note
+            old_values = {
+                "registration_body_id": old.registration_body_id,
+                **{
+                    field: getattr(old, field)
+                    for field in VERIFICATION_RESET_FIELDS
+                    if field != "registration_body_id"
+                },
+            }
+        qualification = old or ProfessionalQualification(
+            specialty=specialty, professional=professional,
+        )
+        qualification.registration_body = entry["body"]
+        for field, value in entry["normalized"].items():
+            setattr(qualification, field, value)
+        if old is None:
+            qualification.verification_status = entry["verification_status"]
+        else:
+            new_values = {
+                "registration_body_id": (
+                    entry["body"].id if entry["body"] is not None else None
+                ),
+                **{
+                    field: value for field, value in entry["normalized"].items()
+                    if field in VERIFICATION_RESET_FIELDS
+                },
+            }
+            registration_changed = any(
+                old_values[field] != value for field, value in new_values.items()
+            )
+            if registration_changed:
+                _reset_verification(qualification, entry["verification_status"])
         db.session.add(qualification)
+
+    for specialty_id, qualification in previous.items():
+        if specialty_id not in desired:
+            db.session.delete(qualification)
 
 
 def _resolve_user_link(user_id, *, exclude_id=None):
@@ -362,28 +523,39 @@ def update_professional(professional_id):
     if not normalized and "is_active" not in data and "qualifications" not in data:
         return jsonify({"error": "Informe ao menos um campo para atualizar."}), 400
 
+    settings = _current_settings()
     profession = professional.profession
+    profession_changed = "profession_id" in normalized and (
+        normalized["profession_id"] != professional.profession_id
+    )
     if "profession_id" in normalized:
-        profession, error = _resolve_profession(normalized["profession_id"])
+        profession, error = _resolve_profession(
+            normalized["profession_id"],
+            allow_inactive=not profession_changed,
+        )
         if error is not None:
             return error
+    if profession is None:
+        return jsonify({
+            "error": "Dados inválidos.",
+            "errors": {"profession_id": "Selecione a profissão deste profissional."},
+        }), 400
 
     previous_qualifications = list(professional.qualifications)
-    resolved = []
     if "qualifications" in data:
         resolved, error = _resolve_qualifications(
-            data["qualifications"], profession, exclude_professional_id=professional.id
+            data["qualifications"], profession,
+            exclude_professional_id=professional.id,
+            existing_specialty_ids={item.specialty_id for item in previous_qualifications},
+            settings=settings,
         )
-        if error is not None:
-            return error
+    else:
+        resolved, error = _resolved_existing(professional, profession, settings)
+    if error is not None:
+        return error
 
-    registration_number = normalized.get(
-        "registration_number", professional.registration_number
-    )
-    if "qualifications" in data:
-        error = _check_registration_requirement(
-            profession, registration_number, resolved
-        )
+    if profession_changed or "qualifications" in data:
+        error = _check_registration_requirement(profession, resolved, settings)
         if error is not None:
             return error
 
@@ -440,6 +612,10 @@ def list_professionals():
             normalized_patient_column(Professional.full_name).like(search_pattern),
             normalized_patient_column(Professional.registration_number).like(search_pattern),
             normalized_patient_column(Professional.phone).like(search_pattern),
+            Professional.qualifications.any(
+                normalized_patient_column(ProfessionalQualification.registration_number)
+                .like(search_pattern)
+            ),
         ))
 
     pagination = query.order_by(
@@ -472,17 +648,18 @@ def create_professional():
     if errors:
         return jsonify({"error": "Dados inválidos.", "errors": errors}), 400
 
+    settings = _current_settings()
     profession, error = _resolve_profession(normalized["profession_id"])
     if error is not None:
         return error
 
-    resolved, error = _resolve_qualifications(data.get("qualifications"), profession)
+    resolved, error = _resolve_qualifications(
+        data.get("qualifications"), profession, settings=settings
+    )
     if error is not None:
         return error
 
-    error = _check_registration_requirement(
-        profession, normalized.get("registration_number"), resolved
-    )
+    error = _check_registration_requirement(profession, resolved, settings)
     if error is not None:
         return error
 

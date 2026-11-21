@@ -25,11 +25,14 @@ from app.reference_catalog_service import (
     summarize_report,
 )
 from app.security import protect_csrf, resolve_active_user
-from app.validators.professional_profile import validate_specialty
+from app.validators.professional_profile import (
+    validate_catalog,
+    validate_specialty,
+    validate_verification,
+)
 
 
 catalogs_bp = Blueprint("professional_catalogs", __name__)
-catalogs_bp.before_request(protect_csrf)
 
 
 @catalogs_bp.errorhandler(SQLAlchemyError)
@@ -47,6 +50,10 @@ def require_authentication():
     if resolve_active_user() is None:
         return jsonify({"error": "Não autenticado."}), 401
     return None
+
+
+# Registrado depois da autenticação: sessão inválida responde 401 antes do CSRF.
+catalogs_bp.before_request(protect_csrf)
 
 
 @catalogs_bp.after_request
@@ -257,6 +264,13 @@ def update_specialty(specialty_id):
     profession_id = normalized.get("profession_id", specialty.profession_id)
     if db.session.get(Profession, profession_id) is None:
         return jsonify({"error": "Profissão informada não encontrada."}), 400
+    linked = ProfessionalQualification.query.filter_by(specialty_id=specialty.id).first()
+    if profession_id != specialty.profession_id and linked is not None:
+        return jsonify({
+            "error": "Não é possível trocar a profissão de uma especialidade já vinculada "
+                     "a profissionais. Cadastre uma especialidade na nova profissão.",
+            "code": "specialty_in_use",
+        }), 409
     code = normalized.get("code", specialty.code)
     if _duplicated_specialty(profession_id, code, exclude_id=specialty.id):
         return jsonify({"error": "Especialidade já cadastrada para esta profissão."}), 409
@@ -293,21 +307,35 @@ def verify_qualification(qualification_id):
     data, error = _json_object()
     if error is not None:
         return error
-    status = data.get("verification_status")
-    if status not in {"manually_verified", "divergent", "inactive", "pending"}:
-        return jsonify({"error": "verification_status inválido."}), 400
-    if status == "manually_verified" and not str(data.get("evidence_note") or "").strip():
+    normalized, errors = validate_verification(data)
+    error = _apply_errors(normalized, errors)
+    if error is not None:
+        return error
+    status = normalized["verification_status"]
+    evidence = normalized.get("evidence_note")
+    if status == "manually_verified" and not evidence:
         return jsonify({
             "error": "Dados inválidos.",
             "errors": {"evidence_note": "Informe a evidência da conferência manual."},
         }), 400
+    if status == "manually_verified" and not qualification.registration_number:
+        return jsonify({
+            "error": "Dados inválidos.",
+            "errors": {"registration_number": "Informe o número do registro antes de conferir."},
+        }), 400
 
     qualification.verification_status = status
-    qualification.evidence_note = (data.get("evidence_note") or "").strip() or None
+    # Evidência não informada preserva o histórico da conferência anterior.
+    if evidence is not None or status in {"manually_verified", "divergent"}:
+        qualification.evidence_note = evidence
     qualification.verified_by_user_id = resolve_active_user().id
     qualification.verified_at = datetime.now(timezone.utc)
     db.session.commit()
-    return jsonify({"verification_status": qualification.verification_status})
+    return jsonify({
+        "verification_status": qualification.verification_status,
+        "verified_at": qualification.verified_at.isoformat(),
+        "evidence_note": qualification.evidence_note,
+    })
 
 
 # --- Catálogos de referência ------------------------------------------------
@@ -351,17 +379,41 @@ def configure_reference_catalog(catalog_id):
         return jsonify({"error": "Campos não permitidos.", "fields": unknown}), 400
     if data.get("merge_strategy", catalog.merge_strategy) != "add_missing":
         return jsonify({"error": "Somente a estratégia add_missing é suportada."}), 400
-    field_map = data.get("field_map", catalog.field_map)
-    if field_map is not None and not isinstance(field_map, dict):
-        return jsonify({"error": "field_map deve ser um objeto."}), 400
-    for field in ("source_url", "identity_key"):
-        if field in data and data[field] is not None and not isinstance(data[field], str):
-            return jsonify({
-                "error": "Dados inválidos.", "errors": {field: "deve ser texto."},
-            }), 400
     if "active" in data and type(data["active"]) is not bool:
-        return jsonify({"error": "active deve ser booleano."}), 400
-    for field, value in data.items():
+        return jsonify({
+            "error": "Dados inválidos.",
+            "errors": {"active": "active deve ser verdadeiro ou falso."},
+        }), 400
+
+    candidate = {
+        "identity_key": data.get("identity_key", catalog.identity_key),
+        "source_url": data.get("source_url", catalog.source_url),
+        "active": data.get("active", catalog.active),
+    }
+    normalized, errors = validate_catalog(candidate, partial=True)
+    error = _apply_errors(normalized, errors)
+    if error is not None:
+        return error
+    if not normalized.get("identity_key", "").strip():
+        return jsonify({
+            "error": "Dados inválidos.",
+            "errors": {"identity_key": "Informe a chave de identificação."},
+        }), 400
+
+    field_map = data.get("field_map", catalog.field_map)
+    if field_map is not None:
+        if not isinstance(field_map, dict) or any(
+            not isinstance(key, str) or not isinstance(value, str)
+            for key, value in field_map.items()
+        ):
+            return jsonify({
+                "error": "Dados inválidos.",
+                "errors": {"field_map": "Use um objeto com chaves e valores em texto."},
+            }), 400
+    if "field_map" in data:
+        normalized["field_map"] = field_map
+
+    for field, value in normalized.items():
         setattr(catalog, field, value)
     db.session.commit()
     return jsonify({"reference_catalog": _serialize_catalog(catalog)})
@@ -384,7 +436,9 @@ def refresh_reference_catalog(catalog_id):
     filename = None
     if source == "local":
         try:
-            payload, filename = load_snapshot(catalog)
+            payload, filename = load_snapshot(
+                catalog, max_age_days=_current_settings().snapshot_max_age_days
+            )
         except SnapshotError as exc:
             return jsonify({"error": str(exc), "code": "snapshot_error"}), 400
         records = payload["records"]
@@ -446,17 +500,19 @@ def _serialize_settings(settings):
     return {
         "require_registration_master": settings.require_registration_master,
         "snapshot_max_age_days": settings.snapshot_max_age_days,
-        "updated_at": settings.updated_at.isoformat(),
+        "updated_at": settings.updated_at.isoformat() if settings.updated_at else None,
     }
 
 
-def _current_settings():
+def _current_settings(*, create=False):
     settings = SystemSettings.query.order_by(SystemSettings.id).first()
-    if settings is None:
+    if settings is None and create:
         settings = SystemSettings(id=1)
         db.session.add(settings)
         db.session.flush()
-    return settings
+    return settings or SystemSettings(
+        require_registration_master=False, snapshot_max_age_days=90,
+    )
 
 
 @catalogs_bp.get("/system-settings")
@@ -483,7 +539,7 @@ def update_system_settings():
             return jsonify({
                 "error": "snapshot_max_age_days deve estar entre 1 e 3650.",
             }), 400
-    settings = _current_settings()
+    settings = _current_settings(create=True)
     for field, value in data.items():
         setattr(settings, field, value)
     settings.updated_at = datetime.now(timezone.utc)
