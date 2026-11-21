@@ -11,7 +11,8 @@ export default function ProfessionalForm({ form, onCancel, extraActions }) {
   const {
     addQualification, bodies, canVerify, catalogsError, catalogsLoading,
     editing, emailInput, error, errorMessage, fieldErrors, fullNameInput, handleSubmit,
-    phoneInput, professionChangeWarning, professions, professionInput, registrationInput,
+    phoneInput, professionChangeWarning, professions, professionInput, qualificationsInput,
+    registrationInput,
     registrationMaxLength, registrationRequired, saving, setCatalogsRetry, setField,
     setUsersRetry, specialtyOptions, userInput, users, usersError, usersLoading, values,
   } = form;
@@ -119,7 +120,9 @@ export default function ProfessionalForm({ form, onCancel, extraActions }) {
         <p className="professional-form__warning" role="status">{professionChangeWarning}</p>
       )}
 
-      <section className="professional-form__qualifications" aria-labelledby="professional-qualifications-title">
+      <section className="professional-form__qualifications" ref={qualificationsInput} tabIndex={-1}
+        aria-labelledby="professional-qualifications-title"
+        aria-describedby={fieldErrors.qualifications ? "professional-qualifications-error" : undefined}>
         <header className="professional-form__qualifications-header">
           <div>
             <h3 id="professional-qualifications-title">Qualificações e registros</h3>
@@ -137,7 +140,9 @@ export default function ProfessionalForm({ form, onCancel, extraActions }) {
         </header>
 
         {fieldErrors.qualifications && (
-          <p className="professional-form__error" role="alert">{fieldErrors.qualifications}</p>
+          <p className="professional-form__error" role="alert" id="professional-qualifications-error">
+            {fieldErrors.qualifications}
+          </p>
         )}
 
         {values.qualifications.length === 0 ? (

@@ -37,9 +37,14 @@ export function validateOptionalId(value, label) {
 export function validateOptionalDate(value, label) {
   const raw = String(value ?? "").trim();
   if (!raw) return null;
-  if (!/^\d{4}-\d{2}-\d{2}$/u.test(raw) || Number.isNaN(Date.parse(`${raw}T00:00:00Z`))) {
-    throw new Error(`${label} deve estar no formato AAAA-MM-DD.`);
-  }
+  const parts = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(raw);
+  if (!parts) throw new Error(`${label} deve estar no formato AAAA-MM-DD.`);
+  const [, year, month, day] = parts.map(Number);
+  const parsed = new Date(Date.UTC(year, month - 1, day));
+  const valid = parsed.getUTCFullYear() === year
+    && parsed.getUTCMonth() === month - 1
+    && parsed.getUTCDate() === day;
+  if (!valid) throw new Error(`${label} deve ser uma data válida.`);
   return raw;
 }
 
@@ -67,6 +72,10 @@ export function validateQualification(row) {
     } catch (failure) {
       errors[field] = failure.message;
     }
+  }
+  if (normalized.issue_date && normalized.valid_until
+    && normalized.valid_until < normalized.issue_date) {
+    errors.valid_until = "A validade não pode ser anterior à data de emissão.";
   }
   normalized.is_primary = row?.is_primary === true;
   return { errors, normalized };
@@ -181,7 +190,7 @@ export function validateProfessionalForm(
 
   if (registrationRequired && !payload.registration_number
     && !qualifications.some((item) => item.registration_number)) {
-    errors.registration_number = "Informe um registro na qualificação desta profissão.";
+    errors.qualifications = "Informe o número de registro em pelo menos uma qualificação.";
   }
 
   if (includeStatus) payload.is_active = values?.is_active === true;
@@ -193,13 +202,13 @@ export function fieldForProfessionalFailure(failure) {
     const [field] = Object.keys(failure.errors);
     if (field) return field;
   }
-  const message = String(failure?.message ?? "");
-  if (message.includes("qualification") || message.includes("qualificação")) return "qualifications";
-  if (message.includes("Registro profissional") || message.includes("registro")) return "registration_number";
+  const message = String(failure?.message ?? "").toLocaleLowerCase("pt-BR");
+  if (message.includes("qualification") || message.includes("qualificação")
+    || message.includes("registro")) return "qualifications";
   if (message.includes("profissão")) return "profession_id";
-  if (message.includes("Usuário")) return "user_id";
+  if (message.includes("usuário")) return "user_id";
   if (message.includes("nome completo")) return "full_name";
   if (message.includes("e-mail")) return "email";
-  if (message.includes("Telefone")) return "phone";
+  if (message.includes("telefone")) return "phone";
   return null;
 }

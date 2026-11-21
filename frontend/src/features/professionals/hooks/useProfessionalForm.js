@@ -51,6 +51,26 @@ function initialValues(professional) {
   };
 }
 
+export function reindexFieldErrors(errors, removedIndex) {
+  return Object.fromEntries(Object.entries(errors).flatMap(([field, message]) => {
+    const match = /^qualifications\.(\d+)\.(.+)$/u.exec(field);
+    if (!match) return [[field, message]];
+    const index = Number(match[1]);
+    if (index === removedIndex) return [];
+    const nextIndex = index > removedIndex ? index - 1 : index;
+    return [[`qualifications.${nextIndex}.${match[2]}`, message]];
+  }));
+}
+
+export function reindexVerificationErrors(errors, removedIndex) {
+  return Object.fromEntries(Object.entries(errors).flatMap(([key, value]) => {
+    const index = Number(key);
+    if (!Number.isInteger(index) || index === removedIndex) return [];
+    const nextIndex = index > removedIndex ? index - 1 : index;
+    return [[String(nextIndex), value]];
+  }));
+}
+
 function mergeUsers(assignable, linkedUser) {
   const users = Array.isArray(assignable) ? [...assignable] : [];
   if (linkedUser && !users.some((user) => user.id === linkedUser.id)) {
@@ -90,6 +110,7 @@ export default function useProfessionalForm({
   const onFailureRef = useRef(onFailure);
   const errorMessage = useRef(null);
   const professionInput = useRef(null);
+  const qualificationsInput = useRef(null);
   const registrationInput = useRef(null);
   const fullNameInput = useRef(null);
   const phoneInput = useRef(null);
@@ -97,6 +118,7 @@ export default function useProfessionalForm({
   const userInput = useRef(null);
   const inputs = useMemo(() => ({
     profession_id: professionInput,
+    qualifications: qualificationsInput,
     registration_number: registrationInput,
     full_name: fullNameInput,
     phone: phoneInput,
@@ -118,6 +140,8 @@ export default function useProfessionalForm({
 
   useEffect(() => {
     let requestActive = true;
+    setUsersError("");
+    setUsersLoading(true);
     getAssignableUsers().then(
       (data) => {
         if (requestActive) setUsers(mergeUsers(data.users, linkedUser));
@@ -133,6 +157,8 @@ export default function useProfessionalForm({
 
   useEffect(() => {
     let requestActive = true;
+    setCatalogsError("");
+    setCatalogsLoading(true);
     getProfessions().then(
       (data) => {
         if (!requestActive) return;
@@ -160,6 +186,7 @@ export default function useProfessionalForm({
       return undefined;
     }
     let requestActive = true;
+    setCatalogsError("");
     Promise.all([
       getRegistrationBodies(professionId),
       getAssignableSpecialties(professionId),
@@ -176,7 +203,7 @@ export default function useProfessionalForm({
       },
     );
     return () => { requestActive = false; };
-  }, [values.profession_id]);
+  }, [values.profession_id, catalogsRetry]);
 
   const selectedProfession = professions.find(
     (item) => String(item.id) === values.profession_id,
@@ -204,6 +231,13 @@ export default function useProfessionalForm({
     });
   }
 
+  function clearQualificationErrors() {
+    setFieldErrors((current) => Object.fromEntries(
+      Object.entries(current).filter(([field]) => !field.startsWith("qualifications")),
+    ));
+    setVerificationErrors({});
+  }
+
   function setField(name, value) {
     if (name === "profession_id" && value !== originalValues.current.profession_id) {
       setValues((current) => ({
@@ -211,6 +245,7 @@ export default function useProfessionalForm({
         profession_id: value,
         qualifications: [],
       }));
+      clearQualificationErrors();
       setProfessionChangeWarning(
         "Ao trocar a profissão, as qualificações anteriores são removidas. Adicione novas especialidades abaixo.",
       );
@@ -222,6 +257,7 @@ export default function useProfessionalForm({
           ...row, key: `restored-${index}-${row.id ?? "new"}`,
         })),
       }));
+      clearQualificationErrors();
       setProfessionChangeWarning("");
     } else {
       setValues((current) => ({ ...current, [name]: value }));
@@ -255,14 +291,8 @@ export default function useProfessionalForm({
       ...current,
       qualifications: current.qualifications.filter((_, rowIndex) => rowIndex !== index),
     }));
-    setFieldErrors((current) => Object.fromEntries(
-      Object.entries(current).filter(([field]) => !field.startsWith(`qualifications.${index}.`)),
-    ));
-    setVerificationErrors((current) => {
-      const next = { ...current };
-      delete next[index];
-      return next;
-    });
+    setFieldErrors((current) => reindexFieldErrors(current, index));
+    setVerificationErrors((current) => reindexVerificationErrors(current, index));
     markUnsaved();
   }
 
@@ -279,8 +309,8 @@ export default function useProfessionalForm({
           rowIndex === index ? {
             ...item,
             verification_status: result.verification_status,
-            evidence_note: payload.evidence_note,
-            verified_at: new Date().toISOString(),
+            evidence_note: result.evidence_note ?? payload.evidence_note ?? "",
+            verified_at: result.verified_at ?? new Date().toISOString(),
           } : item
         )),
       }));
@@ -366,6 +396,7 @@ export default function useProfessionalForm({
     professionChangeWarning,
     professions,
     professionInput,
+    qualificationsInput,
     registrationInput,
     registrationMaxLength: REGISTRATION_MAX_LENGTH,
     registrationRequired,

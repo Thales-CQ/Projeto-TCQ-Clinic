@@ -28,6 +28,63 @@ function statusTone(status) {
   return "pending";
 }
 
+export function QualificationVerification({
+  rowKey, verificationStatus, evidenceNote, localError = "", errors = {}, verifying = false,
+  onChangeStatus, onChangeEvidence, onSubmit, onCancel,
+}) {
+  return (
+    <div className="qualification-row__verification-form" role="group"
+      aria-labelledby={`qualification-${rowKey}-verification-title`}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" && event.target.tagName === "SELECT") {
+          event.preventDefault();
+          onSubmit();
+        }
+      }}>
+      <label className="qualification-row__field">
+        <span id={`qualification-${rowKey}-verification-title`}>Resultado da conferência</span>
+        <SelectField value={verificationStatus} disabled={verifying}
+          onChange={(event) => onChangeStatus(event.target.value)}
+          aria-invalid={Boolean(errors.verification_status)}
+          aria-describedby={errors.verification_status
+            ? `qualification-${rowKey}-verification-status-error` : undefined}>
+          {VERIFICATION_OPTIONS.map(([value, label]) => (
+            <option key={value} value={value}>{label}</option>
+          ))}
+        </SelectField>
+        {errors.verification_status && (
+          <span className="qualification-row__error" role="alert"
+            id={`qualification-${rowKey}-verification-status-error`}>
+            {errors.verification_status}
+          </span>
+        )}
+      </label>
+      <label className="qualification-row__field qualification-row__field--wide">
+        <span>Evidência da conferência</span>
+        <textarea value={evidenceNote} rows={3} maxLength={500}
+          disabled={verifying}
+          onChange={(event) => onChangeEvidence(event.target.value)}
+          placeholder="Ex.: conferido no site do conselho em 20/11/2026."
+          aria-invalid={Boolean(localError || errors.evidence_note)} />
+        {(localError || errors.evidence_note) && (
+          <span className="qualification-row__error" role="alert">
+            {localError || errors.evidence_note}
+          </span>
+        )}
+      </label>
+      <div className="qualification-row__verification-actions">
+        <Button type="button" variant="secondary" disabled={verifying}
+          onClick={onCancel}>
+          Cancelar
+        </Button>
+        <Button type="button" disabled={verifying} onClick={() => void onSubmit()}>
+          {verifying ? "Salvando..." : "Salvar conferência"}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 export default function QualificationRow({
   row, index, form, specialties, bodies, registrationRequired,
 }) {
@@ -48,12 +105,14 @@ export default function QualificationRow({
   function handleVerifyClick() {
     setLocalError("");
     setEvidenceNote(row.evidence_note ?? "");
+    setVerificationStatus(["divergent", "inactive", "pending"].includes(row.verification_status)
+      ? row.verification_status
+      : "manually_verified");
     setVerificationErrors((current) => ({ ...current, [index]: {} }));
     setVerificationOpen((current) => !current);
   }
 
-  async function handleVerifySubmit(event) {
-    event.preventDefault();
+  async function handleVerifySubmit() {
     setLocalError("");
     if (verificationStatus === "manually_verified" && !evidenceNote.trim()) {
       setLocalError("Descreva a evidência da conferência manual.");
@@ -72,7 +131,8 @@ export default function QualificationRow({
         <h3 className="qualification-row__title" id={`qualification-${row.key}-title`}>
           {row.id ? qualificationLabel(row) : `Nova qualificação ${index + 1}`}
         </h3>
-        <Button variant="secondary" disabled={saving} onClick={() => removeQualification(index)}>
+        <Button variant="secondary" disabled={saving || verifyingIndex !== null}
+          onClick={() => removeQualification(index)}>
           Remover
         </Button>
       </header>
@@ -194,38 +254,18 @@ export default function QualificationRow({
       </div>
 
       {canConfirm && verificationOpen && (
-        <form className="qualification-row__verification-form" onSubmit={handleVerifySubmit}>
-          <label className="qualification-row__field">
-            <span>Resultado da conferência</span>
-            <SelectField value={verificationStatus} disabled={verifyingIndex !== null}
-              onChange={(event) => setVerificationStatus(event.target.value)}>
-              {VERIFICATION_OPTIONS.map(([value, label]) => (
-                <option key={value} value={value}>{label}</option>
-              ))}
-            </SelectField>
-          </label>
-          <label className="qualification-row__field qualification-row__field--wide">
-            <span>Evidência da conferência</span>
-            <textarea value={evidenceNote} rows={3} maxLength={500}
-              disabled={verifyingIndex !== null}
-              onChange={(event) => setEvidenceNote(event.target.value)}
-              placeholder="Ex.: conferido no site do conselho em 20/11/2026." />
-            {(localError || errors.evidence_note) && (
-              <span className="qualification-row__error" role="alert">
-                {localError || errors.evidence_note}
-              </span>
-            )}
-          </label>
-          <div className="qualification-row__verification-actions">
-            <Button type="button" variant="secondary" disabled={verifyingIndex !== null}
-              onClick={handleVerifyClick}>
-              Cancelar
-            </Button>
-            <Button type="submit" disabled={verifyingIndex !== null}>
-              {verifyingIndex === index ? "Salvando..." : "Salvar conferência"}
-            </Button>
-          </div>
-        </form>
+        <QualificationVerification
+          rowKey={row.key}
+          verificationStatus={verificationStatus}
+          evidenceNote={evidenceNote}
+          localError={localError}
+          errors={errors}
+          verifying={verifyingIndex === index}
+          onChangeStatus={setVerificationStatus}
+          onChangeEvidence={setEvidenceNote}
+          onSubmit={handleVerifySubmit}
+          onCancel={handleVerifyClick}
+        />
       )}
     </section>
   );

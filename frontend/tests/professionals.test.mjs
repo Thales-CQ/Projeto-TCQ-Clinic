@@ -93,7 +93,15 @@ test("professional form validation mirrors the API contract", () => {
   const missingRegistration = validateProfessionalForm({
     profession_id: "1", full_name: "Ana Silva", qualifications: [],
   }, { registrationRequired: true });
-  assert.match(missingRegistration.errors.registration_number, /qualificação desta profissão/);
+  assert.match(missingRegistration.errors.qualifications, /pelo menos uma qualificação/);
+  assert.equal(missingRegistration.errors.registration_number, undefined);
+
+  assert.match(validateQualification({
+    specialty_id: "7", issue_date: "2026-02-30",
+  }).errors.issue_date, /data válida/);
+  assert.match(validateQualification({
+    specialty_id: "7", issue_date: "2026-05-10", valid_until: "2026-05-01",
+  }).errors.valid_until, /não pode ser anterior/);
 
   const qualification = validateQualification({
     specialty_id: "7", registration_body_id: "", registration_number: "crm 1", uf: "rj",
@@ -211,11 +219,36 @@ test("professional list and form use the established module structure", async ()
     cacheDir: "/tmp/clinica-vite-tests",
   });
   try {
-    const [{ default: ProfessionalList }, { default: ProfessionalForm }, { default: Professionals }] = await Promise.all([
+    const [
+      { default: ProfessionalList },
+      { default: ProfessionalForm },
+      { default: Professionals },
+      { reindexFieldErrors, reindexVerificationErrors },
+    ] = await Promise.all([
       vite.ssrLoadModule("/src/features/professionals/components/ProfessionalList.jsx"),
       vite.ssrLoadModule("/src/features/professionals/components/ProfessionalForm.jsx"),
       vite.ssrLoadModule("/src/features/professionals/components/Professionals.jsx"),
+      vite.ssrLoadModule("/src/features/professionals/hooks/useProfessionalForm.js"),
     ]);
+
+    assert.deepEqual(reindexFieldErrors({
+      "qualifications.0.specialty_id": "primeira",
+      "qualifications.1.uf": "removida",
+      "qualifications.2.registration_number": "terceira",
+      full_name: "Ana Silva",
+    }, 1), {
+      "qualifications.0.specialty_id": "primeira",
+      "qualifications.1.registration_number": "terceira",
+      full_name: "Ana Silva",
+    });
+    assert.deepEqual(reindexVerificationErrors({
+      0: { verification_status: "ok" },
+      1: { evidence_note: "removida" },
+      2: { verification_status: "pendente" },
+    }, 1), {
+      0: { verification_status: "ok" },
+      1: { verification_status: "pendente" },
+    });
 
     const listMarkup = renderToStaticMarkup(createElement(ProfessionalList, {
       loading: false, error: "", page: 2, total: 25, perPage: 20, search: "ana",
@@ -237,7 +270,8 @@ test("professional list and form use the established module structure", async ()
       fullNameInput: null, handleSubmit() {}, handleVerification: async () => true,
       phoneInput: null, professionChangeWarning: "",
       professions: [{ id: 2, name: "Psicologia", registration_required: false }],
-      professionInput: null, registrationInput: null, registrationMaxLength: 40,
+      professionInput: null, qualificationsInput: null, registrationInput: null,
+      registrationMaxLength: 40,
       registrationRequired: false, removeQualification() {}, saving: false,
       setCatalogsRetry() {}, setField() {}, setQualificationField() {},
       setUsersRetry() {}, setVerificationErrors() {},
@@ -294,7 +328,7 @@ test("a qualificação mostra pendência sem afirmar validade do registro", asyn
     cacheDir: "/tmp/clinica-vite-tests",
   });
   try {
-    const { default: QualificationRow } = await vite.ssrLoadModule(
+    const { default: QualificationRow, QualificationVerification } = await vite.ssrLoadModule(
       "/src/features/professionals/components/QualificationRow.jsx",
     );
     const form = {
@@ -316,7 +350,24 @@ test("a qualificação mostra pendência sem afirmar validade do registro", asyn
     assert.match(html, /Formato verificado — sem conferência externa/);
     assert.match(html, /Conferir registro/);
     assert.doesNotMatch(html, /registro válido/i);
+    assert.doesNotMatch(html, /<form/);
     assert.match(html, /name="qualifications\.0\.registration_number"/);
+
+    const verification = renderToStaticMarkup(createElement(QualificationVerification, {
+      rowKey: "saved-3",
+      verificationStatus: "manually_verified",
+      evidenceNote: "",
+      errors: {
+        verification_status: "Status inválido.",
+        evidence_note: "Descreva a evidência da conferência manual.",
+      },
+      verifying: false,
+      onChangeStatus() {}, onChangeEvidence() {}, onSubmit() {}, onCancel() {},
+    }));
+    assert.doesNotMatch(verification, /<form/);
+    assert.match(verification, /role="group"/);
+    assert.match(verification, /Status inválido\./);
+    assert.match(verification, /Descreva a evidência da conferência manual\./);
   } finally {
     await vite.close();
   }
