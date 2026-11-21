@@ -778,7 +778,7 @@ def test_update_patient_status_rejects_extra_fields(app, authenticated_client):
 
 def test_list_today_birthdays_returns_only_today_matches(app, authenticated_client):
     today = date.today()
-    other_day = today + timedelta(days=1)
+    other_day = today + timedelta(days=7)
     with app.app_context():
         birthday = Patient(
             full_name="Aniversariante Hoje",
@@ -840,7 +840,7 @@ def test_list_today_birthdays_returns_multiple_matches(app, authenticated_client
 
 def test_list_today_birthdays_returns_empty_list(app, authenticated_client):
     today = date.today()
-    other_day = today + timedelta(days=1)
+    other_day = today + timedelta(days=7)
     with app.app_context():
         db.session.add(Patient(
             full_name="Sem Aniversario Hoje",

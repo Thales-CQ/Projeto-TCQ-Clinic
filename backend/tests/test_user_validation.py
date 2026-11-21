@@ -46,11 +46,11 @@ def test_birth_date_rejects_invalid_input(value):
         parse_birth_date(value)
 
 
-def test_birth_date_accepts_today_and_rejects_tomorrow():
+def test_birth_date_accepts_today_and_rejects_future_date():
     today = date.today()
     assert parse_birth_date(format_birth_date(today)) == today
     with pytest.raises(ValueError, match="não pode ser futura"):
-        parse_birth_date(format_birth_date(today + timedelta(days=1)))
+        parse_birth_date(format_birth_date(today + timedelta(days=7)))
 
 
 def test_format_legacy_birth_date():

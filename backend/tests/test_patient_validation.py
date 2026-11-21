@@ -235,8 +235,8 @@ def test_rejects_invalid_birth_date(value):
 
 
 def test_rejects_future_birth_date():
-    tomorrow = date.today() + timedelta(days=1)
-    _, errors = validate_patient({**VALID_REQUIRED_FIELDS, "full_name": "Maria Silva", "birth_date": tomorrow.isoformat()})
+    future_date = date.today() + timedelta(days=7)
+    _, errors = validate_patient({**VALID_REQUIRED_FIELDS, "full_name": "Maria Silva", "birth_date": future_date.isoformat()})
 
     assert "birth_date" in errors
 

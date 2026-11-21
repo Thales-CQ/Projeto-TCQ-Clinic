@@ -96,7 +96,7 @@ def test_create_admin_rejects_duplicate_email(app):
     [
         ("--full-name", "   ", "nome completo"),
         ("--full-name", "João", "nome e sobrenome"),
-        ("--birth-date", (date.today() + timedelta(days=1)).strftime("%d/%m/%Y"), "não pode ser futura"),
+        ("--birth-date", (date.today() + timedelta(days=7)).strftime("%d/%m/%Y"), "não pode ser futura"),
         ("--birth-date", "1980-01-01", "DD/MM/AAAA"),
         ("--birth-date", "31/04/1980", "data válida"),
         ("--email", "invalid", "formato válido"),
@@ -202,7 +202,7 @@ def test_complete_legacy_user_rejects_duplicate_email_without_changes(app):
     ("2/1/1980", "DD/MM/AAAA"),
     ("31/04/1980", "data válida"),
     ("29/02/1900", "data válida"),
-    ((date.today() + timedelta(days=1)).strftime("%d/%m/%Y"), "não pode ser futura"),
+    ((date.today() + timedelta(days=7)).strftime("%d/%m/%Y"), "não pode ser futura"),
 ])
 def test_complete_legacy_user_rejects_invalid_birth_date(app, value, message):
     with app.app_context():

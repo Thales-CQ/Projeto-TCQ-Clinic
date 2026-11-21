@@ -842,6 +842,8 @@ CONCLUÍDA
 - Backend: `.venv/bin/python -m pytest -q` → `974 passed`.
 - Frontend sem alterações: `node --test tests/*.test.mjs` → `151/151`,
   `npm run lint` e `npm run build` sem falhas.
+- Testes com datas relativas passaram a usar folga de sete dias, evitando
+  falsas falhas quando a coleta e a execução atravessam a meia-noite.
 - `git diff --check` sem achados. Nenhum commit foi enviado ao remoto.
 
 ## Melhorias sem versão atribuída

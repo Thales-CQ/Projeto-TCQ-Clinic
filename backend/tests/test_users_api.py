@@ -176,7 +176,7 @@ def test_duplicates_and_atomic_edit(client, field, value):
     ("birth_date", "31/12/2000"), ("birth_date", "2001-02-29"),
     ("birth_date", "2000-13-01"), ("birth_date", "0000-01-01"),
     ("birth_date", "2000-1-01"), ("birth_date", None),
-    ("birth_date", (date.today() + timedelta(days=1)).isoformat()),
+    ("birth_date", (date.today() + timedelta(days=7)).isoformat()),
     ("is_admin", 1), ("is_admin", "false"), ("is_active", None),
     ("password", "short"), ("password", 123), ("theme", "dark"),
     ("password_hash", "sensitive"),
