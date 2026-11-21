@@ -650,8 +650,9 @@ qualificação, catálogos de referência offline e base para agenda e relatóri
 
 - Migration `c2d3e4f5a6b7_add_professional_profiles.py` com profissões iniciais,
   conselhos, catálogos CID-10 (DATASUS) e SIGTAP, configurações do sistema e 12
-  novas permissões. O campo legado `registration_number` de profissionais passou
-  a ser opcional e `profession_id` foi adicionado.
+  novas permissões (o catálogo passou de 21 para 33 códigos). O campo legado
+  `registration_number` de profissionais passou a ser opcional e deixou de
+  satisfazer a exigência de registro; `profession_id` foi adicionado.
 - Modelos `Profession`, `RegistrationBody`, `Specialty`,
   `ProfessionalQualification`, `ReferenceCatalog`, `ReferenceCatalogItem` e
   `SystemSettings`. A especialidade pertence à profissão, e o registro pertence
@@ -665,22 +666,33 @@ qualificação, catálogos de referência offline e base para agenda e relatóri
   catálogos de referência e configurações do sistema.
 - Verificação manual restrita a `registrations.verify`, com estados
   `not_required`, `not_informed`, `pending`, `format_ok`, `manually_verified`,
-  `divergent` e `inactive`. `manually_verified` exige evidência e registra
-  autor e data; `format_ok` nunca é apresentado como validade confirmada.
+  `divergent` e `inactive`. `not_required` e `format_ok` são atribuídos
+  automaticamente e nunca afirmam validade externa; `manually_verified` exige
+  `evidence_note` e registra `verified_by_user_id` e `verified_at`.
 - Serviço de catálogos com origem local ou JSON inline, `dry_run` por padrão,
   mesclagem `add_missing` e relatório de adições, divergências e entradas
-  inválidas, sem sobrescrever itens existentes.
+  inválidas, sem sobrescrever itens existentes. Snapshots locais em
+  `backend/storage/reference_catalogs/` usam slug portável, idade configurável
+  e `sha256`, dispensando Webservice pago do CFM.
 - Frontend com catálogo de permissões e clientes de API, formulário de
   profissional com profissão, qualificações e conferência manual, além das
-  páginas de especialidades, profissões, configurações e catálogos de
-  referência. Rotas protegidas pelas respectivas permissões.
-- Cadeia de migrações validada em `upgrade → downgrade → upgrade`, com dados
-  semeados e sem erros.
+  páginas de especialidades, profissões e catálogos de referência. As
+  configurações do sistema são editadas dentro de **Profissões e registros**
+  (`#/configuracoes/profissoes`), acessível com `professions.view` ou
+  `system_settings.view`; não há rota separada para `system_settings.*`.
+- Cadeia de migrações validada manualmente em
+  `flask db upgrade → flask db downgrade a7b8c9d0e1f2 → flask db upgrade`, com
+  dados semeados, normalização de registros legados nulos/duplicados e sem
+  erros. A migration também é resumível após DDL parcial no MySQL: tabelas e
+  índices são criados apenas se ausentes e o `UNIQUE` legado é removido uma
+  única vez, mesmo quando refletido como índice e como constraint. O teste
+  `test_professional_profiles_migration.py` reproduz o ciclo.
 
 ### Evidências e cobertura de testes
 
-- Backend: `.venv/bin/python -m pytest -q` → `934 passed`, incluindo testes de
-  validação, API, permissões, perfis e cadeia de migrações.
+- Backend: `.venv/bin/python -m pytest -q` → `959 passed` após a revisão final,
+  incluindo testes de validação, API, permissões, perfis, snapshots e cadeia de
+  migrações.
 - Frontend: `node --test tests/*.test.mjs` → `151/151`; `npm run lint` e
   `npm run build` sem falhas; detector Impeccable sem achados.
 - Catálogos: simulação e aplicação exercitadas com origem local e inline,
@@ -695,6 +707,46 @@ qualificação, catálogos de referência offline e base para agenda e relatóri
 - `10af2d7` — permissões e serviços do perfil profissional no frontend.
 - `1261b39` — perfil profissional com qualificações e registro no frontend.
 - `9519abb` — administração de especialidades e catálogos no frontend.
+- `547331f` — registra a versão 0.0.14 como concluída.
+
+## Revisão final da 0.0.14
+
+### Status
+
+CONCLUÍDA
+
+### Abrangência
+
+- Revisão de backend, frontend e documentação com correções separadas por tema.
+- Backend: verificação manual fora do payload de profissional, exigência de
+  registro por qualificação, flags de configuração aplicadas, duplicidade,
+  primary e inativas, troca de profissão, `clear()` substituído por atualização
+  em tabela, ordem de CSRF após autenticação, snapshots locais portáveis e
+  `downgrade()` endurecido. A conferência manual é invalidada quando
+  conselho, número, UF ou datas do registro mudam; `active: null` e
+  `fetched_at` futuro são rejeitados; o fallback de configurações sem linha
+  gravada não quebra o GET; a resposta da verificação devolve `verified_at` e
+  `evidence_note` para o formulário não inventar valores.
+- Frontend: erro de registro ancorado em `qualifications`, validação de datas
+  calendarísticas e ordem de emissão/validade, reindexação de erros após
+  remoção de linha, limpeza de erros no retry, conferência sem formulário
+  aninhado, tokens CSS existentes, tabelas com rolagem acessível e erros inline
+  nas telas administrativas. O estado de erro é limpo também no sucesso do
+  retry e ao editar configurações, e o botão de retry é desabilitado durante
+  o carregamento.
+- Permissões: a página de profissões aceita `professions.view` ou
+  `system_settings.view`, mantendo as demais rotas derivadas de suas próprias
+  permissões.
+
+### Evidências e cobertura de testes
+
+- Backend: suíte completa com `959 passed` e ciclo
+  `upgrade → downgrade a7b8c9d0e1f2 → upgrade` reexecutados após os ajustes,
+  inclusive no MySQL com DDL não transacional.
+- Frontend: `node --test tests/*.test.mjs` → `151/151`, `npm run lint`,
+  `npm run build` e detector Impeccable sem achados após os ajustes.
+- `PRODUCT.md`, `DESIGN.md` e sidecars mantidos sem alteração; nenhum commit
+  enviado ao remoto.
 
 ## Melhorias posteriores sem versão atribuída
 

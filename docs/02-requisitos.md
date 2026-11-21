@@ -18,10 +18,18 @@
 - Edição;
 - Inativação.
 
+## Funcionalidades implementadas — 0.0.14
+
+- Perfil profissional com profissão, qualificações, especialidade, conselho,
+  registro, UF, emissão e validade.
+- Cadastro e inativação de especialidades por profissão.
+- Conferência manual de registro com estados explícitos, evidência e autor.
+- Catálogos offline de CID-10 e SIGTAP com atualização aditiva e simulação.
+- Configurações de exigência de registro e validade de snapshot.
+
 ## Funcionalidades futuras
 
 - Funcionários;
-- Especialidades;
 - Procedimentos;
 - Especialistas;
 - Procedimentos realizados por cada especialista;

@@ -151,9 +151,9 @@
 - [x] Qualificações por profissional com especialidade, conselho, número, UF, emissão, validade e principal
 - [x] Validação de duplicidade de especialidade e de registro profissional
 - [x] Conferência manual de registro com estados explícitos e registro de autor, data e evidência
-- [x] Catálogos de referência offline para CID-10 (DATASUS) e SIGTAP
-- [x] Configuração de catálogos com simulação, divergências e importação somente aditiva
-- [x] Configurações globais de exigência de registro e validade de snapshot
+- [x] Catálogos de referência offline para CID-10 (DATASUS) e SIGTAP, com snapshots locais versionados, `sha256` e validade configurável
+- [x] Configuração de catálogos com simulação (`dry_run`), divergências e importação somente aditiva
+- [x] Configurações globais de exigência de registro e validade de snapshot na página de profissões
 - [x] APIs, permissões, migration e interface administrativa correspondentes
 - [x] Estrutura de especialidade e qualificação para consumo futuro por agenda e relatórios
 
@@ -169,8 +169,11 @@
 - [x] Vínculos inválidos não são permitidos.
 - [x] Especialidades inativas não aparecem para novos vínculos, mas os vínculos existentes são preservados.
 - [x] Medicina sempre exige registro; as demais profissões respeitam a configuração.
-- [x] Formato de registro conferido automaticamente nunca é apresentado como registro válido.
+- [x] `not_required` e `format_ok` são estados automáticos; nenhum deles afirma validade externa.
+- [x] Somente `manually_verified` representa conferência humana, com `verified_by_user_id`, `verified_at` e `evidence_note` obrigatórios.
+- [x] O campo legado `registration_number` do profissional não satisfaz a exigência de registro.
 - [x] A atualização de catálogos não sobrescreve itens existentes e informa divergências para revisão.
+- [x] A cadeia de migrações foi validada manualmente em `upgrade → downgrade a7b8c9d0e1f2 → upgrade`.
 - [x] Testes cobrem regras, APIs, permissões, navegação e interface.
 
 ### Regras de especialidades e registro
@@ -179,7 +182,11 @@
 - O número de registro pertence à qualificação profissional↔especialidade, não ao cadastro genérico do profissional.
 - O campo legado `registration_number` do profissional é apenas histórico/de exibição; a fonte autoritativa é a qualificação.
 - Estados de verificação: `not_required`, `not_informed`, `pending`, `format_ok`, `manually_verified`, `divergent` e `inactive`.
-- Somente `manually_verified` representa conferência humana, com evidência obrigatória e identificação do conferente.
+- `not_required` é derivado da profissão e `format_ok` é atribuído apenas quando o padrão do número confere; nenhum dos dois significa validação pelo conselho.
+- Com `require_registration_master` ativo, todas as profissões passam a exigir registro em uma qualificação; Medicina exige independentemente desse flag.
+- `pending`, `divergent`, `inactive` e `manually_verified` são registrados por conferência manual restrita a `registrations.verify`, com autor, data e evidência.
+- Snapshots locais ficam em `backend/storage/reference_catalogs/`, com slug portável, data da amostra e `sha256`; a origem `local` funciona sem rede e sem Webservice pago.
+- As configurações do sistema são editadas na página **Profissões e registros** (`#/configuracoes/profissoes`), acessível com `professions.view` ou `system_settings.view`; não há rota separada.
 - A versão prepara os dados para snapshots de agenda e relatórios; os módulos de agenda, atendimento e relatórios permanecem fora desta versão.
 
 ## Versão 0.0.15
