@@ -27,7 +27,7 @@ NEW_COLUMNS = {
     },
     "users": {"full_name", "birth_date", "email", "is_admin", "theme"},
 }
-EXPECTED_HEAD = "e5f6a7b8c9d0"
+EXPECTED_HEAD = "a1b2c3d4e5f6"
 REQUIRED_PATIENT_TRIGGERS = {
     "trg_patients_record_number_immutable",
     "trg_patients_record_number_reserved",
